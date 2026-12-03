@@ -181,6 +181,7 @@ function streak(){
   return n;
 }
 const doneToday = key => ((S.log[today()]||{})[key]||0);
+function plural(n,one,few,many){ const a=Math.abs(n)%100, b=a%10; if(a>10&&a<20) return many; if(b===1) return one; if(b>=2&&b<=4) return few; return many; }
 
 /* ============================== жизненный цикл экранов ============================== */
 let timers=[], cleanups=[];
@@ -872,8 +873,9 @@ function dailyPlan(){
 function home(){
   const plan=dailyPlan(); const doneN=plan.filter(k=>doneToday(k)).length;
   const todayTotal=Object.values(S.log[today()]||{}).reduce((a,b)=>a+b,0);
+  const st=streak();
   screen(`<h1>Вслепую</h1><p class="muted">Тренажёр шахмат без доски: от цвета полей до целой партии в голове.</p>
-    <div class="stats"><div class="stat"><b>${streak()}</b><span>дней подряд</span></div><div class="stat"><b>${todayTotal}</b><span>подходов сегодня</span></div><div class="stat"><b>${S.games.won}</b><span>слепых побед</span></div></div>
+    <div class="stats"><div class="stat"><b>${st}</b><span>${plural(st,'день','дня','дней')} подряд</span></div><div class="stat"><b>${todayTotal}</b><span>${plural(todayTotal,'подход','подхода','подходов')} сегодня</span></div><div class="stat"><b>${S.games.won}</b><span>${plural(S.games.won,'слепая победа','слепые победы','слепых побед')}</span></div></div>
     <div class="card"><div class="row"><b>План на сегодня</b><div class="spacer"></div><span class="pill">${doneN}/${plan.length}</span></div>
       <p class="muted small">10–15 минут. Отмечается само, когда проходишь упражнение.</p>
       <div class="row wrap" style="margin-top:8px">${plan.map(k=>{const s=STEPS.find(x=>x.k===k);return `<button class="btn sm${doneToday(k)?' ok':''}" data-run="${k}">${doneToday(k)?'✓ ':''}${s.t}</button>`;}).join('')}</div></div>
