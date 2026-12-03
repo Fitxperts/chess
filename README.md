@@ -40,3 +40,7 @@ python3 tests/e2e.py          # прогон всех режимов в моби
 chess.js — BSD-2 (`lib/LICENSE-chess.js.txt`). Stockfish — GPL-3, не входит в репозиторий, подгружается с CDN.
 
 Автор — [Fitxperts](https://fitxperts.online).
+
+## Сервер
+
+`serve.py` отдаёт `index.html` и `/health` (только стандартная библиотека Python). Выкладка — `deploy/install.sh` по `deploy/project.conf`: systemd-сервис `chess` на порту 8241 за Nginx Proxy Manager, адрес — chess.fitxperts.online.
