@@ -620,7 +620,7 @@ function startMental(){
       else if(correct<=1){ S.levels.mental=Math.max(2,N-2); msg=`Сокращаю до ${S.levels.mental} полуходов.`; }
       else msg='Почти. Повтори на этом уровне.';
       S.best.mental=Math.max(S.best.mental||0, correct===qs.length?N:0); logDone('mental');
-      const moves=hist.map((m,k)=>(k%2===0?`<span class="n">${k/2+1}.</span>`:'')+`<span class="m">${nota(m.san)}</span>`).join('');
+      const moves=hist.map((m,k)=>(k%2===0?`<span class="n">${k/2+1}.</span>`:'')+`<span class="m">${nota(m.san)}</span>`).join(' ');
       $('#qz').innerHTML=`<div class="fb ${correct===qs.length?'ok':''}">${correct} из ${qs.length}. ${msg}</div>
         ${boardHTML({get,hl:marks})}<p class="muted small">${esc(name)}:</p><div class="movelist">${moves}</div>
         <p class="muted small">Метод Колтановского: если сбился — прокрути партию в голове заново с начала, а не угадывай.</p>
@@ -727,7 +727,7 @@ function startGame(){
     if(mode==='full') v=boardHTML({get:getterFromGame(g),flip:me==='b',hl});
     else if(mode==='empty') v=boardHTML({pieces:false,flip:me==='b'});
     if(mode!=='blind'){
-      const ml=h.map((m,k)=>(k%2===0?`<span class="n">${k/2+1}.</span>`:'')+`<span class="m">${nota(m.san)}</span>`).join('');
+      const ml=h.map((m,k)=>(k%2===0?`<span class="n">${k/2+1}.</span>`:'')+`<span class="m">${nota(m.san)}</span>`).join(' ');
       v+=`<div class="movelist" id="ml">${ml||'<span class="muted">Ходов пока нет</span>'}</div>`;
     }
     const lo=lastOpp();
