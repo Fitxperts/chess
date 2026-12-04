@@ -1,3 +1,10 @@
-node_modules/
-tests/shots/
+/node_modules/
+/package-lock.json
+/tests/shots/
 __pycache__/
+/data/
+/logs/
+.env
+.pytest_cache/
+.ruff_cache/
+/.venv/
