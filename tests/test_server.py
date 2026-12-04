@@ -161,3 +161,61 @@ def test_missing_page_gives_503_but_health_answers(tmp_path):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_broken_file_is_kept_aside_not_overwritten(tmp_path):
+    p = tmp_path / 'metrics.json'
+    p.write_text('{"totals":{"open":5}')
+    m = serve.Metrics(p)
+    assert m.error == 'load' and m.snapshot()['opens_total'] == 0
+    bad = list(tmp_path.glob('metrics.json.bad-*'))
+    assert len(bad) == 1 and bad[0].read_text() == '{"totals":{"open":5}'
+    m.hit('open', 'abcdefgh12', True)
+    assert m.flush() and m.error == 'load'  # владелец видит в /health, что старые числа отложены
+
+
+def test_one_address_cannot_inflate_devices(srv):
+    base, app = srv
+    for i in range(serve.NEW_UIDS_PER_IP_DAY + 15):
+        post(base + '/api/hit', json.dumps({'e': 'open', 'u': f'device-{i:05d}', 'first': True}).encode())
+    snap = app.metrics.snapshot()
+    assert snap['devices_total'] == serve.NEW_UIDS_PER_IP_DAY
+    assert snap['devices_7d'] == serve.NEW_UIDS_PER_IP_DAY
+    assert snap['opens_total'] == serve.NEW_UIDS_PER_IP_DAY + 15
+    # уже известное устройство продолжает считаться
+    post(base + '/api/hit', json.dumps({'e': 'open', 'u': 'device-00000'}).encode())
+    assert app.metrics.snapshot()['devices_7d'] == serve.NEW_UIDS_PER_IP_DAY
+
+
+def test_repeated_first_flag_counts_device_once():
+    m = serve.Metrics(None)
+    for _ in range(5):
+        m.hit('open', 'same-device-1', True)
+    assert m.snapshot()['devices_total'] == 1
+
+
+def test_rate_limit_survives_many_addresses():
+    rl = serve.RateLimit(2)
+    assert rl.allow('1.1.1.1', 0) and rl.allow('1.1.1.1', 0) and not rl.allow('1.1.1.1', 0)
+    for i in range(serve.MAX_KEYS + 10):
+        rl.allow(f'10.{i // 65536}.{i // 256 % 256}.{i % 256}', 1)
+    assert len(rl.hits) <= serve.MAX_KEYS
+    rl.allow('1.1.1.1', 2)  # вытеснен как самый старый — это допустимо, но память ограничена
+
+
+def test_ipv6_limited_by_64_network():
+    a = serve.ip_key('2001:db8:1:2::1')
+    b = serve.ip_key('2001:db8:1:2:ffff::9')
+    assert a == b and serve.ip_key('2001:db8:1:3::1') != a
+
+
+def test_post_without_length_is_411(srv):
+    base, _ = srv
+    import http.client
+    host, port = base.replace('http://', '').split(':')
+    c = http.client.HTTPConnection(host, int(port), timeout=5)
+    c.putrequest('POST', '/api/hit')
+    c.putheader('Transfer-Encoding', 'chunked')
+    c.endheaders()
+    assert c.getresponse().status == 411
+    c.close()

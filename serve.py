@@ -19,7 +19,7 @@ import signal
 import threading
 import time
 from base64 import b64encode
-from collections import deque
+from collections import OrderedDict, deque
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
@@ -48,7 +48,10 @@ UID_RE = re.compile(r'[A-Za-z0-9_-]{8,40}')
 DAY_RE = re.compile(r'\d{4}-\d\d-\d\d')
 MAX_BODY = 512
 RATE_PER_MIN = 60           # событий в минуту с одного адреса
-MAX_UIDS_PER_DAY = 200_000  # потолок памяти на хеши устройств за день
+MAX_UIDS_PER_DAY = 20_000   # потолок памяти на хеши устройств за день
+NEW_UIDS_PER_IP_DAY = 20    # новых устройств в день с одного адреса — дальше накрутка не считается
+MAX_KEYS = 20_000           # адресов в памяти ограничителя
+METRICS_CACHE_SEC = 30
 KEEP_UID_DAYS = 8
 KEEP_DAYS = 60
 
@@ -104,6 +107,8 @@ class Metrics:
         self.days: dict[str, dict[str, int]] = {}
         self.uids: dict[str, set[str]] = {}
         self.devices_total = 0
+        self._cache: tuple[float, dict] | None = None
+        self.flush_lock = threading.Lock()
         self._load()
 
     def _load(self) -> None:
@@ -113,10 +118,10 @@ class Metrics:
             raw = self.path.read_text(encoding='utf-8').strip()
             data = json.loads(raw, parse_constant=lambda c: 0) if raw else {}
         except (OSError, UnicodeDecodeError, ValueError, RecursionError) as e:
-            log.error('счётчики не прочитаны, начинаю с нуля: %s', e)
-            self.error = 'load'
+            self._quarantine(f'{e}')
             return
         if not isinstance(data, dict):
+            self._quarantine('не объект')
             return
         self.totals = _ints(data.get('totals'))
         days = data.get('days')
@@ -129,22 +134,37 @@ class Metrics:
         dt = data.get('devices_total')
         self.devices_total = dt if type(dt) is int and dt >= 0 else 0
 
+    def _quarantine(self, why: str) -> None:
+        """Битый файл не затираем: откладываем в metrics.json.bad-<время>, счёт начинается заново."""
+        self.error = 'load'
+        assert self.path
+        bad = self.path.with_name(f'{self.path.name}.bad-{int(time.time())}')
+        try:
+            os.replace(self.path, bad)
+            log.error('счётчики не прочитаны (%s), файл сохранён как %s, начинаю с нуля', why, bad.name)
+        except OSError as e:
+            log.error('счётчики не прочитаны (%s) и не отложены: %s', why, e)
+
     @staticmethod
     def _uid_hash(uid: str) -> str:
         return hashlib.sha256(('vslepuyu:' + uid).encode()).hexdigest()[:16]
 
-    def hit(self, event: str, uid: str, first: bool, today: date | None = None) -> None:
+    def hit(self, event: str, uid: str, first: bool, today: date | None = None, new_ok: bool = True) -> None:
         t = today or datetime.now(timezone.utc).date()
         d = t.isoformat()
         with self.lock:
             self.totals[event] = self.totals.get(event, 0) + 1
             day = self.days.setdefault(d, {})
             day[event] = day.get(event, 0) + 1
+            h = self._uid_hash(uid)
             seen = self.uids.setdefault(d, set())
-            if len(seen) < MAX_UIDS_PER_DAY:
-                seen.add(self._uid_hash(uid))
-            if first and event == 'open':
-                self.devices_total += 1
+            known = any(h in v for v in self.uids.values())
+            if not known and new_ok and len(seen) < MAX_UIDS_PER_DAY:
+                seen.add(h)
+                if first and event == 'open':
+                    self.devices_total += 1
+            elif known:
+                seen.add(h)
             cut = (t - timedelta(days=KEEP_DAYS)).isoformat()
             ucut = (t - timedelta(days=KEEP_UID_DAYS)).isoformat()
             for k in [k for k in self.days if k < cut]:
@@ -152,6 +172,20 @@ class Metrics:
             for k in [k for k in self.uids if k < ucut]:
                 del self.uids[k]
             self.dirty = True
+
+    def is_known(self, uid: str) -> bool:
+        h = self._uid_hash(uid)
+        with self.lock:
+            return any(h in v for v in self.uids.values())
+
+    def cached_snapshot(self) -> dict:
+        now = time.monotonic()
+        cache = self._cache
+        if cache and now - cache[0] < METRICS_CACHE_SEC:
+            return cache[1]
+        snap = self.snapshot()
+        self._cache = (now, snap)
+        return snap
 
     def snapshot(self, today: date | None = None) -> dict:
         t = today or datetime.now(timezone.utc).date()
@@ -178,18 +212,27 @@ class Metrics:
     def flush(self) -> bool:
         if not self.path:
             return True
+        with self.flush_lock:
+            return self._flush()
+
+    def _flush(self) -> bool:
+        assert self.path
         with self.lock:
             if not self.dirty:
                 return True
             data = {'totals': dict(self.totals), 'days': {k: dict(v) for k, v in self.days.items()},
-                    'uids': {k: sorted(v) for k, v in self.uids.items()}, 'devices_total': self.devices_total}
+                    'uids': {k: list(v) for k, v in self.uids.items()}, 'devices_total': self.devices_total}
             self.dirty = False
         tmp = self.path.with_suffix('.tmp')
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            tmp.write_text(json.dumps(data, separators=(',', ':')), encoding='utf-8')
+            with open(tmp, 'w', encoding='utf-8') as f:
+                f.write(json.dumps(data, separators=(',', ':')))
+                f.flush()
+                os.fsync(f.fileno())
             os.replace(tmp, self.path)
-            self.error = ''
+            if self.error == 'save':
+                self.error = ''
             return True
         except OSError as e:
             log.error('счётчики не сохранены: %s', e)
@@ -199,24 +242,53 @@ class Metrics:
             return False
 
 
+def ip_key(addr: str) -> str:
+    """Ключ ограничителя: IPv6 — по сети /64 (у одного абонента их миллиарды), IPv4 — адрес целиком."""
+    try:
+        ip = ip_address(addr)
+    except ValueError:
+        return addr[:64]
+    if ip.version == 6:
+        return ip.exploded[:19]
+    return str(ip)
+
+
 class RateLimit:
+    """Скользящее окно в минуту и счёт новых устройств за день; память — не больше MAX_KEYS адресов (LRU)."""
+
     def __init__(self, per_min: int):
         self.per_min = per_min
         self.lock = threading.Lock()
-        self.hits: dict[str, deque] = {}
+        self.hits: OrderedDict[str, deque] = OrderedDict()
+        self.new_uids: OrderedDict[str, int] = OrderedDict()
+        self.day = ''
 
     def allow(self, key: str, now: float | None = None) -> bool:
         now = time.monotonic() if now is None else now
         with self.lock:
-            if len(self.hits) > 50_000:  # потолок памяти: при наплыве адресов окно начинается заново
-                self.hits.clear()
-            q = self.hits.setdefault(key, deque())
+            q = self.hits.get(key)
+            if q is None:
+                q = self.hits[key] = deque()
+                while len(self.hits) > MAX_KEYS:
+                    self.hits.popitem(last=False)
+            self.hits.move_to_end(key)
             while q and now - q[0] > 60:
                 q.popleft()
             if len(q) >= self.per_min:
                 return False
             q.append(now)
             return True
+
+    def new_device_ok(self, key: str, day: str) -> bool:
+        with self.lock:
+            if day != self.day:
+                self.day, self.new_uids = day, OrderedDict()
+            n = self.new_uids.get(key, 0)
+            self.new_uids[key] = n + 1
+            self.new_uids.move_to_end(key)
+            while len(self.new_uids) > MAX_KEYS:
+                self.new_uids.popitem(last=False)
+            return n < NEW_UIDS_PER_IP_DAY
 
 
 class App:
@@ -280,7 +352,7 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
             if path == '/health':
                 self._json(200, {'status': 'ok', 'ready': app.ready, 'link': LINK, 'metrics': app.metrics.error or 'ok'})
             elif path == '/metrics':
-                self._json(200, app.metrics.snapshot())
+                self._json(200, app.metrics.cached_snapshot())
             elif path in ('/', '/index.html'):
                 if not app.ready:
                     self._send(503, 'Страница обновляется. Зайдите через минуту.'.encode(), 'text/plain; charset=utf-8')
@@ -307,7 +379,9 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
             try:
                 n = int(self.headers.get('Content-Length', ''))
             except ValueError:
-                n = -1
+                self.close_connection = True
+                self._json(411, {'error': 'length required'})
+                return
             if n < 0 or n > MAX_BODY:
                 self.close_connection = True
                 self._json(413, {'error': 'too large'})
@@ -325,10 +399,13 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
             if not isinstance(ev, str) or ev not in EVENTS or not isinstance(uid, str) or not UID_RE.fullmatch(uid):
                 self._json(400, {'error': 'bad event'})
                 return
-            if not app.limit.allow(client_ip(self.client_address[0], self.headers.get('X-Forwarded-For', ''))):
+            key = ip_key(client_ip(self.client_address[0], self.headers.get('X-Forwarded-For', '')))
+            if not app.limit.allow(key):
                 self._json(429, {'error': 'slow down'})
                 return
-            app.metrics.hit(ev, uid, data.get('first') is True)
+            today = datetime.now(timezone.utc).date()
+            new_ok = app.metrics.is_known(uid) or app.limit.new_device_ok(key, today.isoformat())
+            app.metrics.hit(ev, uid, data.get('first') is True, today, new_ok)
             self._send(204, b'', 'text/plain')
 
         def log_message(self, format, *args):

@@ -171,9 +171,10 @@ function save(){ try{ localStorage.setItem('vslepuyu_v1', JSON.stringify(S)); }c
 function hit(e){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
-    let u=localStorage.getItem('vslepuyu_uid'), first=false;
-    if(!u){ const a=new Uint8Array(12); crypto.getRandomValues(a); u=Array.from(a,b=>b.toString(36).padStart(2,'0')).join(''); localStorage.setItem('vslepuyu_uid',u); first=true; }
-    fetch('/api/hit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e,u,first}),keepalive:true}).catch(()=>{});
+    let u=localStorage.getItem('vslepuyu_uid'); const first=!localStorage.getItem('vslepuyu_uid_ok');
+    if(!u){ const a=new Uint8Array(12); crypto.getRandomValues(a); u=Array.from(a,b=>b.toString(36).padStart(2,'0')).join(''); localStorage.setItem('vslepuyu_uid',u); }
+    fetch('/api/hit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e,u,first}),keepalive:true})
+      .then(r=>{ if(r.ok&&first) localStorage.setItem('vslepuyu_uid_ok','1'); }).catch(()=>{});
   }catch(err){}
 }
 function logDone(key){
