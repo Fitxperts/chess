@@ -159,7 +159,7 @@ async function waitUp(url) {
     ok(cyr === '', 'язык UZ: на главной нет русских слов ' + cyr);
     await page.selectOption('#lang', 'ru');
     // импорт мусора не ломает прогресс
-    const san = await page.evaluate(() => { const s = window.__vs.sanitizeState({ settings: { lang: 'xx', level: 99 }, log: { constructor: 5, '2026-01-01': { color: 'x' } }, cur: { sans: [1], me: 'w', lvl: 1 }, sq: { e4: [1, -1] } }); return [s.settings.lang, s.settings.level, Object.keys(s.log).length, s.cur, Object.keys(s.sq).length]; });
+    const san = await page.evaluate(() => { const lv = window.__vs.sanitizeState({ settings: { level: 99 }, cur: { sans: ['e4'], me: 'w', lvl: 2.5 } }); if (lv.settings.level !== 3 || lv.cur !== null) return ['level']; const s = window.__vs.sanitizeState({ settings: { lang: 'xx', level: 2.5 }, log: { constructor: 5, '2026-01-01': { color: 'x' } }, cur: { sans: [1], me: 'w', lvl: 1 }, sq: { e4: [1, -1] } }); return [s.settings.lang, s.settings.level, Object.keys(s.log).length, s.cur, Object.keys(s.sq).length]; });
     ok(JSON.stringify(san) === JSON.stringify(['', 3, 1, null, 0]), 'импорт: чужие поля отброшены ' + JSON.stringify(san));
     // компьютер
     await page.setViewportSize({ width: 1440, height: 900 });

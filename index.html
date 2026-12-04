@@ -2157,6 +2157,7 @@ en: {
 "Заменить": "Replace",
 "Прогресс загружен": "Progress loaded",
 "Не удалось прочитать файл": "Could not read the file",
+"Файл слишком большой для файла прогресса": "The file is too large to be a progress file",
 "Удалить весь прогресс?": "Delete all progress?",
 "Удалить": "Delete",
 "Тренажёр шахмат без доски": "Blindfold chess trainer",
@@ -2461,6 +2462,7 @@ uz: {
 "Заменить": "Almashtirish",
 "Прогресс загружен": "Natijalar yuklandi",
 "Не удалось прочитать файл": "Faylni oʻqib boʻlmadi",
+"Файл слишком большой для файла прогресса": "Fayl natijalar fayli uchun juda katta",
 "Удалить весь прогресс?": "Barcha natijalar oʻchirilsinmi?",
 "Удалить": "Oʻchirish",
 "Тренажёр шахмат без доски": "Taxtasiz shaxmat trenajyori",
@@ -2587,7 +2589,7 @@ function sanitizeState(s){
   if(!['','ru','en'].includes(st.settings.notation)) st.settings.notation='';
   if(!['full','empty','list','blind'].includes(st.settings.mode)) st.settings.mode='empty';
   if(!['w','b','r'].includes(st.settings.color)) st.settings.color='w';
-  if(!(st.settings.level>=1&&st.settings.level<=8)) st.settings.level=3;
+  if(!(Number.isInteger(st.settings.level)&&st.settings.level>=1&&st.settings.level<=8)) st.settings.level=3;
   if(![0,2000,3000,4000,6000].includes(st.settings.pace)) st.settings.pace=3000;
   if(![0.8,1,1.2,1.4].includes(st.settings.rate)) st.settings.rate=1;
   if(isObj(s.best)) for(const k of DRILL_KEYS) if(isCount(s.best[k])) st.best[k]=s.best[k];
@@ -2606,8 +2608,8 @@ function sanitizeState(s){
   }
   if(isObj(s.acc)) for(const k of DRILL_KEYS.concat('game')) if(Array.isArray(s.acc[k])&&s.acc[k].length===2&&s.acc[k].every(isCount)) st.acc[k]=s.acc[k].slice();
   if(isObj(s.sq)) for(const q of ALL_SQ) if(Array.isArray(s.sq[q])&&s.sq[q].length===2&&s.sq[q].every(isCount)) st.sq[q]=s.sq[q].slice();
-  if(isObj(s.cur)&&Array.isArray(s.cur.sans)&&s.cur.sans.every(x=>typeof x==='string'&&x.length<10)&&['w','b'].includes(s.cur.me)&&s.cur.lvl>=1&&s.cur.lvl<=8){
-    st.cur={sans:s.cur.sans.slice(0,600), me:s.cur.me, lvl:s.cur.lvl|0, mode:['full','empty','list','blind'].includes(s.cur.mode)?s.cur.mode:'empty',
+  if(isObj(s.cur)&&Array.isArray(s.cur.sans)&&s.cur.sans.every(x=>typeof x==='string'&&x.length<10)&&['w','b'].includes(s.cur.me)&&Number.isInteger(s.cur.lvl)&&s.cur.lvl>=1&&s.cur.lvl<=8){
+    st.cur={sans:s.cur.sans.slice(0,600), me:s.cur.me, lvl:s.cur.lvl, mode:['full','empty','list','blind'].includes(s.cur.mode)?s.cur.mode:'empty',
       peeks:isCount(s.cur.peeks)?s.cur.peeks:0, errors:isCount(s.cur.errors)?s.cur.errors:0, asked:isCount(s.cur.asked)?s.cur.asked:0, askedOk:isCount(s.cur.askedOk)?s.cur.askedOk:0};
   }
   st.seenIntro = s.seenIntro===true;
@@ -3102,7 +3104,7 @@ const Engine={ worker:null, ready:false, failed:false, waiting:null, queue:Promi
       const blob=new Blob([`importScripts('${SF_URL}');`],{type:'application/javascript'});
       this.worker=new Worker(URL.createObjectURL(blob));
       this.worker.onmessage=e=>{ const line=String(e.data);
-        if(line==='uciok'||line==='readyok') this.ready=true;
+        if(line==='uciok'||line==='readyok'){ this.ready=true; this.failed=false; }
         if(line.startsWith('bestmove')&&this.waiting){ const w=this.waiting; this.waiting=null; w(line.split(' ')[1]); } };
       this.worker.onerror=()=>{ this.failed=true; this.ready=false; if(this.waiting){const w=this.waiting;this.waiting=null;w(null);} };
       this.worker.postMessage('uci'); this.worker.postMessage('isready');
@@ -3473,7 +3475,8 @@ function startGame(resume){
   async function engineTurn(){
     busy=true; setStatus(t('Соперник думает…'));
     const m=await engineMove(g,lvl); if(over||!alive) return;
-    const mv=m&&g.move(m);
+    let mv=m&&g.move(m);
+    if(!mv){ const b=builtinMove(g.fen(),2,20); mv=b&&g.move(b); } // запоздалый ответ Stockfish от прошлой позиции
     busy=false;
     if(!mv){ setStatus(t('Ошибка движка — сделай ход ещё раз или начни новую партию')); return; }
     persist(); render(); speak(sanSpeech(mv.san));
@@ -3608,8 +3611,8 @@ function settingsScreen(){
   });
   on('s_imp','click',()=>$('#s_file').click());
   on('s_file','change',e=>{
-    const f=e.target.files&&e.target.files[0]; if(!f) return;
-    if(f.size>2e6){ toast(t('Это не файл прогресса «Вслепую»')); return; }
+    const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+    if(f.size>2e6){ toast(t('Файл слишком большой для файла прогресса')); return; }
     const rd=new FileReader();
     rd.onload=()=>{
       let data=null; try{ data=JSON.parse(String(rd.result)); }catch(err){ data=null; }
