@@ -44,7 +44,11 @@ say "окружение готово"
 if [ ! -f .env ]; then cp .env.example .env; say "создан .env из .env.example"; fi
 chown root:"$RUN_USER" .env; chmod 640 .env
 
-# 4. systemd-сервис
+# 4. Данные (анонимные счётчики): пишет только сервис
+install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 "$ROOT/data"
+say "каталог данных $ROOT/data"
+
+# 5. systemd-сервис
 cat > "/etc/systemd/system/$UNIT.service" <<UNIT_EOF
 [Unit]
 Description=$NAME — тренажёр слепых шахмат
@@ -64,6 +68,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
 ProtectHome=true
+ReadWritePaths=$ROOT/data
 
 [Install]
 WantedBy=multi-user.target
@@ -72,7 +77,7 @@ systemctl daemon-reload
 systemctl enable -q "$UNIT"
 systemctl restart "$UNIT"
 
-# 5. Проверка: сервис жив и слушает порт
+# 6. Проверка: сервис жив и слушает порт
 for _ in $(seq 1 15); do
   sleep 1
   systemctl is-active --quiet "$UNIT" || continue
