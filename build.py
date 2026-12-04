@@ -1,9 +1,22 @@
-"""Сборка: вставляет lib/chess.js в src/app.html и пишет index.html."""
+"""Сборка: вставляет lib/chess.js, src/i18n.js и src/app.js в src/app.html и пишет index.html."""
+
 from pathlib import Path
 
 root = Path(__file__).parent
-src = (root / 'src' / 'app.html').read_text(encoding='utf-8')
-lib = (root / 'lib' / 'chess.js').read_text(encoding='utf-8')
-out = src.replace('/*CHESSJS*/', lib.replace('</script', '<\\/script'))
+
+
+def read(*parts: str) -> str:
+    return (root.joinpath(*parts)).read_text(encoding='utf-8')
+
+
+def inline(js: str) -> str:
+    return js.replace('</script', '<\\/script')
+
+
+out = read('src', 'app.html')
+for marker, js in (('/*CHESSJS*/', read('lib', 'chess.js')), ('/*I18N*/', read('src', 'i18n.js')),
+                   ('/*APPJS*/', read('src', 'app.js'))):
+    assert out.count(marker) == 1, marker
+    out = out.replace(marker, inline(js))
 (root / 'index.html').write_text(out, encoding='utf-8')
 print('index.html', len(out), 'bytes')

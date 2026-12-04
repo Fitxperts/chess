@@ -8,7 +8,7 @@
 - **Значок:** ♟️
 - **Раздел:** soul
 - **Статус:** live
-- **Ссылка:** —
+- **Ссылка:** https://chess.fitxperts.online
 - **Стек:** JS, chess engine, speech, PWA
 
 ## Одной фразой

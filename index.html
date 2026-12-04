@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14161a">
 <title>Вслепую — тренажёр шахмат без доски</title>
+<meta name="description" content="Научись играть в шахматы вслепую: координаты, цвет полей, маршрут коня, память позиции, слепые задачи и партия с движком голосом. Бесплатно, без регистрации. Русский, English, Oʻzbekcha.">
+<link rel="canonical" href="https://chess.fitxperts.online/">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chess.fitxperts.online/">
+<meta property="og:title" content="Вслепую — тренажёр шахмат без доски">
+<meta property="og:description" content="От координат до партии вслепую с движком. Ходы голосом, 9 ступеней, 8 уровней соперника. Бесплатно, без регистрации.">
+<meta property="og:image" content="https://chess.fitxperts.online/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
   --bg:#14161a; --panel:#1d2026; --panel2:#252931; --line:#323743;
@@ -115,6 +128,49 @@ details li{margin:4px 0}
 @keyframes fo{0%{background:rgba(79,191,122,.35)}100%{background:transparent}}
 @keyframes fb{0%,40%{transform:translateX(-6px)}20%,60%{transform:translateX(6px)}100%{transform:none}}
 textarea.pgn{width:100%;min-height:90px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;font:13px/1.4 ui-monospace,Menlo,monospace}
+/* v2 */
+#app.wide{max-width:560px}
+.col{max-width:560px;margin:0 auto}
+.center{text-align:center}
+.hdr{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.hdr h1{font-size:24px;margin:0;line-height:1.1}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#b9822a);color:#1b1404;display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 42px}
+.icon{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:42px;height:42px;font-size:19px;display:flex;align-items:center;justify-content:center}
+.langsel{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;height:42px;padding:0 8px;font:600 14px inherit}
+.hero h2{font-size:22px;margin-bottom:8px}
+.hero{background:linear-gradient(160deg,#2a2416,var(--panel) 60%);border-color:#4a3d22}
+.how{padding-left:20px;margin:10px 0 14px;color:var(--muted)} .how li{margin:4px 0}
+button.card.step{width:100%;text-align:left;font:inherit;color:inherit}
+.step:hover{border-color:#4a5060}
+.resume{display:flex;align-items:center;gap:12px;justify-content:space-between;border-color:var(--accent)}
+.foot{margin-top:18px} .foot a{color:var(--accent)}
+.dlg{width:100%;max-width:400px;text-align:center} .dlg.wide{max-width:440px;text-align:left} .dlgt{font-size:18px;margin:6px 0 16px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2e333d;color:var(--text);padding:10px 16px;border-radius:12px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:90vw}
+.board.click .sq{cursor:pointer}
+.board.click .sq:hover{filter:brightness(1.08)}
+.chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px} .chk input{width:18px;height:18px;accent-color:var(--accent)}
+.plist{font-size:17px;line-height:1.7}
+.field{padding:8px 0 12px;border-bottom:1px solid var(--line)} .fl{margin-bottom:6px;font-weight:600}
+.danger{color:var(--bad)}
+.empty{text-align:center;color:var(--muted)}
+.prow{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 44px 34px;gap:8px;align-items:center;padding:6px 0}
+.pbar{height:8px;background:var(--panel2);border-radius:8px;overflow:hidden} .pbar i{display:block;height:100%;background:var(--ok)}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:90px;align-items:end}
+.dbar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px} .dbar i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px} .dbar span{font-size:10px;color:var(--muted)}
+.sq.heat0{box-shadow:inset 0 0 0 3px rgba(79,191,122,.8)} .sq.heat1{background:#d9b28a} .sq.heat2{background:#e08a6a} .sq.heat3{background:#e3605a}
+.kbdhint{display:none;text-align:center}
+.hidden-board.slim{aspect-ratio:auto;min-height:96px}
+.gwrap{max-width:560px;margin:0 auto}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+@media (min-width:900px){
+  #app.wide{max-width:1080px}
+  .homegrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .homegrid h3:first-child{margin-top:10px}
+  .gwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;max-width:1000px;align-items:start}
+  .gleft .board{max-width:560px}
+  .kbdhint{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1875,18 +1931,629 @@ if (typeof define !== 'undefined')
 </script>
 
 <script>
+/* Переводы интерфейса. Ключ — русская строка из src/app.js; {x} — подстановки.
+   Тест tests/test_i18n.py проверяет, что у каждой строки есть en и uz. */
+const I18N = {
+en: {
+"Вслепую — тренажёр шахмат без доски": "Vslepuyu — blindfold chess trainer",
+"Назад": "Back",
+"Отмена": "Cancel",
+"Вслепую": "Vslepuyu",
+"Скопировано — вставь в чат": "Copied — paste it into a chat",
+"Не получилось поделиться": "Could not share",
+"Шахматная доска": "Chessboard",
+"Какого цвета поле {s}?": "What colour is {s}?",
+"Поле {s}": "Square {s}",
+"Светлое": "Light",
+"Тёмное": "Dark",
+"{s} — {c}. Подсказка: a1 тёмное; если сумма номера вертикали (a=1…h=8) и горизонтали чётная — поле тёмное.": "{s} is {c}. Hint: a1 is dark; if file number (a=1…h=8) plus rank is even, the square is dark.",
+"светлое": "light",
+"тёмное": "dark",
+"{a} и {b} на одной диагонали?": "Are {a} and {b} on the same diagonal?",
+"{a} и {b}": "{a} and {b}",
+"Да": "Yes",
+"Нет": "No",
+"Да: по вертикалям и горизонталям сдвиг одинаковый ({n}).": "Yes: the file and rank distance are equal ({n}).",
+"Нет: сдвиг по вертикалям {f}, по горизонталям {r} — должны совпадать.": "No: {f} files and {r} ranks apart — they must be equal.",
+"Конь на {a}. За сколько ходов он дойдёт до {b}?": "Knight on {a}. How many moves to reach {b}?",
+"Конь {a}, до {b}": "Knight {a}, to {b}",
+"Минимум {n}: {p}": "At least {n}: {p}",
+"{p} на {from}.": "{p} on {from}.",
+"На {blk} стоит пешка.": "There is a pawn on {blk}.",
+"Бьёт ли {n} поле {to}?": "Does the {n} attack {to}?",
+", пешка {s}": ", pawn {s}",
+"Бьёт {s}?": "Attacks {s}?",
+"Да, {s} под ударом.": "Yes, {s} is attacked.",
+"Нет: путь перекрыт пешкой на {s}.": "No: the pawn on {s} blocks the line.",
+"Нет, {n} с {a} туда не достаёт.": "No, a {n} on {a} can't reach it.",
+"Результат за 60 секунд": "Score in 60 seconds",
+"Точность {a}% · рекорд {r}": "Accuracy {a}% · best {r}",
+"новый рекорд!": "new record!",
+"Точность важнее скорости: сначала добейся 90%+, потом разгоняйся.": "Accuracy beats speed: reach 90%+ first, then go faster.",
+"Хорошая точность — теперь бей рекорд по скорости.": "Good accuracy — now beat your speed record.",
+"Ещё раз": "Again",
+"Домой": "Home",
+"Поделиться результатом": "Share result",
+"Мой результат в «{d}»: {n} за 60 секунд, точность {a}%. Тренажёр шахмат вслепую:": "My score in “{d}”: {n} in 60 seconds, {a}% accuracy. Blindfold chess trainer:",
+"Верно": "Correct",
+"Ошибок": "Mistakes",
+"На компьютере: клавиши 1–6 выбирают ответ.": "On a computer: keys 1–6 pick the answer.",
+"Дальше": "Next",
+"Координаты": "Coordinates",
+"Нажми на поле": "Tap the square",
+"Подписи полей": "Show labels",
+"За чёрных": "Black's view",
+"пусто": "empty",
+"Что стоит на {s}?": "What is on {s}?",
+"На {s}: {p}.": "On {s}: {p}.",
+"Где стоит {p}?": "Where is the {p}?",
+"{p} — на {s}.": "{p} is on {s}.",
+"Вопрос {i} из {n}": "Question {i} of {n}",
+"Запомни позицию": "Memorise the position",
+"фиг.": "pcs",
+"Запомни, где что стоит. Потом доска исчезнет — ответишь на 3 вопроса.": "Memorise where everything stands. Then the board disappears and you answer 3 questions.",
+"Доска спрятана.": "The board is hidden.",
+"Представь позицию.": "Picture the position.",
+"Все верно! Следующий раунд — {n} фигур.": "All correct! Next round: {n} pieces.",
+"Снижаю до {n} фигур — закрепим.": "Going down to {n} pieces to consolidate.",
+"Почти. Остаёмся на этом уровне.": "Almost. Staying at this level.",
+"{c} из {n}.": "{c} of {n}.",
+"Совет: запоминай не поля по одному, а связи — «конь защищает слона», «ладья на одной линии с королём».": "Tip: remember relations, not single squares — “the knight defends the bishop”, “the rook is on the king's file”.",
+"Ещё раунд": "Another round",
+"Партия в уме": "Game in your head",
+"полуходов": "plies",
+"Представь начальную расстановку. Я называю ходы — двигай фигуры в голове. Потом 3 вопроса по итоговой позиции.": "Picture the starting position. I call out the moves — move the pieces in your head. Then 3 questions about the final position.",
+"Готов?": "Ready?",
+"Начать": "Start",
+"Темп": "Pace",
+"с": "s",
+"по тапу": "on tap",
+"Ход {n} · {i}/{t}": "Move {n} · {i}/{t}",
+"белые": "white",
+"чёрные": "black",
+"Белые: ": "White: ",
+"Чёрные: ": "Black: ",
+"Следующий ход": "Next move",
+"К вопросам": "To the questions",
+"Ходы закончились": "No more moves",
+"Ответь по итоговой позиции": "Answer about the final position",
+"Отлично! Дальше {n} полуходов.": "Excellent! Next: {n} plies.",
+"Сокращаю до {n} полуходов.": "Shortening to {n} plies.",
+"Почти. Повтори на этом уровне.": "Almost. Repeat at this level.",
+"Метод Колтановского: если сбился — прокрути партию в голове заново с начала, а не угадывай.": "Koltanowski's method: if you lose track, replay the game in your head from the start instead of guessing.",
+"Ещё партия": "Another game",
+"Кf3, e4, 0-0 или «конь эф три»": "Nf3, e4, O-O or “knight f three”",
+"Ход": "Move",
+"Сказать ход": "Say a move",
+"пешка": "pawn",
+"Стереть": "Delete",
+"Не понял ход. Пример: Кf3, e4, exd5, 0-0": "Didn't get that move. Example: Nf3, e4, exd5, O-O",
+"Во что превратить пешку?": "Promote the pawn to?",
+"Какой фигурой? Выбери, откуда ходит:": "Which piece? Choose where it moves from:",
+"с {s}": "from {s}",
+"Выбери фигуру, вертикаль и горизонталь": "Choose a piece, file and rank",
+"Слушаю… Скажи, например: «конь эф три»": "Listening… Say, for example, “knight f three”",
+"Нет доступа к микрофону — разреши в настройках браузера": "No microphone access — allow it in the browser settings",
+"Не расслышал, попробуй ещё раз": "Didn't catch that, try again",
+"Услышал: «{a}». Не понял ход.": "Heard “{a}”. Not a move I understand.",
+"Микрофон недоступен": "Microphone unavailable",
+"Слепые задачи": "Blindfold puzzles",
+"Не получилось подобрать задачу. Попробуй ещё раз.": "Could not build a puzzle. Try again.",
+"уровень {n}": "level {n}",
+"Расставь фигуры в голове. Белые начинают и ставят мат в 1 ход.": "Set up the pieces in your head. White to play and mate in 1.",
+"Белые": "White",
+"Чёрные": "Black",
+"Твой ход: найди мат": "Your move: find the mate",
+"Подсмотреть (3 с)": "Peek (3 s)",
+"Прочитать позицию": "Read the position",
+"Показать решение": "Show solution",
+"Мат в один ход.": "Mate in one.",
+"Мат! Решено.": "Checkmate! Solved.",
+"Подсмотров: {n}": "Peeks: {n}",
+"Решение: {m}": "Solution: {m}",
+" или ": " or ",
+"Мат!": "Checkmate!",
+"Решение: ": "Solution: ",
+"Следующая задача": "Next puzzle",
+"Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.": "“{m}” is not possible here. Check where the pieces are.",
+"Такого хода нет": "That move is not possible",
+"Ход {m} возможен, но это не мат. Попробуй ещё.": "{m} is legal but not mate. Try again.",
+"Не мат": "Not mate",
+"Подсмотр": "Peek",
+"Запоминай, через 3 секунды скроется": "Memorise it — hides in 3 seconds",
+"Партия вслепую": "Blindfold game",
+"Незаконченная партия": "Unfinished game",
+"Продолжить": "Continue",
+"Играй с движком, не глядя на фигуры. Ходы вводи голосом, текстом (Кf3, e4, 0-0) или кнопками.": "Play the engine without seeing the pieces. Enter moves by voice, text (Nf3, e4, O-O) or buttons.",
+"Что видно": "What you see",
+"Сила соперника": "Opponent strength",
+"Цвет": "Colour",
+"Новая партия": "New game",
+"Начать партию": "Start game",
+"Партий: {p} · побед {w} · ничьих {d} · поражений {l}": "Games: {p} · won {w} · drawn {d} · lost {l}",
+"Stockfish, уровень {s} из 20": "Stockfish, skill {s} of 20",
+"встроенный движок": "built-in engine",
+"Начать новую? Незаконченная партия засчитается как поражение.": "Start a new one? The unfinished game will count as a loss.",
+"Выйти": "Leave",
+"Проверь меня": "Test me",
+"Повторить ход": "Repeat move",
+"Вид": "View",
+"Сдаться": "Resign",
+"Партия сохранена — продолжишь с главной": "Game saved — continue from the home screen",
+"Вы белыми": "You are White",
+"Вы чёрными": "You are Black",
+"ур.": "lvl",
+"Ходов пока нет": "No moves yet",
+"Ваш ход": "Your move",
+"Мат": "Checkmate",
+"Пат": "Stalemate",
+"Троекратное повторение": "Threefold repetition",
+"Недостаточно материала": "Insufficient material",
+"Ничья по правилу 50 ходов": "Draw by the 50-move rule",
+"Соперник думает…": "Opponent is thinking…",
+"Ошибка движка — сделай ход ещё раз или начни новую партию": "Engine error — make your move again or start a new game",
+"Вам шах! Ваш ход": "Check! Your move",
+"Сейчас ход соперника": "It's the opponent's move",
+"Соперник ещё не ходил": "The opponent hasn't moved yet",
+"Верно — картинка в голове точная": "Correct — your mental picture is accurate",
+"Сдаться?": "Resign?",
+"Вы сдались": "You resigned",
+"Победа!": "Victory!",
+"Ничья": "Draw",
+"Поражение": "Defeat",
+"Я": "Me",
+"Движок, ур. {l}": "Engine, level {l}",
+"Вслепую — тренировка": "Vslepuyu — training",
+"режим «{m}»": "mode “{m}”",
+"подсмотров": "peeks",
+"невозможных ходов": "impossible moves",
+"проверок": "checks",
+"Чистая слепая партия. Попробуй режим сложнее или соперника сильнее.": "A clean blindfold game. Try a harder mode or a stronger opponent.",
+"Цель — партия без подсмотров и невозможных ходов. Каждый ✗ — место, где картинка в голове разошлась с доской.": "The goal is a game with no peeks and no impossible moves. Each ✗ is where your mental picture drifted from the board.",
+"Запись (PGN)": "Game record (PGN)",
+"Скопировать PGN": "Copy PGN",
+"Поделиться": "Share",
+"PGN скопирован": "PGN copied",
+"Выдели и скопируй вручную": "Select and copy it manually",
+"Сыграл вслепую против движка уровня {l}: {r}, {p} подсмотров.": "Played blindfold against a level {l} engine: {r}, {p} peeks.",
+"Партия продолжается. Ваш ход": "Game resumed. Your move",
+"Вы играете белыми. Ваш ход": "You play White. Your move",
+"рекорд {n}": "best {n}",
+"{n} полух.": "{n} plies",
+"решено {n}": "solved {n}",
+"{w}/{p} побед": "{w}/{p} wins",
+"Прогресс": "Progress",
+"подряд": "in a row",
+"задач решено": "puzzles solved",
+"побед в партиях": "games won",
+"Точность по упражнениям": "Accuracy by exercise",
+"Последние 14 дней": "Last 14 days",
+"Карта слабых полей": "Weak squares map",
+"Красные поля — где чаще ошибаешься в координатах и цвете поля. Они выпадают в заданиях чаще, пока не исправишь.": "Red squares are where you make the most mistakes in coordinates and square colour. They come up more often until you fix them.",
+"Слабее всего": "Weakest",
+"Пока пусто. Пройди «Координаты» или «Цвет поля» — здесь появится карта полей, где ты ошибаешься.": "Nothing yet. Play “Coordinates” or “Square colour” and a map of your weak squares will appear here.",
+"Пройти «Координаты»": "Play “Coordinates”",
+"Настройки": "Settings",
+"Язык интерфейса": "Interface language",
+"Язык голоса": "Voice language",
+"На этом языке звучат ходы и принимается голосовой ввод.": "Moves are spoken and voice input is recognised in this language.",
+"Нотация": "Notation",
+"Русская (Кf3)": "Russian (Кf3)",
+"Английская (Nf3)": "English (Nf3)",
+"Скорость речи": "Speech rate",
+"Озвучивать ходы соперника": "Speak the opponent's moves",
+"Озвучивать задания упражнений": "Speak exercise prompts",
+"Проверить голос": "Test voice",
+"Прогресс на другом устройстве": "Progress on another device",
+"Прогресс хранится только в этом браузере. Сохрани файл и открой его на телефоне или компьютере.": "Progress is stored only in this browser. Save a file and load it on your phone or computer.",
+"Сохранить файл": "Save file",
+"Загрузить файл": "Load file",
+"Сбросить прогресс": "Reset progress",
+"Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.": "No sign-up, no ads. The server only counts anonymous numbers: how often the trainer was opened and exercises completed.",
+"Браузер не умеет говорить — попробуй Chrome или Safari": "This browser can't speak — try Chrome or Safari",
+"Файл сохранён": "File saved",
+"Это не файл прогресса «Вслепую»": "This is not a Vslepuyu progress file",
+"Заменить текущий прогресс прогрессом из файла?": "Replace the current progress with the file?",
+"Заменить": "Replace",
+"Прогресс загружен": "Progress loaded",
+"Не удалось прочитать файл": "Could not read the file",
+"Удалить весь прогресс?": "Delete all progress?",
+"Удалить": "Delete",
+"Тренажёр шахмат без доски": "Blindfold chess trainer",
+"Научись играть в шахматы без доски": "Learn to play chess without a board",
+"Девять ступеней от названия поля до целой партии вслепую. Ходы звучат в наушниках, отвечаешь голосом или кнопками. Бесплатно, без регистрации и рекламы.": "Nine steps from naming a square to a full blindfold game. Moves are spoken in your headphones; you answer by voice or buttons. Free, no sign-up, no ads.",
+"Разминка 1–2 минуты: координаты и цвет полей.": "1–2 minute warm-up: coordinates and square colours.",
+"Упражнения на память: позиция и ходы дебюта в голове.": "Memory drills: positions and opening moves in your head.",
+"Партия с движком без доски — 8 уровней силы.": "A game against the engine without a board — 8 strength levels.",
+"Начать с первой ступени": "Start with step one",
+"Сразу к партии": "Straight to a game",
+"сегодня": "today",
+"План на сегодня": "Today's plan",
+"10–15 минут. Отмечается само, когда проходишь упражнение.": "10–15 minutes. Ticks itself off as you complete exercises.",
+"Как тренироваться": "How to train",
+"Каждый день понемногу.": "A little every day.",
+"10–15 минут ежедневно лучше двух часов раз в неделю.": "10–15 minutes daily beats two hours once a week.",
+"Сначала геометрия.": "Geometry first.",
+"Пока «координаты» и «цвет поля» не дают 90%+ точности, слепая партия будет разваливаться.": "Until “coordinates” and “square colour” are at 90%+ accuracy, blindfold games will fall apart.",
+"Проговаривай вслух.": "Say it out loud.",
+"«Конь эф три» — голос закрепляет картинку. Включи озвучку заданий в настройках.": "“Knight f three” — your voice anchors the picture. Turn on spoken prompts in Settings.",
+"Смотри со стороны белых.": "Look from White's side.",
+"Держи в голове одну и ту же ориентацию доски.": "Keep the same board orientation in your head.",
+"Сбился — прокрути заново.": "Lost track? Replay it.",
+"Метод Колтановского: восстанавливай позицию, проигрывая ходы с начала.": "Koltanowski's method: rebuild the position by replaying the moves from the start.",
+"Постепенно убирай доску:": "Remove the board step by step:",
+"«Доска видна» → «Пустая доска» → «Только ходы» → «Полностью вслепую».": "“Board visible” → “Empty board” → “Moves only” → “Fully blindfold”.",
+"Цель партии": "The goal of a game",
+"0 подсмотров и 0 невозможных ходов. Потом повышай силу соперника.": "0 peeks and 0 impossible moves. Then raise the opponent's strength.",
+"Путь к слепой игре": "Path to blindfold play",
+"Прогресс хранится в этом браузере.": "Progress is stored in this browser.",
+"Сделано": "Made by",
+"ход|хода|ходов": "move|moves",
+"день|дня|дней": "day|days",
+"подход|подхода|подходов": "session|sessions",
+"слепая победа|слепые победы|слепых побед": "blindfold win|blindfold wins",
+"Найди поле на доске за секунду.": "Find any square in a second.",
+"Цвет поля": "Square colour",
+"Знать каждое поле без доски.": "Know every square without a board.",
+"Диагонали": "Diagonals",
+"Видеть линии слонов и ферзя.": "See bishop and queen lines.",
+"Маршрут коня": "Knight routes",
+"Считать прыжки коня в уме.": "Count knight jumps in your head.",
+"Бьёт ли фигура": "Does it attack?",
+"Линии ударов и преграды.": "Lines of attack and blockers.",
+"Увидел — запомнил — ответил.": "See it, remember it, answer.",
+"Слушаешь ходы дебюта и ведёшь позицию.": "Listen to opening moves and track the position.",
+"Позиция словами — найди мат.": "Position in words — find the mate.",
+"Игра с движком без доски, голосом.": "Play the engine without a board, by voice.",
+"Доска видна": "Board visible",
+"Пустая доска": "Empty board",
+"Только ходы": "Moves only",
+"Полностью вслепую": "Fully blindfold",
+"Новичок": "Beginner",
+"Любитель": "Amateur",
+"Клубный": "Club",
+"Разрядник": "Rated",
+"Сильный": "Strong",
+"Кандидат": "Expert",
+"Мастер": "Master",
+"Максимум": "Maximum",
+"Разминка: фигуры видны, но ходы вводишь словами — привыкаешь к записи.": "Warm-up: pieces are visible but you enter moves in words — getting used to notation.",
+"Сетка и координаты видны, фигур нет. Лучший старт для слепой игры.": "Grid and coordinates visible, no pieces. The best start for blindfold play.",
+"Доски нет, только запись партии. Позицию держишь в голове.": "No board, only the move list. You hold the position in your head.",
+"Ничего, кроме последнего хода соперника. Как настоящая слепая партия.": "Nothing but the opponent's last move. A real blindfold game.",
+"Итальянская партия": "Italian Game",
+"Испанская партия": "Ruy Lopez",
+"Сицилианская, Найдорф": "Sicilian, Najdorf",
+"Французская защита": "French Defence",
+"Защита Каро-Канн": "Caro-Kann Defence",
+"Ферзевый гамбит": "Queen's Gambit Declined",
+"Староиндийская защита": "King's Indian Defence",
+"Лондонская система": "London System",
+"Скандинавская защита": "Scandinavian Defence",
+"Славянская защита": "Slav Defence",
+"Английское начало": "English Opening",
+"Шотландская партия": "Scotch Game",
+"Русская партия": "Petrov Defence",
+"Принятый ферзевый гамбит": "Queen's Gambit Accepted",
+"Защита Нимцовича": "Nimzo-Indian Defence",
+"Случайно": "Random"
+},
+uz: {
+"Вслепую — тренажёр шахмат без доски": "Vslepuyu — taxtasiz shaxmat trenajyori",
+"Назад": "Orqaga",
+"Отмена": "Bekor qilish",
+"Вслепую": "Vslepuyu",
+"Скопировано — вставь в чат": "Nusxalandi — chatga joylang",
+"Не получилось поделиться": "Ulashib boʻlmadi",
+"Шахматная доска": "Shaxmat taxtasi",
+"Какого цвета поле {s}?": "{s} katagi qanday rangda?",
+"Поле {s}": "{s} katagi",
+"Светлое": "Oq",
+"Тёмное": "Qora",
+"{s} — {c}. Подсказка: a1 тёмное; если сумма номера вертикали (a=1…h=8) и горизонтали чётная — поле тёмное.": "{s} — {c}. Maslahat: a1 qora; vertikal raqami (a=1…h=8) va gorizontal yigʻindisi juft boʻlsa, katak qora.",
+"светлое": "oq",
+"тёмное": "qora",
+"{a} и {b} на одной диагонали?": "{a} va {b} bitta diagonaldami?",
+"{a} и {b}": "{a} va {b}",
+"Да": "Ha",
+"Нет": "Yoʻq",
+"Да: по вертикалям и горизонталям сдвиг одинаковый ({n}).": "Ha: vertikal va gorizontal boʻyicha siljish bir xil ({n}).",
+"Нет: сдвиг по вертикалям {f}, по горизонталям {r} — должны совпадать.": "Yoʻq: vertikal boʻyicha {f}, gorizontal boʻyicha {r} — teng boʻlishi kerak.",
+"Конь на {a}. За сколько ходов он дойдёт до {b}?": "Ot {a} da. U {b} ga necha yurishda yetadi?",
+"Конь {a}, до {b}": "Ot {a}, {b} gacha",
+"Минимум {n}: {p}": "Kamida {n}: {p}",
+"{p} на {from}.": "{p} {from} da.",
+"На {blk} стоит пешка.": "{blk} da piyoda turibdi.",
+"Бьёт ли {n} поле {to}?": "{n} {to} katagini uradimi?",
+", пешка {s}": ", piyoda {s}",
+"Бьёт {s}?": "{s} ni uradimi?",
+"Да, {s} под ударом.": "Ha, {s} zarba ostida.",
+"Нет: путь перекрыт пешкой на {s}.": "Yoʻq: yoʻlni {s} dagi piyoda toʻsib turibdi.",
+"Нет, {n} с {a} туда не достаёт.": "Yoʻq, {a} dagi {n} u yerga yetmaydi.",
+"Результат за 60 секунд": "60 soniyadagi natija",
+"Точность {a}% · рекорд {r}": "Aniqlik {a}% · rekord {r}",
+"новый рекорд!": "yangi rekord!",
+"Точность важнее скорости: сначала добейся 90%+, потом разгоняйся.": "Aniqlik tezlikdan muhim: avval 90%+ ga erishing, keyin tezlashing.",
+"Хорошая точность — теперь бей рекорд по скорости.": "Aniqlik yaxshi — endi tezlik rekordini yangilang.",
+"Ещё раз": "Yana bir bor",
+"Домой": "Bosh sahifa",
+"Поделиться результатом": "Natijani ulashish",
+"Мой результат в «{d}»: {n} за 60 секунд, точность {a}%. Тренажёр шахмат вслепую:": "«{d}» dagi natijam: 60 soniyada {n}, aniqlik {a}%. Koʻr-koʻrona shaxmat trenajyori:",
+"Верно": "Toʻgʻri",
+"Ошибок": "Xatolar",
+"На компьютере: клавиши 1–6 выбирают ответ.": "Kompyuterda: 1–6 tugmalari javobni tanlaydi.",
+"Дальше": "Keyingi",
+"Координаты": "Koordinatalar",
+"Нажми на поле": "Katakni bosing",
+"Подписи полей": "Katak nomlari",
+"За чёрных": "Qoralar tomonidan",
+"пусто": "boʻsh",
+"Что стоит на {s}?": "{s} da nima turibdi?",
+"На {s}: {p}.": "{s} da: {p}.",
+"Где стоит {p}?": "{p} qayerda turibdi?",
+"{p} — на {s}.": "{p} — {s} da.",
+"Вопрос {i} из {n}": "{n} tadan {i}-savol",
+"Запомни позицию": "Pozitsiyani eslab qoling",
+"фиг.": "dona",
+"Запомни, где что стоит. Потом доска исчезнет — ответишь на 3 вопроса.": "Nima qayerda turganini eslab qoling. Keyin taxta yoʻqoladi — 3 ta savolga javob berasiz.",
+"Доска спрятана.": "Taxta yashirildi.",
+"Представь позицию.": "Pozitsiyani tasavvur qiling.",
+"Все верно! Следующий раунд — {n} фигур.": "Hammasi toʻgʻri! Keyingi raund — {n} ta dona.",
+"Снижаю до {n} фигур — закрепим.": "{n} ta donaga tushiramiz — mustahkamlaymiz.",
+"Почти. Остаёмся на этом уровне.": "Deyarli. Shu darajada qolamiz.",
+"{c} из {n}.": "{n} tadan {c}.",
+"Совет: запоминай не поля по одному, а связи — «конь защищает слона», «ладья на одной линии с королём».": "Maslahat: kataklarni alohida emas, bogʻliqliklarni eslang — «ot filni himoya qiladi», «ruh shoh bilan bir chiziqda».",
+"Ещё раунд": "Yana raund",
+"Партия в уме": "Xayoldagi partiya",
+"полуходов": "yarim yurish",
+"Представь начальную расстановку. Я называю ходы — двигай фигуры в голове. Потом 3 вопроса по итоговой позиции.": "Boshlangʻich joylashuvni tasavvur qiling. Men yurishlarni aytaman — donalarni xayolan suring. Keyin yakuniy pozitsiya boʻyicha 3 ta savol.",
+"Готов?": "Tayyormisiz?",
+"Начать": "Boshlash",
+"Темп": "Sur'at",
+"с": "s",
+"по тапу": "bosganda",
+"Ход {n} · {i}/{t}": "{n}-yurish · {i}/{t}",
+"белые": "oqlar",
+"чёрные": "qoralar",
+"Белые: ": "Oqlar: ",
+"Чёрные: ": "Qoralar: ",
+"Следующий ход": "Keyingi yurish",
+"К вопросам": "Savollarga",
+"Ходы закончились": "Yurishlar tugadi",
+"Ответь по итоговой позиции": "Yakuniy pozitsiya boʻyicha javob bering",
+"Отлично! Дальше {n} полуходов.": "Ajoyib! Keyingisi {n} yarim yurish.",
+"Сокращаю до {n} полуходов.": "{n} yarim yurishgacha qisqartiramiz.",
+"Почти. Повтори на этом уровне.": "Deyarli. Shu darajada takrorlang.",
+"Метод Колтановского: если сбился — прокрути партию в голове заново с начала, а не угадывай.": "Koltanovskiy usuli: adashsangiz, taxmin qilmang — partiyani xayolan boshidan qayta oʻtkazing.",
+"Ещё партия": "Yana partiya",
+"Кf3, e4, 0-0 или «конь эф три»": "Nf3, e4, O-O yoki «knight f three»",
+"Ход": "Yurish",
+"Сказать ход": "Yurishni aytish",
+"пешка": "piyoda",
+"Стереть": "Oʻchirish",
+"Не понял ход. Пример: Кf3, e4, exd5, 0-0": "Yurishni tushunmadim. Misol: Nf3, e4, exd5, O-O",
+"Во что превратить пешку?": "Piyodani nimaga aylantiramiz?",
+"Какой фигурой? Выбери, откуда ходит:": "Qaysi dona? Qayerdan yurishini tanlang:",
+"с {s}": "{s} dan",
+"Выбери фигуру, вертикаль и горизонталь": "Dona, vertikal va gorizontalni tanlang",
+"Слушаю… Скажи, например: «конь эф три»": "Eshitaman… Masalan, «конь эф три» deng",
+"Нет доступа к микрофону — разреши в настройках браузера": "Mikrofonga ruxsat yoʻq — brauzer sozlamalarida ruxsat bering",
+"Не расслышал, попробуй ещё раз": "Eshitmadim, yana urinib koʻring",
+"Услышал: «{a}». Не понял ход.": "Eshitildi: «{a}». Yurishni tushunmadim.",
+"Микрофон недоступен": "Mikrofon mavjud emas",
+"Слепые задачи": "Koʻr-koʻrona masalalar",
+"Не получилось подобрать задачу. Попробуй ещё раз.": "Masala tuzib boʻlmadi. Yana urinib koʻring.",
+"уровень {n}": "{n}-daraja",
+"Расставь фигуры в голове. Белые начинают и ставят мат в 1 ход.": "Donalarni xayolan joylashtiring. Oqlar boshlaydi va 1 yurishda mot qiladi.",
+"Белые": "Oqlar",
+"Чёрные": "Qoralar",
+"Твой ход: найди мат": "Sizning yurishingiz: motni toping",
+"Подсмотреть (3 с)": "Koʻz tashlash (3 s)",
+"Прочитать позицию": "Pozitsiyani oʻqish",
+"Показать решение": "Yechimni koʻrsatish",
+"Мат в один ход.": "Bir yurishda mot.",
+"Мат! Решено.": "Mot! Yechildi.",
+"Подсмотров: {n}": "Koʻz tashlashlar: {n}",
+"Решение: {m}": "Yechim: {m}",
+" или ": " yoki ",
+"Мат!": "Mot!",
+"Решение: ": "Yechim: ",
+"Следующая задача": "Keyingi masala",
+"Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.": "Bu pozitsiyada «{m}» yurishi yoʻq. Donalar qayerdaligini tekshiring.",
+"Такого хода нет": "Bunday yurish yoʻq",
+"Ход {m} возможен, но это не мат. Попробуй ещё.": "{m} yurishi mumkin, lekin bu mot emas. Yana urinib koʻring.",
+"Не мат": "Mot emas",
+"Подсмотр": "Koʻz tashlash",
+"Запоминай, через 3 секунды скроется": "Eslab qoling, 3 soniyadan keyin yashirinadi",
+"Партия вслепую": "Koʻr-koʻrona partiya",
+"Незаконченная партия": "Tugallanmagan partiya",
+"Продолжить": "Davom etish",
+"Играй с движком, не глядя на фигуры. Ходы вводи голосом, текстом (Кf3, e4, 0-0) или кнопками.": "Donalarga qaramasdan dvijok bilan oʻynang. Yurishlarni ovoz, matn (Nf3, e4, O-O) yoki tugmalar bilan kiriting.",
+"Что видно": "Nima koʻrinadi",
+"Сила соперника": "Raqib kuchi",
+"Цвет": "Rang",
+"Новая партия": "Yangi partiya",
+"Начать партию": "Partiyani boshlash",
+"Партий: {p} · побед {w} · ничьих {d} · поражений {l}": "Partiyalar: {p} · gʻalaba {w} · durang {d} · magʻlubiyat {l}",
+"Stockfish, уровень {s} из 20": "Stockfish, 20 dan {s}-daraja",
+"встроенный движок": "ichki dvijok",
+"Начать новую? Незаконченная партия засчитается как поражение.": "Yangisini boshlaysizmi? Tugallanmagan partiya magʻlubiyat deb hisoblanadi.",
+"Выйти": "Chiqish",
+"Проверь меня": "Meni tekshiring",
+"Повторить ход": "Yurishni takrorlash",
+"Вид": "Koʻrinish",
+"Сдаться": "Taslim boʻlish",
+"Партия сохранена — продолжишь с главной": "Partiya saqlandi — bosh sahifadan davom ettirasiz",
+"Вы белыми": "Siz oqlar bilan",
+"Вы чёрными": "Siz qoralar bilan",
+"ур.": "dar.",
+"Ходов пока нет": "Hali yurishlar yoʻq",
+"Ваш ход": "Sizning yurishingiz",
+"Мат": "Mot",
+"Пат": "Pat",
+"Троекратное повторение": "Uch marta takrorlanish",
+"Недостаточно материала": "Material yetarli emas",
+"Ничья по правилу 50 ходов": "50 yurish qoidasi boʻyicha durang",
+"Соперник думает…": "Raqib oʻylayapti…",
+"Ошибка движка — сделай ход ещё раз или начни новую партию": "Dvijok xatosi — yurishni qaytadan qiling yoki yangi partiya boshlang",
+"Вам шах! Ваш ход": "Sizga shoh! Sizning yurishingiz",
+"Сейчас ход соперника": "Hozir raqibning yurishi",
+"Соперник ещё не ходил": "Raqib hali yurmadi",
+"Верно — картинка в голове точная": "Toʻgʻri — xayoldagi rasm aniq",
+"Сдаться?": "Taslim boʻlasizmi?",
+"Вы сдались": "Siz taslim boʻldingiz",
+"Победа!": "Gʻalaba!",
+"Ничья": "Durang",
+"Поражение": "Magʻlubiyat",
+"Я": "Men",
+"Движок, ур. {l}": "Dvijok, {l}-daraja",
+"Вслепую — тренировка": "Vslepuyu — mashgʻulot",
+"режим «{m}»": "«{m}» rejimi",
+"подсмотров": "koʻz tashlash",
+"невозможных ходов": "imkonsiz yurish",
+"проверок": "tekshiruv",
+"Чистая слепая партия. Попробуй режим сложнее или соперника сильнее.": "Toza koʻr-koʻrona partiya. Qiyinroq rejim yoki kuchliroq raqibni sinab koʻring.",
+"Цель — партия без подсмотров и невозможных ходов. Каждый ✗ — место, где картинка в голове разошлась с доской.": "Maqsad — koʻz tashlamasdan va imkonsiz yurishlarsiz partiya. Har bir ✗ — xayoldagi rasm taxtadan farq qilgan joy.",
+"Запись (PGN)": "Yozuv (PGN)",
+"Скопировать PGN": "PGN ni nusxalash",
+"Поделиться": "Ulashish",
+"PGN скопирован": "PGN nusxalandi",
+"Выдели и скопируй вручную": "Belgilab, qoʻlda nusxalang",
+"Сыграл вслепую против движка уровня {l}: {r}, {p} подсмотров.": "{l}-darajali dvijokka qarshi koʻr-koʻrona oʻynadim: {r}, {p} marta koʻz tashladim.",
+"Партия продолжается. Ваш ход": "Partiya davom etmoqda. Sizning yurishingiz",
+"Вы играете белыми. Ваш ход": "Siz oqlar bilan oʻynaysiz. Sizning yurishingiz",
+"рекорд {n}": "rekord {n}",
+"{n} полух.": "{n} yarim yur.",
+"решено {n}": "yechildi {n}",
+"{w}/{p} побед": "{w}/{p} gʻalaba",
+"Прогресс": "Natijalar",
+"подряд": "ketma-ket",
+"задач решено": "masala yechildi",
+"побед в партиях": "partiyalarda gʻalaba",
+"Точность по упражнениям": "Mashqlar boʻyicha aniqlik",
+"Последние 14 дней": "Oxirgi 14 kun",
+"Карта слабых полей": "Zaif kataklar xaritasi",
+"Красные поля — где чаще ошибаешься в координатах и цвете поля. Они выпадают в заданиях чаще, пока не исправишь.": "Qizil kataklar — koordinatalar va katak rangida koʻproq xato qiladigan joylaringiz. Tuzatmaguningizcha ular topshiriqlarda tez-tez chiqadi.",
+"Слабее всего": "Eng zaif",
+"Пока пусто. Пройди «Координаты» или «Цвет поля» — здесь появится карта полей, где ты ошибаешься.": "Hozircha boʻsh. «Koordinatalar» yoki «Katak rangi» ni oʻting — bu yerda xato qiladigan kataklaringiz xaritasi paydo boʻladi.",
+"Пройти «Координаты»": "«Koordinatalar» ni oʻtish",
+"Настройки": "Sozlamalar",
+"Язык интерфейса": "Interfeys tili",
+"Язык голоса": "Ovoz tili",
+"На этом языке звучат ходы и принимается голосовой ввод.": "Yurishlar shu tilda aytiladi va ovozli kiritish shu tilda qabul qilinadi.",
+"Нотация": "Notatsiya",
+"Русская (Кf3)": "Ruscha (Кf3)",
+"Английская (Nf3)": "Inglizcha (Nf3)",
+"Скорость речи": "Nutq tezligi",
+"Озвучивать ходы соперника": "Raqib yurishlarini ovozda aytish",
+"Озвучивать задания упражнений": "Mashq topshiriqlarini ovozda aytish",
+"Проверить голос": "Ovozni tekshirish",
+"Прогресс на другом устройстве": "Boshqa qurilmadagi natijalar",
+"Прогресс хранится только в этом браузере. Сохрани файл и открой его на телефоне или компьютере.": "Natijalar faqat shu brauzerda saqlanadi. Faylni saqlab, uni telefon yoki kompyuterda oching.",
+"Сохранить файл": "Faylni saqlash",
+"Загрузить файл": "Faylni yuklash",
+"Сбросить прогресс": "Natijalarni oʻchirish",
+"Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.": "Roʻyxatdan oʻtishsiz va reklamasiz. Server faqat anonim sonlarni hisoblaydi: trenajyor necha marta ochilgani va mashqlar oʻtilgani.",
+"Браузер не умеет говорить — попробуй Chrome или Safari": "Brauzer gapira olmaydi — Chrome yoki Safari ni sinab koʻring",
+"Файл сохранён": "Fayl saqlandi",
+"Это не файл прогресса «Вслепую»": "Bu «Vslepuyu» natijalari fayli emas",
+"Заменить текущий прогресс прогрессом из файла?": "Joriy natijalar fayldagisi bilan almashtirilsinmi?",
+"Заменить": "Almashtirish",
+"Прогресс загружен": "Natijalar yuklandi",
+"Не удалось прочитать файл": "Faylni oʻqib boʻlmadi",
+"Удалить весь прогресс?": "Barcha natijalar oʻchirilsinmi?",
+"Удалить": "Oʻchirish",
+"Тренажёр шахмат без доски": "Taxtasiz shaxmat trenajyori",
+"Научись играть в шахматы без доски": "Taxtasiz shaxmat oʻynashni oʻrganing",
+"Девять ступеней от названия поля до целой партии вслепую. Ходы звучат в наушниках, отвечаешь голосом или кнопками. Бесплатно, без регистрации и рекламы.": "Katak nomidan toʻliq koʻr-koʻrona partiyagacha toʻqqiz bosqich. Yurishlar quloqchinda eshitiladi, siz ovoz yoki tugmalar bilan javob berasiz. Bepul, roʻyxatdan oʻtishsiz va reklamasiz.",
+"Разминка 1–2 минуты: координаты и цвет полей.": "1–2 daqiqalik razminka: koordinatalar va kataklar rangi.",
+"Упражнения на память: позиция и ходы дебюта в голове.": "Xotira mashqlari: pozitsiya va debyut yurishlari xayolda.",
+"Партия с движком без доски — 8 уровней силы.": "Taxtasiz dvijok bilan partiya — 8 ta kuch darajasi.",
+"Начать с первой ступени": "Birinchi bosqichdan boshlash",
+"Сразу к партии": "Darhol partiyaga",
+"сегодня": "bugun",
+"План на сегодня": "Bugungi reja",
+"10–15 минут. Отмечается само, когда проходишь упражнение.": "10–15 daqiqa. Mashqni oʻtganingizda oʻzi belgilanadi.",
+"Как тренироваться": "Qanday mashq qilish kerak",
+"Каждый день понемногу.": "Har kuni ozgina.",
+"10–15 минут ежедневно лучше двух часов раз в неделю.": "Har kuni 10–15 daqiqa haftada bir marta ikki soatdan yaxshiroq.",
+"Сначала геометрия.": "Avval geometriya.",
+"Пока «координаты» и «цвет поля» не дают 90%+ точности, слепая партия будет разваливаться.": "«Koordinatalar» va «katak rangi» 90%+ aniqlik bermaguncha, koʻr-koʻrona partiya buzilib ketadi.",
+"Проговаривай вслух.": "Ovoz chiqarib ayting.",
+"«Конь эф три» — голос закрепляет картинку. Включи озвучку заданий в настройках.": "«Ot f uch» — ovoz rasmni mustahkamlaydi. Sozlamalarda topshiriqlarni ovozda aytishni yoqing.",
+"Смотри со стороны белых.": "Oqlar tomonidan qarang.",
+"Держи в голове одну и ту же ориентацию доски.": "Taxtaning bir xil yoʻnalishini xayolda saqlang.",
+"Сбился — прокрути заново.": "Adashdingizmi — qaytadan oʻtkazing.",
+"Метод Колтановского: восстанавливай позицию, проигрывая ходы с начала.": "Koltanovskiy usuli: yurishlarni boshidan takrorlab, pozitsiyani tiklang.",
+"Постепенно убирай доску:": "Taxtani asta-sekin olib tashlang:",
+"«Доска видна» → «Пустая доска» → «Только ходы» → «Полностью вслепую».": "«Taxta koʻrinadi» → «Boʻsh taxta» → «Faqat yurishlar» → «Toʻliq koʻr-koʻrona».",
+"Цель партии": "Partiya maqsadi",
+"0 подсмотров и 0 невозможных ходов. Потом повышай силу соперника.": "0 ta koʻz tashlash va 0 ta imkonsiz yurish. Keyin raqib kuchini oshiring.",
+"Путь к слепой игре": "Koʻr-koʻrona oʻyinga yoʻl",
+"Прогресс хранится в этом браузере.": "Natijalar shu brauzerda saqlanadi.",
+"Сделано": "Muallif",
+"ход|хода|ходов": "yurish",
+"день|дня|дней": "kun",
+"подход|подхода|подходов": "mashgʻulot",
+"слепая победа|слепые победы|слепых побед": "koʻr-koʻrona gʻalaba",
+"Найди поле на доске за секунду.": "Taxtadagi katakni bir soniyada toping.",
+"Цвет поля": "Katak rangi",
+"Знать каждое поле без доски.": "Har bir katakni taxtasiz bilish.",
+"Диагонали": "Diagonallar",
+"Видеть линии слонов и ферзя.": "Fil va farzin chiziqlarini koʻrish.",
+"Маршрут коня": "Ot yoʻli",
+"Считать прыжки коня в уме.": "Ot sakrashlarini xayolan hisoblash.",
+"Бьёт ли фигура": "Dona uradimi",
+"Линии ударов и преграды.": "Zarba chiziqlari va toʻsiqlar.",
+"Увидел — запомнил — ответил.": "Koʻrdim — esladim — javob berdim.",
+"Слушаешь ходы дебюта и ведёшь позицию.": "Debyut yurishlarini tinglab, pozitsiyani kuzatasiz.",
+"Позиция словами — найди мат.": "Pozitsiya soʻzlarda — motni toping.",
+"Игра с движком без доски, голосом.": "Dvijok bilan taxtasiz, ovoz bilan oʻyin.",
+"Доска видна": "Taxta koʻrinadi",
+"Пустая доска": "Boʻsh taxta",
+"Только ходы": "Faqat yurishlar",
+"Полностью вслепую": "Toʻliq koʻr-koʻrona",
+"Новичок": "Yangi boshlovchi",
+"Любитель": "Havaskor",
+"Клубный": "Klub",
+"Разрядник": "Razryadli",
+"Сильный": "Kuchli",
+"Кандидат": "Nomzod",
+"Мастер": "Usta",
+"Максимум": "Maksimum",
+"Разминка: фигуры видны, но ходы вводишь словами — привыкаешь к записи.": "Razminka: donalar koʻrinadi, lekin yurishlarni soʻz bilan kiritasiz — yozuvga oʻrganasiz.",
+"Сетка и координаты видны, фигур нет. Лучший старт для слепой игры.": "Toʻr va koordinatalar koʻrinadi, donalar yoʻq. Koʻr-koʻrona oʻyin uchun eng yaxshi boshlanish.",
+"Доски нет, только запись партии. Позицию держишь в голове.": "Taxta yoʻq, faqat partiya yozuvi. Pozitsiyani xayolda saqlaysiz.",
+"Ничего, кроме последнего хода соперника. Как настоящая слепая партия.": "Raqibning oxirgi yurishidan boshqa hech narsa. Haqiqiy koʻr-koʻrona partiya kabi.",
+"Итальянская партия": "Italyan partiyasi",
+"Испанская партия": "Ispan partiyasi",
+"Сицилианская, Найдорф": "Sitsiliya himoyasi, Naydorf",
+"Французская защита": "Fransuz himoyasi",
+"Защита Каро-Канн": "Karo-Kann himoyasi",
+"Ферзевый гамбит": "Farzin gambiti",
+"Староиндийская защита": "Qadimgi hind himoyasi",
+"Лондонская система": "London tizimi",
+"Скандинавская защита": "Skandinaviya himoyasi",
+"Славянская защита": "Slavyan himoyasi",
+"Английское начало": "Ingliz boshlanmasi",
+"Шотландская партия": "Shotland partiyasi",
+"Русская партия": "Rus partiyasi",
+"Принятый ферзевый гамбит": "Qabul qilingan farzin gambiti",
+"Защита Нимцовича": "Nimsovich himoyasi",
+"Случайно": "Tasodifiy"
+}
+};
+
+</script>
+<script>
 'use strict';
 /* ============================== базовое ============================== */
 const FILES = 'abcdefgh';
-const FILE_SP = ['а','бэ','цэ','дэ','е','эф','жэ','аш'];
-const RANK_SP = ['один','два','три','четыре','пять','шесть','семь','восемь'];
 const GLYPH = {k:'♚︎',q:'♛︎',r:'♜︎',b:'♝︎',n:'♞︎',p:'♟︎'};
-const NAME = {k:'король',q:'ферзь',r:'ладья',b:'слон',n:'конь',p:'пешка'};
-const ACC = {q:'ферзя',r:'ладью',b:'слона',n:'коня'};
-const FEM = {r:true,p:true};
 const ALL_SQ = []; for(let r=0;r<8;r++) for(let f=0;f<8;f++) ALL_SQ.push(FILES[f]+(r+1));
 
 const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 const app = $('#app');
 const rnd = n => Math.floor(Math.random()*n);
 const pick = a => a[rnd(a.length)];
@@ -1895,28 +2562,112 @@ const fOf = s => FILES.indexOf(s[0]);
 const rOf = s => +s[1]-1;
 const sqAt = (f,r) => (f>=0&&f<8&&r>=0&&r<8) ? FILES[f]+(r+1) : null;
 const isLight = s => (fOf(s)+rOf(s))%2===1;
-const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-const label = p => p ? ((p.color==='w' ? (FEM[p.type]?'белая ':'белый ') : (FEM[p.type]?'чёрная ':'чёрный ')) + NAME[p.type]) : 'пусто';
-const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kdist = (a,b) => Math.max(Math.abs(fOf(a)-fOf(b)),Math.abs(rOf(a)-rOf(b)));
+const dayKey = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today = () => dayKey(new Date());
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 
 /* ============================== состояние ============================== */
+const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle'];
 const DEFAULTS = {
-  settings:{voice:true, voiceDrills:false, notation:'ru', pace:3000, rate:1.0, mode:'empty', level:3, color:'w'},
-  best:{}, levels:{memory:3, mental:4}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0}
+  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false},
+  best:{}, levels:{memory:3, mental:4, puzzle:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
+  acc:{}, sq:{}, puzzles:{solved:0, tried:0}, cur:null, seenIntro:false
 };
-function loadState(){
-  let s=null; try{ s=JSON.parse(localStorage.getItem('vslepuyu_v1')); }catch(e){}
+const isObj = o => o && typeof o==='object' && !Array.isArray(o);
+const isCount = v => Number.isInteger(v) && v>=0 && v<1e9;
+/* приводит чужой/старый объект к схеме: лишнее отбрасывается, неверные типы — значения по умолчанию */
+function sanitizeState(s){
   const st = JSON.parse(JSON.stringify(DEFAULTS));
-  if(s && typeof s==='object'){
-    Object.assign(st.settings, s.settings||{}); Object.assign(st.best, s.best||{});
-    Object.assign(st.levels, s.levels||{}); Object.assign(st.games, s.games||{});
-    st.days = Array.isArray(s.days)?s.days:[]; st.log = s.log||{};
+  if(!isObj(s)) return st;
+  if(isObj(s.settings)) for(const k of Object.keys(st.settings)) if(own(s.settings,k) && typeof s.settings[k]===typeof st.settings[k]) st.settings[k]=s.settings[k];
+  if(!['','ru','en','uz'].includes(st.settings.lang)) st.settings.lang='';
+  if(!['','ru','en'].includes(st.settings.voiceLang)) st.settings.voiceLang='';
+  if(!['','ru','en'].includes(st.settings.notation)) st.settings.notation='';
+  if(!['full','empty','list','blind'].includes(st.settings.mode)) st.settings.mode='empty';
+  if(!['w','b','r'].includes(st.settings.color)) st.settings.color='w';
+  if(!(st.settings.level>=1&&st.settings.level<=8)) st.settings.level=3;
+  if(![0,2000,3000,4000,6000].includes(st.settings.pace)) st.settings.pace=3000;
+  if(![0.8,1,1.2,1.4].includes(st.settings.rate)) st.settings.rate=1;
+  if(isObj(s.best)) for(const k of DRILL_KEYS) if(isCount(s.best[k])) st.best[k]=s.best[k];
+  if(isObj(s.levels)){
+    if(isCount(s.levels.memory)) st.levels.memory=Math.min(20,Math.max(2,s.levels.memory));
+    if(isCount(s.levels.mental)) st.levels.mental=Math.min(60,Math.max(2,s.levels.mental));
+    if(isCount(s.levels.puzzle)) st.levels.puzzle=Math.min(8,Math.max(1,s.levels.puzzle));
   }
+  if(isObj(s.games)) for(const k of ['played','won','drawn','lost']) if(isCount(s.games[k])) st.games[k]=s.games[k];
+  if(isObj(s.puzzles)) for(const k of ['solved','tried']) if(isCount(s.puzzles[k])) st.puzzles[k]=s.puzzles[k];
+  if(Array.isArray(s.days)) st.days=s.days.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)).slice(-500);
+  if(isObj(s.log)) for(const [d,v] of Object.entries(s.log)){
+    if(!/^\d{4}-\d\d-\d\d$/.test(d)||!isObj(v)) continue;
+    const o={}; for(const k of DRILL_KEYS.concat('game')) if(isCount(v[k])) o[k]=v[k];
+    st.log[d]=o;
+  }
+  if(isObj(s.acc)) for(const k of DRILL_KEYS.concat('game')) if(Array.isArray(s.acc[k])&&s.acc[k].length===2&&s.acc[k].every(isCount)) st.acc[k]=s.acc[k].slice();
+  if(isObj(s.sq)) for(const q of ALL_SQ) if(Array.isArray(s.sq[q])&&s.sq[q].length===2&&s.sq[q].every(isCount)) st.sq[q]=s.sq[q].slice();
+  if(isObj(s.cur)&&Array.isArray(s.cur.sans)&&s.cur.sans.every(x=>typeof x==='string'&&x.length<10)&&['w','b'].includes(s.cur.me)&&s.cur.lvl>=1&&s.cur.lvl<=8){
+    st.cur={sans:s.cur.sans.slice(0,600), me:s.cur.me, lvl:s.cur.lvl|0, mode:['full','empty','list','blind'].includes(s.cur.mode)?s.cur.mode:'empty',
+      peeks:isCount(s.cur.peeks)?s.cur.peeks:0, errors:isCount(s.cur.errors)?s.cur.errors:0, asked:isCount(s.cur.asked)?s.cur.asked:0, askedOk:isCount(s.cur.askedOk)?s.cur.askedOk:0};
+  }
+  st.seenIntro = s.seenIntro===true;
   return st;
 }
-const S = loadState();
-function save(){ try{ localStorage.setItem('vslepuyu_v1', JSON.stringify(S)); }catch(e){} }
-/* анонимная статистика: только тип события и случайный id устройства, без личных данных */
+function loadState(){ let s=null; try{ s=JSON.parse(localStorage.getItem('vslepuyu_v1')); }catch(e){ s=null; } return sanitizeState(s); }
+let S = loadState();
+function save(){ try{ localStorage.setItem('vslepuyu_v1', JSON.stringify(S)); }catch(e){ /* приватный режим: прогресс живёт до закрытия вкладки */ } }
+
+/* ============================== язык ============================== */
+const LANGS = [['ru','Русский'],['en','English'],['uz','Oʻzbekcha']];
+function detectLang(){
+  const l=((navigator.languages&&navigator.languages[0])||navigator.language||'ru').toLowerCase();
+  if(l.startsWith('uz')) return 'uz';
+  if(/^(ru|uk|be|kk|ky|tg|hy|az)/.test(l)) return 'ru';
+  return 'en';
+}
+let LANG='ru', VL='ru';
+function applyLang(){
+  LANG = S.settings.lang || detectLang();
+  VL = S.settings.voiceLang || (LANG==='en'?'en':'ru');
+  document.documentElement.lang = LANG;
+  document.title = t('Вслепую — тренажёр шахмат без доски');
+}
+function notation(){ return S.settings.notation || (LANG==='ru'?'ru':'en'); }
+function tr(lang,s,v){
+  const d=I18N[lang]; let r=(lang!=='ru'&&d&&own(d,s))?d[s]:s;
+  if(v) r=r.replace(/\{(\w+)\}/g,(m,k)=>own(v,k)?String(v[k]):m);
+  return r;
+}
+const t = (s,v) => tr(LANG,s,v);
+const tv = (s,v) => tr(VL,s,v);
+function pluralIn(lang,n,forms){
+  const f=tr(lang,forms).split('|');
+  if(lang==='ru'){ const a=Math.abs(n)%100, b=a%10; if(a>10&&a<20) return f[2]; if(b===1) return f[0]; if(b>=2&&b<=4) return f[1]; return f[2]; }
+  if(lang==='en') return n===1?f[0]:(f[1]||f[0]);
+  return f[0];
+}
+const pl = (n,forms) => pluralIn(LANG,n,forms);
+
+const PNAME = {
+  ru:{k:'король',q:'ферзь',r:'ладья',b:'слон',n:'конь',p:'пешка'},
+  en:{k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'},
+  uz:{k:'shoh',q:'farzin',r:'ruh',b:'fil',n:'ot',p:'piyoda'},
+};
+const RU_ACC = {q:'ферзя',r:'ладью',b:'слона',n:'коня'};
+const RU_FEM = {r:true,p:true};
+function labelIn(lang,p){
+  if(!p) return tr(lang,'пусто');
+  const n=PNAME[lang][p.type];
+  if(lang==='ru') return (p.color==='w'?(RU_FEM[p.type]?'белая ':'белый '):(RU_FEM[p.type]?'чёрная ':'чёрный '))+n;
+  if(lang==='en') return (p.color==='w'?'white ':'black ')+n;
+  return (p.color==='w'?'oq ':'qora ')+n;
+}
+const label = p => labelIn(LANG,p);
+const pname = type => PNAME[LANG][type];
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+/* ============================== анонимная статистика ============================== */
+/* только тип события и случайный id устройства, без личных данных */
 function hit(e){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -1924,7 +2675,7 @@ function hit(e){
     if(!u){ const a=new Uint8Array(12); crypto.getRandomValues(a); u=Array.from(a,b=>b.toString(36).padStart(2,'0')).join(''); localStorage.setItem('vslepuyu_uid',u); }
     fetch('/api/hit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e,u,first}),keepalive:true})
       .then(r=>{ if(r.ok&&first) localStorage.setItem('vslepuyu_uid_ok','1'); }).catch(()=>{});
-  }catch(err){}
+  }catch(err){ /* статистика не важнее упражнения */ }
 }
 function logDone(key){
   hit(key);
@@ -1934,85 +2685,118 @@ function logDone(key){
   const keys=Object.keys(S.log).sort(); while(keys.length>60){ delete S.log[keys.shift()]; }
   save();
 }
+function recAcc(key,ok){ const a=S.acc[key]||(S.acc[key]=[0,0]); a[ok?0:1]++; }
+function recSq(s,ok){ const a=S.sq[s]||(S.sq[s]=[0,0]); a[ok?0:1]++; }
+/* поля с ошибками выпадают чаще: вес 1 + 4 × доля ошибок */
+function weightedSquare(){
+  const w=ALL_SQ.map(s=>{ const a=S.sq[s]; return a?1+4*a[1]/(a[0]+a[1]):1; });
+  let x=Math.random()*w.reduce((p,c)=>p+c,0);
+  for(let i=0;i<64;i++){ x-=w[i]; if(x<=0) return ALL_SQ[i]; }
+  return ALL_SQ[63];
+}
 function streak(){
   const set=new Set(S.days); let n=0; const d=new Date();
   if(!set.has(today())) d.setDate(d.getDate()-1);
-  for(;;){ const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if(set.has(k)){n++; d.setDate(d.getDate()-1);} else break; }
+  for(;;){ const k=dayKey(d); if(set.has(k)){n++; d.setDate(d.getDate()-1);} else break; }
   return n;
 }
 const doneToday = key => ((S.log[today()]||{})[key]||0);
-function plural(n,one,few,many){ const a=Math.abs(n)%100, b=a%10; if(a>10&&a<20) return many; if(b===1) return one; if(b>=2&&b<=4) return few; return many; }
 
 /* ============================== жизненный цикл экранов ============================== */
 let timers=[], cleanups=[];
-function later(fn,ms){ const t=setTimeout(fn,ms); timers.push(t); return t; }
-function every(fn,ms){ const t=setInterval(fn,ms); timers.push(t); return t; }
+function later(fn,ms){ const id=setTimeout(fn,ms); timers.push(id); return id; }
+function every(fn,ms){ const id=setInterval(fn,ms); timers.push(id); return id; }
 function resetScreen(){
-  timers.forEach(t=>{clearTimeout(t);clearInterval(t);}); timers=[];
-  cleanups.forEach(f=>{try{f()}catch(e){}}); cleanups=[];
-  try{ speechSynthesis.cancel(); }catch(e){}
-  const ov=document.querySelector('.overlay'); if(ov) ov.remove();
+  timers.forEach(x=>{clearTimeout(x);clearInterval(x);}); timers=[];
+  cleanups.forEach(f=>{try{f()}catch(e){ /* экран уже закрыт */ }}); cleanups=[];
+  try{ speechSynthesis.cancel(); }catch(e){ /* нет синтеза речи */ }
+  $$('.overlay').forEach(o=>o.remove());
+  document.onkeydown=null;
   window.scrollTo(0,0);
 }
-function screen(html){ resetScreen(); app.innerHTML=html; }
+function screen(html,cls){ resetScreen(); app.className=cls||''; app.innerHTML=html; }
 function on(id,ev,fn){ const el=document.getElementById(id); if(el) el.addEventListener(ev,fn); return el; }
-function topBar(title,right=''){ return `<div class="top"><button class="back" id="back">← Назад</button><div class="spacer"></div>${right}</div><h2>${title}</h2>`; }
+function topBar(title,right=''){ return `<div class="top"><button class="back" id="back" aria-label="${t('Назад')}">← ${t('Назад')}</button><div class="spacer"></div>${right}</div><h2>${title}</h2>`; }
 function bindBack(fn){ on('back','click',fn||home); }
+function overlay(html){ const ov=document.createElement('div'); ov.className='overlay'; ov.setAttribute('role','dialog'); ov.innerHTML=html; document.body.appendChild(ov); return ov; }
 function askConfirm(text,yesLabel,onYes){
-  const ov=document.createElement('div'); ov.className='overlay';
-  ov.innerHTML=`<div class="card" style="width:100%;max-width:400px;text-align:center"><p style="font-size:18px;margin:6px 0 16px">${text}</p><div class="row"><button class="btn bad wide" data-y>${yesLabel}</button><button class="btn wide" data-n>Отмена</button></div></div>`;
-  document.body.appendChild(ov);
+  const ov=overlay(`<div class="card dlg"><p class="dlgt">${text}</p><div class="row"><button class="btn bad wide" data-y>${yesLabel}</button><button class="btn wide" data-n>${t('Отмена')}</button></div></div>`);
   ov.querySelector('[data-n]').onclick=()=>ov.remove();
   ov.querySelector('[data-y]').onclick=()=>{ ov.remove(); onYes(); };
 }
+function toast(text){
+  const el=document.createElement('div'); el.className='toast'; el.setAttribute('role','status'); el.textContent=text;
+  document.body.appendChild(el); setTimeout(()=>el.remove(),2600);
+}
+/* клавиши 1–9 выбирают варианты ответа на компьютере */
+function keyOptions(container){
+  document.onkeydown=e=>{
+    if(e.target&&/input|textarea|select/i.test(e.target.tagName)) return;
+    const n=+e.key; if(!(n>=1&&n<=9)) return;
+    const b=container.querySelectorAll('.opts .btn')[n-1]; if(b&&!b.disabled){ e.preventDefault(); b.click(); }
+  };
+}
+async function share(text){
+  const url=location.origin&&/^https?:/.test(location.protocol)?location.origin+'/':'https://chess.fitxperts.online/';
+  try{
+    if(navigator.share){ await navigator.share({title:t('Вслепую'),text,url}); return; }
+    await navigator.clipboard.writeText(text+' '+url); toast(t('Скопировано — вставь в чат'));
+  }catch(e){ if(e&&e.name!=='AbortError') toast(t('Не получилось поделиться')); }
+}
 
 /* ============================== голос ============================== */
-let ruVoice=null;
-function pickVoice(){ try{ const v=speechSynthesis.getVoices(); ruVoice=v.find(x=>/^ru/i.test(x.lang))||null; }catch(e){} }
-try{ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }catch(e){}
+let voices={};
+function pickVoices(){ try{ const v=speechSynthesis.getVoices(); voices={ru:v.find(x=>/^ru/i.test(x.lang))||null, en:v.find(x=>/^en/i.test(x.lang))||null}; }catch(e){ voices={}; } }
+try{ pickVoices(); speechSynthesis.onvoiceschanged=pickVoices; }catch(e){ /* нет синтеза речи */ }
+const hasTTS = () => typeof speechSynthesis!=='undefined';
 function speak(text,force){
-  if(!(S.settings.voice||force)) return;
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ru-RU'; if(ruVoice) u.voice=ruVoice; u.rate=S.settings.rate; speechSynthesis.speak(u); }catch(e){}
+  if(!(S.settings.voice||force)||!hasTTS()) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=VL==='en'?'en-US':'ru-RU'; if(voices[VL]) u.voice=voices[VL]; u.rate=S.settings.rate; speechSynthesis.speak(u); }catch(e){ /* браузер без голоса */ }
 }
-const sqSpeech = s => FILE_SP[fOf(s)]+' '+RANK_SP[rOf(s)];
-function sanSpeech(san){
-  let out;
-  if(/^O-O-O/.test(san)) out='длинная рокировка';
-  else if(/^O-O/.test(san)) out='короткая рокировка';
+const FILE_SP = {ru:['а','бэ','цэ','дэ','е','эф','жэ','аш'], en:['ay','bee','see','dee','ee','ef','gee','aitch']};
+const RANK_SP = {ru:['один','два','три','четыре','пять','шесть','семь','восемь'], en:['one','two','three','four','five','six','seven','eight']};
+const sqSpeechIn = (lang,s) => FILE_SP[lang][fOf(s)]+' '+RANK_SP[lang][rOf(s)];
+const sqSpeech = s => sqSpeechIn(VL,s);
+function sanSpeechIn(lang,san){
+  const ru=lang==='ru'; let out;
+  if(/^O-O-O/.test(san)) out=ru?'длинная рокировка':'castles queenside';
+  else if(/^O-O/.test(san)) out=ru?'короткая рокировка':'castles kingside';
   else{
     const m=san.match(/^([KQRBN])?([a-h])?([1-8])?(x)?([a-h][1-8])(=([QRBN]))?/);
     if(!m) return san;
     const parts=[];
-    if(m[1]) parts.push(NAME[m[1].toLowerCase()]); else if(m[4]) parts.push('пешка');
-    if(m[4]) parts.push('бьёт');
-    parts.push(sqSpeech(m[5]));
-    if(m[7]) parts.push('с превращением в '+ACC[m[7].toLowerCase()]);
+    if(m[1]) parts.push(PNAME[lang][m[1].toLowerCase()]); else if(m[4]) parts.push(ru?'пешка':'pawn');
+    if(m[4]) parts.push(ru?'бьёт':'takes');
+    parts.push(sqSpeechIn(lang,m[5]));
+    if(m[7]) parts.push(ru?'с превращением в '+RU_ACC[m[7].toLowerCase()]:'promotes to '+PNAME.en[m[7].toLowerCase()]);
     out=parts.join(' ');
   }
-  if(san.includes('#')) out+=', мат'; else if(san.includes('+')) out+=', шах';
+  if(san.includes('#')) out+=ru?', мат':', checkmate'; else if(san.includes('+')) out+=ru?', шах':', check';
   return out;
 }
+const sanSpeech = san => sanSpeechIn(VL,san);
 function nota(san){
-  if(S.settings.notation==='en') return san;
+  if(notation()==='en') return san;
   return san.replace(/^O-O-O/,'0-0-0').replace(/^O-O/,'0-0')
     .replace(/^K/,'Кр').replace(/^Q/,'Ф').replace(/^R/,'Л').replace(/^B/,'С').replace(/^N/,'К')
     .replace(/=Q/,'=Ф').replace(/=R/,'=Л').replace(/=B/,'=С').replace(/=N/,'=К');
 }
+const PIECE_LETTER = {ru:{K:'Кр',Q:'Ф',R:'Л',B:'С',N:'К'}, en:{K:'K',Q:'Q',R:'R',B:'B',N:'N'}};
 
 /* ============================== доска ============================== */
-function pieceSpan(p){ return `<span class="pc ${p.color}">${GLYPH[p.type]}</span>`; }
+function pieceSpan(p){ return `<span class="pc ${p.color}" aria-hidden="true">${GLYPH[p.type]}</span>`; }
 function boardHTML(o={}){
   const get=o.get||(()=>null), flip=!!o.flip, hl=o.hl||{}, coords=o.coords!==false, pieces=o.pieces!==false;
-  let h=`<div class="board${o.small?' small':''}">`;
+  let h=`<div class="board${o.small?' small':''}${o.click?' click':''}" ${o.id?`id="${o.id}"`:''} role="grid" aria-label="${t('Шахматная доска')}">`;
   for(let ri=0;ri<8;ri++) for(let fi=0;fi<8;fi++){
     const r=flip?ri:7-ri, f=flip?7-fi:fi, s=FILES[f]+(r+1);
     const p=pieces?get(s):null;
-    h+=`<div class="sq ${(f+r)%2===1?'l':'d'}${hl[s]?' '+hl[s]:''}" data-sq="${s}">${p?pieceSpan(p):''}`+
+    h+=`<div class="sq ${(f+r)%2===1?'l':'d'}${hl[s]?' '+hl[s]:''}" data-sq="${s}"${o.click?' role="gridcell"':''}>${p?pieceSpan(p):''}`+
        `${coords&&fi===0?`<span class="cr">${r+1}</span>`:''}${coords&&ri===7?`<span class="cf">${FILES[f]}</span>`:''}</div>`;
   }
   return h+'</div>';
 }
-const getterFromMap = m => s => m[s]||null;
+const getterFromMap = m => s => (own(m,s)?m[s]:null);
 const getterFromGame = g => s => g.get(s);
 
 /* ============================== геометрия ============================== */
@@ -2022,35 +2806,36 @@ const DIRS = {r:[[1,0],[-1,0],[0,1],[0,-1]], b:[[1,1],[1,-1],[-1,1],[-1,-1]]};
 DIRS.q = DIRS.r.concat(DIRS.b);
 function knightBFS(a){
   const dist={[a]:0}, prev={}, q=[a];
-  while(q.length){ const s=q.shift(); for(const [df,dr] of KN){ const t=sqAt(fOf(s)+df,rOf(s)+dr); if(t&&dist[t]===undefined){dist[t]=dist[s]+1;prev[t]=s;q.push(t);} } }
+  while(q.length){ const s=q.shift(); for(const [df,dr] of KN){ const x=sqAt(fOf(s)+df,rOf(s)+dr); if(x&&dist[x]===undefined){dist[x]=dist[s]+1;prev[x]=s;q.push(x);} } }
   return {dist,prev};
 }
 function attacks(type,from,blockers){
   const res=[]; const f0=fOf(from), r0=rOf(from);
-  if(type==='n'||type==='k'){ for(const [df,dr] of (type==='n'?KN:KG)){ const t=sqAt(f0+df,r0+dr); if(t) res.push(t); } return res; }
-  for(const [df,dr] of DIRS[type]){ let f=f0+df, r=r0+dr; while(f>=0&&f<8&&r>=0&&r<8){ const t=FILES[f]+(r+1); res.push(t); if(blockers&&blockers.has(t)) break; f+=df; r+=dr; } }
+  if(type==='n'||type==='k'){ for(const [df,dr] of (type==='n'?KN:KG)){ const x=sqAt(f0+df,r0+dr); if(x) res.push(x); } return res; }
+  for(const [df,dr] of DIRS[type]){ let f=f0+df, r=r0+dr; while(f>=0&&f<8&&r>=0&&r<8){ const x=FILES[f]+(r+1); res.push(x); if(blockers&&blockers.has(x)) break; f+=df; r+=dr; } }
   return res;
 }
 
 /* ============================== генераторы заданий ============================== */
 function genColor(){
-  const s=pick(ALL_SQ); const a=isLight(s)?'l':'d';
-  return {html:`Какого цвета поле <b>${s}</b>?`, say:'Поле '+sqSpeech(s), opts:[['l','Светлое'],['d','Тёмное']], answer:a,
-    explain:`${s} — ${a==='l'?'светлое':'тёмное'}. Подсказка: a1 тёмное; если сумма номера вертикали (a=1…h=8) и горизонтали чётная — поле тёмное.`,
+  const s=weightedSquare(); const a=isLight(s)?'l':'d';
+  return {html:t('Какого цвета поле {s}?',{s:`<b>${s}</b>`}), say:tv('Поле {s}',{s:sqSpeech(s)}), opts:[['l',t('Светлое')],['d',t('Тёмное')]], answer:a, sq:s,
+    explain:t('{s} — {c}. Подсказка: a1 тёмное; если сумма номера вертикали (a=1…h=8) и горизонтали чётная — поле тёмное.',{s,c:a==='l'?t('светлое'):t('тёмное')}),
     board:{hl:{[s]:'hl'}}};
 }
 function genDiag(){
   const a=pick(ALL_SQ); const fa=fOf(a), ra=rOf(a);
   const same=ALL_SQ.filter(s=>s!==a && Math.abs(fOf(s)-fa)===Math.abs(rOf(s)-ra));
-  let b, yes=Math.random()<0.5;
+  let b; const yes=Math.random()<0.5;
   if(yes) b=pick(same);
   else { // «почти» диагональ — чаще ловушки
     const near=ALL_SQ.filter(s=>s!==a && !same.includes(s) && Math.abs(Math.abs(fOf(s)-fa)-Math.abs(rOf(s)-ra))===1);
     b = Math.random()<0.7 && near.length ? pick(near) : pick(ALL_SQ.filter(s=>s!==a&&!same.includes(s)));
   }
   const hl={[a]:'hl',[b]:yes?'hlok':'hlbad'};
-  return {html:`<b>${a}</b> и <b>${b}</b> на одной диагонали?`, say:sqSpeech(a)+' и '+sqSpeech(b), opts:[['y','Да'],['n','Нет']], answer:yes?'y':'n',
-    explain: yes?`Да: по вертикалям и горизонталям сдвиг одинаковый (${Math.abs(fOf(b)-fa)}).`:`Нет: сдвиг по вертикалям ${Math.abs(fOf(b)-fa)}, по горизонталям ${Math.abs(rOf(b)-ra)} — должны совпадать.`,
+  const df=Math.abs(fOf(b)-fa), dr=Math.abs(rOf(b)-ra);
+  return {html:t('{a} и {b} на одной диагонали?',{a:`<b>${a}</b>`,b:`<b>${b}</b>`}), say:tv('{a} и {b}',{a:sqSpeech(a),b:sqSpeech(b)}), opts:[['y',t('Да')],['n',t('Нет')]], answer:yes?'y':'n',
+    explain: yes?t('Да: по вертикалям и горизонталям сдвиг одинаковый ({n}).',{n:df}):t('Нет: сдвиг по вертикалям {f}, по горизонталям {r} — должны совпадать.',{f:df,r:dr}),
     board:{hl}};
 }
 function genKnight(){
@@ -2058,10 +2843,10 @@ function genKnight(){
   const want=pick([1,2,2,3,3,3,4,4]);
   let cands=ALL_SQ.filter(s=>dist[s]===want); if(!cands.length) cands=ALL_SQ.filter(s=>dist[s]>0);
   const b=pick(cands); const path=[b]; while(path[0]!==a) path.unshift(prev[path[0]]);
-  const hl={}; path.forEach((s,i)=>hl[s]= i===0||i===path.length-1?'hl':'dot');
-  return {html:`Конь на <b>${a}</b>. За сколько ходов он дойдёт до <b>${b}</b>?`, say:'Конь '+sqSpeech(a)+', до '+sqSpeech(b),
+  const hl={}; path.forEach((s,i)=>{ hl[s]= i===0||i===path.length-1?'hl':'dot'; });
+  return {html:t('Конь на {a}. За сколько ходов он дойдёт до {b}?',{a:`<b>${a}</b>`,b:`<b>${b}</b>`}), say:tv('Конь {a}, до {b}',{a:sqSpeech(a),b:sqSpeech(b)}),
     opts:[1,2,3,4,5,6].map(n=>[String(n),String(n)]), answer:String(dist[b]), three:true,
-    explain:`Минимум ${dist[b]}: ${path.join(' → ')}`, board:{hl, get:getterFromMap({[a]:{type:'n',color:'w'}})}};
+    explain:t('Минимум {n}: {p}',{n:dist[b],p:path.join(' → ')}), board:{hl, get:getterFromMap({[a]:{type:'n',color:'w'}})}};
 }
 function genAttack(){
   const type=pick(['q','r','b','n','k','r','b','q']);
@@ -2079,118 +2864,150 @@ function genAttack(){
     if(blk){ const behind=attacks(type,from,null).filter(s=>pool.includes(s)); if(behind.length&&Math.random()<0.6) pool=behind; }
     target=pick(pool);
   }
-  const fem=FEM[type]; const nm=NAME[type];
-  const map={[from]:{type,color:'w'}}; if(blk) map[blk]={type:'p',color:'b'};
-  return {html:`${fem?'Белая':'Белый'} ${nm} на <b>${from}</b>.${blk?` На <b>${blk}</b> стоит пешка.`:''} Бьёт ли ${nm} поле <b>${target}</b>?`,
-    say:`${nm} ${sqSpeech(from)}${blk?', пешка '+sqSpeech(blk):''}. Бьёт ${sqSpeech(target)}?`,
-    opts:[['y','Да'],['n','Нет']], answer:yes?'y':'n',
-    explain: yes?`Да, ${target} под ударом.`:(blk&&attacks(type,from,null).includes(target)?`Нет: путь перекрыт пешкой на ${blk}.`:`Нет, ${nm} с ${from} туда не достаёт.`),
+  const P={type,color:'w'}; const map={[from]:P}; if(blk) map[blk]={type:'p',color:'b'};
+  const v={p:cap(label(P)),from:`<b>${from}</b>`,blk:`<b>${blk}</b>`,to:`<b>${target}</b>`,n:pname(type)};
+  return {html:t('{p} на {from}.',v)+(blk?' '+t('На {blk} стоит пешка.',v):'')+' '+t('Бьёт ли {n} поле {to}?',v),
+    say:tv('{n} {from}',{n:PNAME[VL][type],from:sqSpeech(from)})+(blk?tv(', пешка {s}',{s:sqSpeech(blk)}):'')+'. '+tv('Бьёт {s}?',{s:sqSpeech(target)}),
+    opts:[['y',t('Да')],['n',t('Нет')]], answer:yes?'y':'n',
+    explain: yes?t('Да, {s} под ударом.',{s:target}):(blk&&attacks(type,from,null).includes(target)?t('Нет: путь перекрыт пешкой на {s}.',{s:blk}):t('Нет, {n} с {a} туда не достаёт.',{n:pname(type),a:from})),
     board:{get:getterFromMap(map), hl:Object.fromEntries(att.map(s=>[s,'dot']).concat([[target,yes?'hlok':'hlbad']]))}};
 }
 const DRILLS = {
-  color:{title:'Цвет поля', gen:genColor, desc:'Светлое или тёмное — без доски перед глазами.'},
-  diag:{title:'Диагонали', gen:genDiag, desc:'Лежат ли два поля на одной диагонали.'},
-  knight:{title:'Маршрут коня', gen:genKnight, desc:'За сколько ходов конь дойдёт до поля.'},
-  attack:{title:'Бьёт ли фигура', gen:genAttack, desc:'Видеть линии ударов, в том числе через преграду.'},
+  color:{title:'Цвет поля', gen:genColor},
+  diag:{title:'Диагонали', gen:genDiag},
+  knight:{title:'Маршрут коня', gen:genKnight},
+  attack:{title:'Бьёт ли фигура', gen:genAttack},
 };
 
 /* ============================== спринт 60 секунд ============================== */
+function sprintResult(key,title,score,wrong,again){
+  const prev=S.best[key]||0; const rec=score>prev; if(rec) S.best[key]=score; logDone(key);
+  const acc=score+wrong?Math.round(score*100/(score+wrong)):0;
+  screen(`<div class="col">${topBar(t(title))}<div class="card center">
+    <div class="muted">${t('Результат за 60 секунд')}</div><div class="big">${score}</div>
+    <p>${t('Точность {a}% · рекорд {r}',{a:acc,r:Math.max(prev,score)})}${rec&&prev?' — '+t('новый рекорд!'):''}</p>
+    <p class="muted small">${acc<85?t('Точность важнее скорости: сначала добейся 90%+, потом разгоняйся.'):t('Хорошая точность — теперь бей рекорд по скорости.')}</p></div>
+    <div class="row"><button class="btn primary wide" id="again">${t('Ещё раз')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div>
+    <button class="btn ghost wide" id="sh" style="margin-top:8px">↗ ${t('Поделиться результатом')}</button></div>`);
+  bindBack(); on('again','click',again); on('hm','click',home);
+  on('sh','click',()=>share(t('Мой результат в «{d}»: {n} за 60 секунд, точность {a}%. Тренажёр шахмат вслепую:',{d:t(title),n:score,a:acc})));
+}
 function startSprint(key){
-  const d=DRILLS[key]; const DUR=60000; let score=0, wrong=0, q=null, locked=false, endAt=0;
-  screen(`${topBar(d.title,'<span class="timer" id="tm">60</span>')}
+  const d=DRILLS[key]; const DUR=60000; let score=0, wrong=0, q=null, locked=false;
+  screen(`<div class="col">${topBar(t(d.title),'<span class="timer" id="tm">60</span>')}
     <div class="bar"><i id="pb"></i></div>
-    <div class="row muted small"><span>Верно: <b id="sc">0</b></span><div class="spacer"></div><span>Ошибок: <b id="wr">0</b></span></div>
-    <div id="qa"></div>`);
+    <div class="row muted small"><span>${t('Верно')}: <b id="sc">0</b></span><div class="spacer"></div><span>${t('Ошибок')}: <b id="wr">0</b></span></div>
+    <div id="qa"></div><p class="muted small kbdhint">${t('На компьютере: клавиши 1–6 выбирают ответ.')}</p></div>`);
   bindBack();
   const qa=$('#qa');
   function next(){
     locked=false; q=d.gen();
-    qa.innerHTML=`<div class="prompt">${q.html}</div><div class="opts ${q.three?'three':''}">${q.opts.map(([v,t])=>`<button class="btn" data-v="${v}">${t}</button>`).join('')}</div><div class="fb" id="fb"></div><div id="ex"></div>`;
-    qa.querySelectorAll('.opts .btn').forEach(b=>b.onclick=()=>answer(b.dataset.v,b));
+    qa.innerHTML=`<div class="prompt" aria-live="polite">${q.html}</div><div class="opts ${q.three?'three':''}">${q.opts.map(([v,x])=>`<button class="btn" data-v="${v}">${x}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div><div id="ex"></div>`;
+    qa.querySelectorAll('.opts .btn').forEach(b=>{ b.onclick=()=>answer(b.dataset.v,b); });
     if(S.settings.voiceDrills) speak(q.say);
   }
   function answer(v,btn){
     if(locked) return; locked=true;
-    if(v===q.answer){ score++; $('#sc').textContent=score; btn.classList.add('ok'); later(next,220); }
+    const ok=v===q.answer; recAcc(key,ok); if(q.sq) recSq(q.sq,ok);
+    if(ok){ score++; $('#sc').textContent=score; btn.classList.add('ok'); later(next,220); }
     else{
-      wrong++; $('#wr').textContent=wrong; btn.classList.add('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+      wrong++; $('#wr').textContent=wrong; btn.classList.add('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
       qa.querySelector(`.btn[data-v="${q.answer}"]`).classList.add('ok');
       $('#fb').className='fb bad'; $('#fb').textContent=q.explain;
       $('#ex').innerHTML=boardHTML(Object.assign({small:true},q.board));
-      $('#ex').insertAdjacentHTML('beforeend','<button class="btn primary wide" id="nx">Дальше</button>');
+      $('#ex').insertAdjacentHTML('beforeend',`<button class="btn primary wide" id="nx">${t('Дальше')}</button>`);
       on('nx','click',next);
     }
   }
-  function finish(){
-    const prev=S.best[key]||0; const rec=score>prev; if(rec) S.best[key]=score; logDone(key);
-    const acc=score+wrong?Math.round(score*100/(score+wrong)):0;
-    screen(`${topBar(d.title)}<div class="card" style="text-align:center">
-      <div class="muted">Результат за 60 секунд</div><div class="big">${score}</div>
-      <p>Точность ${acc}% · рекорд ${Math.max(prev,score)}${rec&&prev?' — новый рекорд!':''}</p>
-      <p class="muted small">${acc<85?'Точность важнее скорости: сначала добейся 90%+, потом разгоняйся.':'Хорошая точность — теперь бей рекорд по скорости.'}</p></div>
-      <div class="row"><button class="btn primary wide" id="again">Ещё раз</button><button class="btn wide" id="hm">Домой</button></div>`);
-    bindBack(); on('again','click',()=>startSprint(key)); on('hm','click',home);
-  }
-  endAt=Date.now()+DUR;
+  const endAt=Date.now()+DUR;
   const pb=$('#pb'); pb.style.transition='none'; pb.style.width='100%';
   requestAnimationFrame(()=>{ pb.style.transition=`width ${DUR}ms linear`; pb.style.width='0%'; });
-  every(()=>{ const left=Math.max(0,Math.ceil((endAt-Date.now())/1000)); const tm=$('#tm'); if(tm) tm.textContent=left; if(left<=0) finish(); },250);
+  every(()=>{ const left=Math.max(0,Math.ceil((endAt-Date.now())/1000)); const tm=$('#tm'); if(tm) tm.textContent=left; if(left<=0){ save(); sprintResult(key,d.title,score,wrong,()=>startSprint(key)); } },250);
+  keyOptions(qa);
+  next();
+}
+
+/* ============================== координаты: найди поле ============================== */
+function startCoords(){
+  const DUR=60000; let score=0, wrong=0, target=null, locked=false;
+  const st=S.settings;
+  screen(`<div class="col">${topBar(t('Координаты'),'<span class="timer" id="tm">60</span>')}
+    <div class="bar"><i id="pb"></i></div>
+    <div class="row muted small"><span>${t('Верно')}: <b id="sc">0</b></span><div class="spacer"></div><span>${t('Ошибок')}: <b id="wr">0</b></span></div>
+    <div class="prompt" aria-live="polite">${t('Нажми на поле')} <b id="tg">—</b></div>
+    <div id="bd"></div>
+    <div class="row wrap center" style="justify-content:center;gap:14px">
+      <label class="chk"><input type="checkbox" id="c_show" ${st.coordsShow?'checked':''}> ${t('Подписи полей')}</label>
+      <label class="chk"><input type="checkbox" id="c_flip" ${st.coordsFlip?'checked':''}> ${t('За чёрных')}</label>
+    </div></div>`);
+  bindBack();
+  function draw(hl){ $('#bd').innerHTML=boardHTML({pieces:false,coords:st.coordsShow,flip:st.coordsFlip,click:true,hl:hl||{},id:'cb'}); $('#cb').onclick=tap; }
+  function next(){ locked=false; let s; do{ s=weightedSquare(); }while(s===target); target=s; $('#tg').textContent=s; draw(); if(S.settings.voiceDrills) speak(sqSpeech(s)); }
+  function tap(e){
+    const el=e.target.closest('[data-sq]'); if(!el||locked) return;
+    const s=el.dataset.sq; const ok=s===target; locked=true; recAcc('coords',ok); recSq(target,ok);
+    if(ok){ score++; $('#sc').textContent=score; draw({[s]:'hlok'}); later(next,160); }
+    else { wrong++; $('#wr').textContent=wrong; draw({[s]:'hlbad',[target]:'hlok'}); try{navigator.vibrate&&navigator.vibrate(60)}catch(err){ /* нет вибро */ } later(next,700); }
+  }
+  on('c_show','change',e=>{ st.coordsShow=e.target.checked; save(); draw(); });
+  on('c_flip','change',e=>{ st.coordsFlip=e.target.checked; save(); draw(); });
+  const endAt=Date.now()+DUR;
+  const pb=$('#pb'); requestAnimationFrame(()=>{ pb.style.transition=`width ${DUR}ms linear`; pb.style.width='0%'; });
+  every(()=>{ const left=Math.max(0,Math.ceil((endAt-Date.now())/1000)); const tm=$('#tm'); if(tm) tm.textContent=left; if(left<=0){ save(); sprintResult('coords','Координаты',score,wrong,startCoords); } },250);
   next();
 }
 
 /* ============================== вопросы по позиции ============================== */
+const DISTRACT = [{type:'n',color:'w'},{type:'b',color:'b'},{type:'r',color:'w'},{type:'q',color:'b'},{type:'p',color:'w'},{type:'p',color:'b'},{type:'b',color:'w'},{type:'n',color:'b'}];
 function qWhatOn(get, focusSquares){
   const occ=ALL_SQ.filter(s=>get(s));
   let s;
   if(focusSquares&&focusSquares.length&&Math.random()<0.75) s=pick(focusSquares);
-  else if(Math.random()<0.75) s=pick(occ);
-  else { const near=ALL_SQ.filter(x=>!get(x)&&occ.some(o=>Math.abs(fOf(o)-fOf(x))<=1&&Math.abs(rOf(o)-rOf(x))<=1)); s=near.length?pick(near):pick(ALL_SQ); }
+  else if(Math.random()<0.75&&occ.length) s=pick(occ);
+  else { const near=ALL_SQ.filter(x=>!get(x)&&occ.some(o=>kdist(o,x)<=1)); s=near.length?pick(near):pick(ALL_SQ); }
   const right=label(get(s));
-  const pool=new Set(['пусто']); occ.forEach(o=>pool.add(label(get(o))));
-  ['белый конь','чёрный слон','белая ладья','чёрный ферзь','белая пешка','чёрная пешка','белый слон','чёрный конь'].forEach(x=>pool.add(x));
+  const pool=new Set([t('пусто')]); occ.forEach(o=>pool.add(label(get(o)))); DISTRACT.forEach(p=>pool.add(label(p)));
   pool.delete(right);
   const opts=shuffle([right].concat(shuffle([...pool]).slice(0,3)));
-  return {html:`Что стоит на <b>${s}</b>?`, say:'Что стоит на '+sqSpeech(s)+'?', opts:opts.map(o=>[o,o]), answer:right, sq:s, explain:`На ${s}: ${right}.`};
+  return {html:t('Что стоит на {s}?',{s:`<b>${s}</b>`}), say:tv('Что стоит на {s}?',{s:sqSpeech(s)}), opts:opts.map(o=>[o,o]), answer:right, sq:s, explain:t('На {s}: {p}.',{s,p:right})};
 }
 function qWhere(get, preferSquares){
-  const occ=ALL_SQ.filter(s=>get(s)); const byLabel={};
-  occ.forEach(s=>{const l=label(get(s)); (byLabel[l]=byLabel[l]||[]).push(s);});
-  let uniq=occ.filter(s=>byLabel[label(get(s))].length===1);
+  const occ=ALL_SQ.filter(s=>get(s)); const byLabel=new Map();
+  occ.forEach(s=>{const l=label(get(s)); if(!byLabel.has(l)) byLabel.set(l,[]); byLabel.get(l).push(s);});
+  const uniq=occ.filter(s=>byLabel.get(label(get(s))).length===1);
   if(!uniq.length) return null;
-  let pref=uniq.filter(s=>preferSquares&&preferSquares.includes(s));
+  const pref=uniq.filter(s=>preferSquares&&preferSquares.includes(s));
   const nonPawn=(pref.length?pref:uniq).filter(s=>get(s).type!=='p');
   const s=pick(nonPawn.length?nonPawn:(pref.length?pref:uniq));
-  const right=s; const ds=new Set();
-  const f=fOf(s), r=rOf(s);
-  [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,1],[1,2]].forEach(([a,b])=>{const t=sqAt(f+a,r+b); if(t) ds.add(t);});
+  const ds=new Set(); const f=fOf(s), r=rOf(s);
+  [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,1],[1,2]].forEach(([a,b])=>{const x=sqAt(f+a,r+b); if(x) ds.add(x);});
   occ.forEach(o=>{ if(o!==s) ds.add(o); });
   ds.delete(s);
-  const opts=shuffle([right].concat(shuffle([...ds]).slice(0,3)));
+  const opts=shuffle([s].concat(shuffle([...ds]).slice(0,3)));
   const l=label(get(s));
-  return {html:`Где стоит <b>${l}</b>?`, say:'Где стоит '+l+'?', opts:opts.map(o=>[o,o]), answer:right, sq:s, explain:`${l[0].toUpperCase()+l.slice(1)} — на ${s}.`};
+  return {html:t('Где стоит {p}?',{p:`<b>${l}</b>`}), say:tv('Где стоит {p}?',{p:labelIn(VL,get(s))}), opts:opts.map(o=>[o,o]), answer:s, sq:s, explain:t('{p} — на {s}.',{p:cap(l),s})};
 }
-
-/* опрос из 3 вопросов, потом раскрытие доски */
-function runQuiz(container, get, qs, onDone){
+/* опрос из нескольких вопросов, потом раскрытие доски */
+function runQuiz(container, qs, accKey, onDone){
   let i=0, correct=0; const marks={};
+  keyOptions(container);
   function show(){
-    if(i>=qs.length){ onDone(correct,marks); return; }
+    if(i>=qs.length){ document.onkeydown=null; onDone(correct,marks); return; }
     const q=qs[i];
-    container.innerHTML=`<div class="muted small" style="text-align:center">Вопрос ${i+1} из ${qs.length}</div><div class="prompt">${q.html}</div>
-      <div class="opts">${q.opts.map(([v,t])=>`<button class="btn" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+    container.innerHTML=`<div class="muted small center">${t('Вопрос {i} из {n}',{i:i+1,n:qs.length})}</div><div class="prompt" aria-live="polite">${q.html}</div>
+      <div class="opts">${q.opts.map(([v,x])=>`<button class="btn" data-v="${esc(v)}">${esc(x)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
     if(S.settings.voiceDrills) speak(q.say);
-    container.querySelectorAll('.opts .btn').forEach(b=>b.onclick=()=>{
-      container.querySelectorAll('.opts .btn').forEach(x=>x.disabled=true);
-      const ok=b.dataset.v===q.answer;
+    container.querySelectorAll('.opts .btn').forEach(b=>{ b.onclick=()=>{
+      container.querySelectorAll('.opts .btn').forEach(x=>{ x.disabled=true; });
+      const ok=b.dataset.v===q.answer; recAcc(accKey,ok);
       if(ok){ correct++; b.classList.add('ok'); marks[q.sq]='hlok'; }
-      else { b.classList.add('bad'); container.querySelectorAll('.opts .btn').forEach(x=>{ if(x.dataset.v===q.answer) x.classList.add('ok'); }); marks[q.sq]='hlbad'; try{navigator.vibrate&&navigator.vibrate(60)}catch(e){} }
-      const fb=$('#fb'); fb.className='fb '+(ok?'ok':'bad'); fb.textContent=ok?'Верно':q.explain;
+      else { b.classList.add('bad'); container.querySelectorAll('.opts .btn').forEach(x=>{ if(x.dataset.v===q.answer) x.classList.add('ok'); }); marks[q.sq]='hlbad'; try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } }
+      const fb=$('#fb'); fb.className='fb '+(ok?'ok':'bad'); fb.textContent=ok?t('Верно'):q.explain;
       i++; later(show, ok?700:1600);
-    });
+    }; });
   }
   show();
 }
-
 /* ============================== упражнение «Запомни позицию» ============================== */
 function startMemory(){
   const N=S.levels.memory; const map={}; const sqs=shuffle(ALL_SQ).slice(0,N);
@@ -2198,38 +3015,37 @@ function startMemory(){
   sqs.forEach(s=>{
     let type=pick(['p','p','n','b','r','q','k','n','b','r']);
     const color=Math.random()<0.5?'w':'b';
-    if(type==='k'){ if(color==='w'?wk:bk) type='n'; else color==='w'?(wk=true):(bk=true); }
+    if(type==='k'){ if(color==='w'?wk:bk) type='n'; else if(color==='w') wk=true; else bk=true; }
     if(type==='p'&&(s[1]==='1'||s[1]==='8')) type='b';
     map[s]={type,color};
   });
   const get=getterFromMap(map); const showMs=Math.round(3000+N*800);
-  screen(`${topBar('Запомни позицию',`<span class="pill">${N} фиг.</span>`)}
-    <p class="muted">Запомни, где что стоит. Потом доска исчезнет — ответишь на 3 вопроса.</p>
-    <div class="bar"><i id="pb"></i></div><div id="bd">${boardHTML({get})}</div><div id="qz"></div>`);
+  screen(`<div class="col">${topBar(t('Запомни позицию'),`<span class="pill">${N} ${t('фиг.')}</span>`)}
+    <p class="muted">${t('Запомни, где что стоит. Потом доска исчезнет — ответишь на 3 вопроса.')}</p>
+    <div class="bar"><i id="pb"></i></div><div id="bd">${boardHTML({get})}</div><div id="qz"></div></div>`);
   bindBack();
   const pb=$('#pb'); requestAnimationFrame(()=>{ pb.style.transition=`width ${showMs}ms linear`; pb.style.width='0%'; });
   later(()=>{
-    $('#bd').innerHTML=`<div class="hidden-board">Доска спрятана.<br>Представь позицию.</div>`; $('#pb').parentNode.style.visibility='hidden';
+    $('#bd').innerHTML=`<div class="hidden-board">${t('Доска спрятана.')}<br>${t('Представь позицию.')}</div>`; $('#pb').parentNode.style.visibility='hidden';
     const qs=[]; const used=new Set();
     for(let k=0;k<12&&qs.length<3;k++){
       const q = (k%2===1) ? qWhere(get) : qWhatOn(get);
       if(q && !used.has(q.sq)){ used.add(q.sq); qs.push(q); }
     }
-    runQuiz($('#qz'), get, qs, (correct,marks)=>{
+    runQuiz($('#qz'), qs, 'memory', (correct,marks)=>{
       let msg;
-      if(correct===qs.length){ S.levels.memory=Math.min(20,N+1); msg=`Все верно! Следующий раунд — ${S.levels.memory} фигур.`; }
-      else if(correct<=1){ S.levels.memory=Math.max(2,N-1); msg=`Снижаю до ${S.levels.memory} фигур — закрепим.`; }
-      else msg='Почти. Остаёмся на этом уровне.';
+      if(correct===qs.length){ S.levels.memory=Math.min(20,N+1); msg=t('Все верно! Следующий раунд — {n} фигур.',{n:S.levels.memory}); }
+      else if(correct<=1){ S.levels.memory=Math.max(2,N-1); msg=t('Снижаю до {n} фигур — закрепим.',{n:S.levels.memory}); }
+      else msg=t('Почти. Остаёмся на этом уровне.');
       S.best.memory=Math.max(S.best.memory||0, correct===qs.length?N:0); logDone('memory');
       $('#bd').innerHTML=boardHTML({get, hl:marks});
-      $('#qz').innerHTML=`<div class="fb ${correct===qs.length?'ok':''}">${correct} из ${qs.length}. ${msg}</div>
-        <p class="muted small" style="text-align:center">Совет: запоминай не поля по одному, а связи — «конь защищает слона», «ладья на одной линии с королём».</p>
-        <div class="row"><button class="btn primary wide" id="again">Ещё раунд</button><button class="btn wide" id="hm">Домой</button></div>`;
+      $('#qz').innerHTML=`<div class="fb ${correct===qs.length?'ok':''}">${t('{c} из {n}.',{c:correct,n:qs.length})} ${msg}</div>
+        <p class="muted small center">${t('Совет: запоминай не поля по одному, а связи — «конь защищает слона», «ладья на одной линии с королём».')}</p>
+        <div class="row"><button class="btn primary wide" id="again">${t('Ещё раунд')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div>`;
       on('again','click',startMemory); on('hm','click',home);
     });
   }, showMs);
 }
-
 /* ============================== дебютная база ============================== */
 const BOOK = [
   ['Итальянская партия','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3 Ba7 h3 h6 Nbd2 Re8'],
@@ -2248,7 +3064,6 @@ const BOOK = [
   ['Принятый ферзевый гамбит','d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O a6 Qe2 b5 Bd3 cxd4 exd4 Nc6 Nc3 Be7'],
   ['Защита Нимцовича','d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6 a3 Bxc3 bxc3 dxc4 Bxc4 Qc7'],
 ];
-
 /* ============================== встроенный движок (запасной) ============================== */
 const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
 function evalPos(g){
@@ -2258,7 +3073,7 @@ function evalPos(g){
     const cen=(3.5-Math.abs(f-3.5))+(3.5-Math.abs(r-3.5));
     if(p.type==='n') v+=cen*6; else if(p.type==='b') v+=cen*3; else if(p.type==='q') v+=cen;
     else if(p.type==='p'){ const adv=p.color==='w'?r-1:6-r; v+=adv*6+((f===3||f===4)?8:0); }
-    else if(p.type==='k'){ const home=p.color==='w'?r===0:r===7; v+=home?15:-10; }
+    else if(p.type==='k'){ const homeRank=p.color==='w'?r===0:r===7; v+=homeRank?15:-10; }
     s+= p.color==='w'?v:-v;
   }
   return g.turn()==='w'?s:-s;
@@ -2278,7 +3093,6 @@ function builtinMove(fen,depth,noise){
   for(const m of ms){ g.move(m); const v=-negamax(g,depth-1,-Infinity,Infinity,1)+(Math.random()*2-1)*noise; g.undo(); if(v>bv){bv=v;best=m;} }
   return best;
 }
-
 /* ============================== Stockfish ============================== */
 const SF_URL='https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js';
 const Engine={ worker:null, ready:false, failed:false, waiting:null, queue:Promise.resolve(),
@@ -2336,7 +3150,6 @@ async function engineMove(g,lvl){
   await new Promise(r=>setTimeout(r,350));
   const m=builtinMove(fen,L.depth,L.noise); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
 }
-
 /* ============================== «Партия в уме» ============================== */
 function buildLine(plies){
   const [name,line]=pick(BOOK); const g=new Chess(); const sans=line.split(' ');
@@ -2346,62 +3159,61 @@ function buildLine(plies){
 }
 function startMental(){
   const N=S.levels.mental; const {name,g}=buildLine(N); const hist=g.history({verbose:true});
-  screen(`${topBar('Партия в уме',`<span class="pill">${N} полуходов</span>`)}
-    <p class="muted">Представь начальную расстановку. Я называю ходы — двигай фигуры в голове. Потом 3 вопроса по итоговой позиции.</p>
-    <div class="card" style="text-align:center"><div class="muted small" id="mvn">Готов?</div><div class="lastmove" id="mv">—</div><div class="muted small" id="who"></div></div>
-    <div class="row"><button class="btn primary wide" id="go">Начать</button></div>
-    <div class="row" style="margin-top:8px"><span class="muted small">Темп:</span><div class="seg" id="pace" style="flex:1">${[2000,3000,4000,6000].map(p=>`<button data-p="${p}" class="${S.settings.pace===p?'on':''}">${p/1000} с</button>`).join('')}<button data-p="0" class="${S.settings.pace===0?'on':''}">по тапу</button></div></div>
-    <div id="qz"></div>`);
+  screen(`<div class="col">${topBar(t('Партия в уме'),`<span class="pill">${N} ${t('полуходов')}</span>`)}
+    <p class="muted">${t('Представь начальную расстановку. Я называю ходы — двигай фигуры в голове. Потом 3 вопроса по итоговой позиции.')}</p>
+    <div class="card center"><div class="muted small" id="mvn">${t('Готов?')}</div><div class="lastmove" id="mv" aria-live="polite">—</div><div class="muted small" id="who"></div></div>
+    <div class="row"><button class="btn primary wide" id="go">${t('Начать')}</button></div>
+    <div class="row" style="margin-top:8px" id="pacebox"><span class="muted small">${t('Темп')}:</span><div class="seg" id="pace" style="flex:1">${[2000,3000,4000,6000].map(p=>`<button data-p="${p}" class="${S.settings.pace===p?'on':''}">${p/1000} ${t('с')}</button>`).join('')}<button data-p="0" class="${S.settings.pace===0?'on':''}">${t('по тапу')}</button></div></div>
+    <div id="qz"></div></div>`);
   bindBack();
-  document.querySelectorAll('#pace button').forEach(b=>b.onclick=()=>{ S.settings.pace=+b.dataset.p; save(); document.querySelectorAll('#pace button').forEach(x=>x.classList.toggle('on',x===b)); });
+  $$('#pace button').forEach(b=>{ b.onclick=()=>{ S.settings.pace=+b.dataset.p; save(); $$('#pace button').forEach(x=>x.classList.toggle('on',x===b)); }; });
   let i=-1;
   function step(){
     i++;
-    if(i>=hist.length){ return quiz(); }
+    if(i>=hist.length){ quiz(); return; }
     const m=hist[i]; const moveNo=Math.floor(i/2)+1;
-    $('#mvn').textContent=`Ход ${moveNo} · ${i+1}/${hist.length}`;
+    $('#mvn').textContent=t('Ход {n} · {i}/{t}',{n:moveNo,i:i+1,t:hist.length});
     $('#mv').textContent=(m.color==='w'?moveNo+'. ':moveNo+'… ')+nota(m.san);
-    $('#who').textContent=m.color==='w'?'белые':'чёрные';
-    speak((m.color==='w'?'Белые: ':'Чёрные: ')+sanSpeech(m.san));
+    $('#who').textContent=m.color==='w'?t('белые'):t('чёрные');
+    speak((m.color==='w'?tv('Белые: '):tv('Чёрные: '))+sanSpeech(m.san));
     if(S.settings.pace>0) later(step,S.settings.pace);
-    else { $('#go').textContent=i+1<hist.length?'Следующий ход':'К вопросам'; }
+    else { $('#go').textContent=i+1<hist.length?t('Следующий ход'):t('К вопросам'); }
   }
-  on('go','click',()=>{ const b=$('#go'); if(S.settings.pace>0){ b.style.display='none'; $('#pace').parentNode.style.display='none'; step(); } else { $('#pace').parentNode.style.display='none'; step(); } });
+  on('go','click',()=>{ $('#pacebox').style.display='none'; if(S.settings.pace>0) $('#go').style.display='none'; step(); });
   function quiz(){
-    $('#go').style.display='none'; $('#pace').parentNode.style.display='none';
-    $('#mvn').textContent='Ходы закончились'; $('#mv').textContent='?'; $('#who').textContent='Ответь по итоговой позиции';
+    $('#go').style.display='none'; $('#pacebox').style.display='none';
+    $('#mvn').textContent=t('Ходы закончились'); $('#mv').textContent='?'; $('#who').textContent=t('Ответь по итоговой позиции');
     const get=getterFromGame(g); const focus=[...new Set(hist.slice(-6).flatMap(m=>[m.to,m.from]))];
     const movedTo=[...new Set(hist.map(m=>m.to))].filter(s=>g.get(s));
     const qs=[]; const used=new Set();
     for(let k=0;k<14&&qs.length<3;k++){ const q=(k%2===1)?qWhere(get,movedTo):qWhatOn(get,focus); if(q&&!used.has(q.sq)){used.add(q.sq);qs.push(q);} }
-    runQuiz($('#qz'),get,qs,(correct,marks)=>{
+    runQuiz($('#qz'),qs,'mental',(correct,marks)=>{
       let msg;
-      if(correct===qs.length){ S.levels.mental=Math.min(60,N+2); msg=`Отлично! Дальше ${S.levels.mental} полуходов.`; }
-      else if(correct<=1){ S.levels.mental=Math.max(2,N-2); msg=`Сокращаю до ${S.levels.mental} полуходов.`; }
-      else msg='Почти. Повтори на этом уровне.';
+      if(correct===qs.length){ S.levels.mental=Math.min(60,N+2); msg=t('Отлично! Дальше {n} полуходов.',{n:S.levels.mental}); }
+      else if(correct<=1){ S.levels.mental=Math.max(2,N-2); msg=t('Сокращаю до {n} полуходов.',{n:S.levels.mental}); }
+      else msg=t('Почти. Повтори на этом уровне.');
       S.best.mental=Math.max(S.best.mental||0, correct===qs.length?N:0); logDone('mental');
       const moves=hist.map((m,k)=>(k%2===0?`<span class="n">${k/2+1}.</span>`:'')+`<span class="m">${nota(m.san)}</span>`).join(' ');
-      $('#qz').innerHTML=`<div class="fb ${correct===qs.length?'ok':''}">${correct} из ${qs.length}. ${msg}</div>
-        ${boardHTML({get,hl:marks})}<p class="muted small">${esc(name)}:</p><div class="movelist">${moves}</div>
-        <p class="muted small">Метод Колтановского: если сбился — прокрути партию в голове заново с начала, а не угадывай.</p>
-        <div class="row"><button class="btn primary wide" id="again">Ещё партия</button><button class="btn wide" id="hm">Домой</button></div>`;
+      $('#qz').innerHTML=`<div class="fb ${correct===qs.length?'ok':''}">${t('{c} из {n}.',{c:correct,n:qs.length})} ${msg}</div>
+        ${boardHTML({get,hl:marks})}<p class="muted small">${esc(t(name))}:</p><div class="movelist">${moves}</div>
+        <p class="muted small">${t('Метод Колтановского: если сбился — прокрути партию в голове заново с начала, а не угадывай.')}</p>
+        <div class="row"><button class="btn primary wide" id="again">${t('Ещё партия')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div>`;
       on('again','click',startMental); on('hm','click',home);
     });
   }
 }
-
 /* ============================== разбор ввода хода ============================== */
 function normalizeTyped(raw){
-  let t=raw.trim().replace(/\s+/g,'');
-  if(/^[0OoОо]-?[0OoОо]-?[0OoОо]$/.test(t)) return 'O-O-O';
-  if(/^[0OoОо]-?[0OoОо]$/.test(t)) return 'O-O';
-  t=t.replace(/^[Кк]р/,'K').replace(/^[Фф]/,'Q').replace(/^[Лл]/,'R').replace(/^С/,'B').replace(/^[Кк]/,'N');
-  t=t.replace(/=?Ф$/,'=Q').replace(/=?Л$/,'=R').replace(/=?С$/,'=B').replace(/=?К$/,'=N');
+  let x=raw.trim().replace(/\s+/g,'');
+  if(/^[0OoОо]-?[0OoОо]-?[0OoОо]$/.test(x)) return 'O-O-O';
+  if(/^[0OoОо]-?[0OoОо]$/.test(x)) return 'O-O';
+  x=x.replace(/^[Кк]р/,'K').replace(/^[Фф]/,'Q').replace(/^[Лл]/,'R').replace(/^С/,'B').replace(/^[Кк]/,'N');
+  x=x.replace(/=?Ф$/,'=Q').replace(/=?Л$/,'=R').replace(/=?С$/,'=B').replace(/=?К$/,'=N');
   const map={'а':'a','с':'c','д':'d','е':'e','ф':'f','г':'g','х':'h','б':'b','ц':'c','ж':'g'};
-  t=t.split('').map(ch=>map[ch]||ch).join('');
-  return t.replace(/[x:+#!?-]/g,'').replace(/^([kqrn])(?=[a-h])/,c=>c.toUpperCase());
+  x=x.split('').map(ch=>map[ch]||ch).join('');
+  return x.replace(/[x:+#!?-]/g,'').replace(/^([kqrn])(?=[a-h])/,c=>c.toUpperCase());
 }
-/* возвращает {moves:[...совпадения]} */
+/* возвращает подходящие легальные ходы */
 function matchMove(g,input){
   const legal=g.moves({verbose:true});
   if(input==='O-O') return legal.filter(m=>m.flags.includes('k'));
@@ -2413,16 +3225,17 @@ function matchMove(g,input){
   const piece=(m[1]||'P').toLowerCase();
   return legal.filter(x=>x.piece===piece&&x.to===m[4]&&(!m[2]||x.from[0]===m[2])&&(!m[3]||x.from[1]===m[3])&&(!m[5]||x.promotion===m[5].toLowerCase()));
 }
-/* голос → строка хода */
-const SP_FILE={'а':'a','a':'a','бэ':'b','бе':'b','б':'b','би':'b','b':'b','цэ':'c','це':'c','ц':'c','си':'c','c':'c','с':'c','дэ':'d','де':'d','д':'d','ди':'d','d':'d','е':'e','э':'e','и':'e','e':'e','эф':'f','еф':'f','ф':'f','f':'f','жэ':'g','же':'g','ж':'g','гэ':'g','ге':'g','г':'g','джи':'g','g':'g','аш':'h','ха':'h','х':'h','эйч':'h','h':'h'};
-const SP_NUM={'1':'1','один':'1','одна':'1','раз':'1','2':'2','два':'2','две':'2','3':'3','три':'3','4':'4','четыре':'4','5':'5','пять':'5','6':'6','шесть':'6','7':'7','семь':'7','8':'8','восемь':'8'};
+/* голос → строка хода (русские и английские слова) */
+const SP_FILE=Object.assign(Object.create(null),{'а':'a','a':'a','ay':'a','эй':'a','бэ':'b','бе':'b','б':'b','би':'b','b':'b','bee':'b','be':'b','цэ':'c','це':'c','ц':'c','си':'c','c':'c','с':'c','see':'c','sea':'c','дэ':'d','де':'d','д':'d','ди':'d','d':'d','dee':'d','е':'e','э':'e','и':'e','e':'e','ee':'e','эф':'f','еф':'f','ф':'f','f':'f','ef':'f','eff':'f','жэ':'g','же':'g','ж':'g','гэ':'g','ге':'g','г':'g','джи':'g','g':'g','gee':'g','аш':'h','ха':'h','х':'h','эйч':'h','h':'h','aitch':'h','age':'h'});
+const SP_NUM=Object.assign(Object.create(null),{'1':'1','один':'1','одна':'1','раз':'1','one':'1','won':'1','2':'2','два':'2','две':'2','two':'2','to':'2','too':'2','3':'3','три':'3','three':'3','tree':'3','4':'4','четыре':'4','four':'4','for':'4','5':'5','пять':'5','five':'5','6':'6','шесть':'6','six':'6','7':'7','семь':'7','seven':'7','8':'8','восемь':'8','eight':'8','ate':'8'});
 function parseSpoken(text){
-  let t=text.toLowerCase().replace(/ё/g,'е');
-  if(/рокир/.test(t)) return /длин|больш/.test(t)?'O-O-O':'O-O';
+  let x=text.toLowerCase().replace(/ё/g,'е');
+  if(/рокир|castl/.test(x)) return /длин|больш|long|queen/.test(x)?'O-O-O':'O-O';
   let piece='', promo='';
-  const pm=t.match(/превращ\S*\s+(?:в\s+)?(\S+)/); if(pm){ const w=pm[1]; promo=/ферз/.test(w)?'Q':/ладь/.test(w)?'R':/слон/.test(w)?'B':/кон/.test(w)?'N':''; t=t.slice(0,pm.index); }
-  if(/корол/.test(t)) piece='K'; else if(/ферз/.test(t)) piece='Q'; else if(/ладь|ладей|тура/.test(t)) piece='R'; else if(/слон/.test(t)) piece='B'; else if(/кон[ьяеё]|конем|лошад/.test(t)) piece='N';
-  const toks=t.split(/[\s,.;:!?\-–]+/).filter(Boolean).flatMap(tok=>{ const mm=tok.match(/^([a-zа-я]+)(\d)$/); return mm?[mm[1],mm[2]]:[tok]; });
+  const pm=x.match(/(?:превращ\S*|promot\S*|becomes)\s+(?:в\s+|to\s+|a\s+)?(\S+)/);
+  if(pm){ const w=pm[1]; promo=/ферз|queen/.test(w)?'Q':/ладь|rook/.test(w)?'R':/слон|bishop/.test(w)?'B':/кон|knight|night/.test(w)?'N':''; x=x.slice(0,pm.index); }
+  if(/корол|king/.test(x)) piece='K'; else if(/ферз|queen/.test(x)) piece='Q'; else if(/ладь|ладей|тура|rook/.test(x)) piece='R'; else if(/слон|bishop/.test(x)) piece='B'; else if(/кон[ьяеё]|конем|лошад|knight|night/.test(x)) piece='N';
+  const toks=x.split(/[\s,.;:!?\-–]+/).filter(Boolean).flatMap(tok=>{ const mm=tok.match(/^([a-zа-я]+)(\d)$/); return mm?[mm[1],mm[2]]:[tok]; });
   let s=''; for(const tok of toks){ if(SP_FILE[tok]) s+=SP_FILE[tok]; else if(SP_NUM[tok]) s+=SP_NUM[tok]; else s+=' '; }
   const sqs=s.match(/[a-h][1-8]/g)||[];
   if(!sqs.length) return null;
@@ -2430,55 +3243,210 @@ function parseSpoken(text){
   return piece+sqs[sqs.length-1]+(promo?'='+promo:'');
 }
 
-/* ============================== игра вслепую ============================== */
-const MODES=[['full','Доска видна'],['empty','Пустая доска'],['list','Только ходы'],['blind','Полностью вслепую']];
-function gameSetup(){
-  const st=S.settings;
-  screen(`${topBar('Партия вслепую')}
-    <p class="muted">Играй с движком, не глядя на фигуры. Ходы вводи голосом, текстом (Кf3, e4, 0-0) или кнопками.</p>
-    <h3>Что видно</h3><div class="seg" id="md">${MODES.map(([k,t])=>`<button data-k="${k}" class="${st.mode===k?'on':''}">${t}</button>`).join('')}</div>
-    <p class="muted small" id="mdh"></p>
-    <h3>Сила соперника</h3><div class="seg" id="lv">${LEVELS.map(L=>`<button data-l="${L.n}" class="${st.level===L.n?'on':''}">${L.n}</button>`).join('')}</div>
-    <p class="muted small" id="lvh"></p>
-    <h3>Цвет</h3><div class="seg" id="cl">${[['w','Белые'],['b','Чёрные'],['r','Случайно']].map(([k,t])=>`<button data-c="${k}" class="${st.color===k?'on':''}">${t}</button>`).join('')}</div>
-    <div style="height:16px"></div><button class="btn primary wide" id="start">Начать партию</button>
-    <p class="muted small" style="margin-top:12px">Партий: ${S.games.played} · побед ${S.games.won} · ничьих ${S.games.drawn} · поражений ${S.games.lost}</p>`);
-  bindBack();
-  const hints={full:'Разминка: фигуры видны, но ходы вводишь словами — привыкаешь к записи.',empty:'Сетка и координаты видны, фигур нет. Лучший старт для слепой игры.',list:'Доски нет, только запись партии. Позицию держишь в голове.',blind:'Ничего, кроме последнего хода соперника. Как настоящая слепая партия.'};
-  const upd=()=>{ $('#mdh').textContent=hints[st.mode]; const L=LEVELS[st.level-1]; $('#lvh').textContent=`${L.name}${L.kind==='sf'?' — Stockfish, уровень '+L.skill+' из 20':' — встроенный движок'}`; };
-  upd();
-  document.querySelectorAll('#md button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.k;save();document.querySelectorAll('#md button').forEach(x=>x.classList.toggle('on',x===b));upd();});
-  document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{st.level=+b.dataset.l;save();document.querySelectorAll('#lv button').forEach(x=>x.classList.toggle('on',x===b));upd(); if(LEVELS[st.level-1].kind==='sf') Engine.init();});
-  document.querySelectorAll('#cl button').forEach(b=>b.onclick=()=>{st.color=b.dataset.c;save();document.querySelectorAll('#cl button').forEach(x=>x.classList.toggle('on',x===b));});
-  if(LEVELS[st.level-1].kind==='sf') Engine.init();
-  on('start','click',()=>startGame());
-}
-function startGame(){
-  const st=S.settings; const me=st.color==='r'?(Math.random()<.5?'w':'b'):st.color; const lvl=st.level;
-  const g=new Chess(); let mode=st.mode, peeks=0, errors=0, asked=0, askedOk=0, busy=false, over=false, kp={piece:'',file:'',rank:''};
-  let rec=null, recOn=false, alive=true;
-  screen(`<div class="top"><button class="back" id="back">← Выйти</button><div class="spacer"></div><span class="pill" id="info"></span></div>
-    <div id="view"></div>
-    <div class="status" id="status"></div>
-    <div id="choices" class="choices"></div>
-    <div class="inputrow"><input id="inp" placeholder="Кf3, e4, 0-0 или «конь эф три»" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn mic" id="mic" title="Сказать ход">🎤</button><button class="btn primary" id="send">Ход</button></div>
+/* ============================== панель ввода хода (партия и задачи) ============================== */
+/* opts: {g, canMove()->bool, onMove(move), setStatus(text), onError()} */
+function moveInputHTML(){
+  const L=PIECE_LETTER[notation()];
+  return `<div id="choices" class="choices"></div>
+    <div class="inputrow"><input id="inp" placeholder="${t('Кf3, e4, 0-0 или «конь эф три»')}" aria-label="${t('Ход')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button class="btn mic" id="mic" title="${t('Сказать ход')}" aria-label="${t('Сказать ход')}">🎤</button><button class="btn primary" id="send">${t('Ход')}</button></div>
     <div class="kp" id="kp">
-      <div class="r r6">${[['K','Кр'],['Q','Ф'],['R','Л'],['B','С'],['N','К'],['','пешка']].map(([v,t])=>`<button class="btn" data-pc="${v}">${t}</button>`).join('')}</div>
+      <div class="r r6">${[['K',L.K],['Q',L.Q],['R',L.R],['B',L.B],['N',L.N],['',t('пешка')]].map(([v,x])=>`<button class="btn" data-pc="${v}">${x}</button>`).join('')}</div>
       <div class="r r8">${FILES.split('').map(f=>`<button class="btn" data-f="${f}">${f}</button>`).join('')}</div>
       <div class="r r8">${[1,2,3,4,5,6,7,8].map(r=>`<button class="btn" data-r="${r}">${r}</button>`).join('')}</div>
-      <div class="r r4"><button class="btn" data-c="O-O">0-0</button><button class="btn" data-c="O-O-O">0-0-0</button><button class="btn" data-c="del">⌫</button><button class="btn primary" data-c="go">Ход</button></div>
-    </div>
+      <div class="r r4"><button class="btn" data-c="O-O">0-0</button><button class="btn" data-c="O-O-O">0-0-0</button><button class="btn" data-c="del" aria-label="${t('Стереть')}">⌫</button><button class="btn primary" data-c="go">${t('Ход')}</button></div>
+    </div>`;
+}
+function bindMoveInput(o){
+  const inp=$('#inp'); let kp={piece:'',file:'',rank:''}; let rec=null, recOn=false;
+  function kpReset(){ kp={piece:'',file:'',rank:''}; $$('#kp .sel').forEach(x=>x.classList.remove('sel')); }
+  function kpShow(){ inp.value=nota(kp.piece+kp.file+kp.rank); }
+  function doMove(mv){ $('#choices').innerHTML=''; inp.value=''; kpReset(); o.onMove(mv); }
+  function submit(raw,fromVoice){
+    if(!o.canMove()) return;
+    const g=o.g();
+    let x=fromVoice?raw:normalizeTyped(raw);
+    if(!fromVoice && !matchMove(g,x).length && /[a-zа-яё]{2,}|\s/i.test(raw)){ const sp=parseSpoken(raw); if(sp) x=sp; }
+    if(!x){ o.setStatus(t('Не понял ход. Пример: Кf3, e4, exd5, 0-0')); return; }
+    const ms=matchMove(g,x);
+    if(ms.length===1){ doMove(ms[0]); return; }
+    if(ms.length===0){ o.onError(nota(x)); return; }
+    const promos=[...new Set(ms.map(m=>m.promotion).filter(Boolean))];
+    const froms=[...new Set(ms.map(m=>m.from))];
+    if(froms.length===1&&promos.length>1){
+      o.setStatus(t('Во что превратить пешку?'));
+      $('#choices').innerHTML=['q','r','b','n'].map(p=>`<button class="btn" data-pr="${p}">${pname(p)}</button>`).join('');
+      $('#choices').querySelectorAll('button').forEach(b=>{ b.onclick=()=>doMove(ms.find(m=>m.promotion===b.dataset.pr)); });
+      return;
+    }
+    o.setStatus(t('Какой фигурой? Выбери, откуда ходит:'));
+    $('#choices').innerHTML=froms.map(f=>`<button class="btn" data-fr="${f}">${t('с {s}',{s:f})}</button>`).join('');
+    $('#choices').querySelectorAll('button').forEach(b=>{ b.onclick=()=>doMove(ms.find(m=>m.from===b.dataset.fr&&(!m.promotion||m.promotion==='q'))); });
+  }
+  $$('#kp [data-pc]').forEach(b=>{ b.onclick=()=>{ kp.piece=b.dataset.pc; $$('#kp [data-pc]').forEach(x=>x.classList.toggle('sel',x===b)); kpShow(); }; });
+  $$('#kp [data-f]').forEach(b=>{ b.onclick=()=>{ kp.file=b.dataset.f; $$('#kp [data-f]').forEach(x=>x.classList.toggle('sel',x===b)); kpShow(); }; });
+  $$('#kp [data-r]').forEach(b=>{ b.onclick=()=>{ kp.rank=b.dataset.r; $$('#kp [data-r]').forEach(x=>x.classList.toggle('sel',x===b)); kpShow(); }; });
+  $$('#kp [data-c]').forEach(b=>{ b.onclick=()=>{
+    const c=b.dataset.c;
+    if(c==='O-O'||c==='O-O-O'){ kpReset(); submit(c,true); }
+    else if(c==='del'){ if(kp.rank){kp.rank='';$$('#kp [data-r]').forEach(x=>x.classList.remove('sel'));} else if(kp.file){kp.file='';$$('#kp [data-f]').forEach(x=>x.classList.remove('sel'));} else kpReset(); kpShow(); }
+    else if(c==='go'){ if(kp.file&&kp.rank) submit(kp.piece+kp.file+kp.rank,true); else if(inp.value.trim()) submit(inp.value); else o.setStatus(t('Выбери фигуру, вертикаль и горизонталь')); }
+  }; });
+  on('send','click',()=>{ if(inp.value.trim()) submit(inp.value); });
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&inp.value.trim()) submit(inp.value); });
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) $('#mic').style.display='none';
+  on('mic','click',()=>{
+    if(!SR) return;
+    if(recOn){ try{rec.stop()}catch(e){ /* уже остановлен */ } return; }
+    rec=new SR(); rec.lang=VL==='en'?'en-US':'ru-RU'; rec.interimResults=false; rec.maxAlternatives=5;
+    rec.onstart=()=>{recOn=true;$('#mic').classList.add('on');o.setStatus(t('Слушаю… Скажи, например: «конь эф три»'));};
+    rec.onend=()=>{recOn=false;const m=$('#mic'); if(m) m.classList.remove('on');};
+    rec.onerror=e=>{ o.setStatus(e.error==='not-allowed'?t('Нет доступа к микрофону — разреши в настройках браузера'):t('Не расслышал, попробуй ещё раз')); };
+    rec.onresult=e=>{
+      const alts=[...e.results[0]].map(a=>a.transcript);
+      for(const a of alts){ const p=parseSpoken(a); if(p&&matchMove(o.g(),p).length){ inp.value=nota(p.replace(/^([a-h][1-8])([a-h][1-8])$/,'$1-$2')); submit(p,true); return; } }
+      const p=parseSpoken(alts[0]||'');
+      if(p){ inp.value=p; submit(p,true); } else o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:alts[0]||''}));
+    };
+    try{ rec.start(); }catch(e){ o.setStatus(t('Микрофон недоступен')); }
+  });
+  cleanups.push(()=>{ try{rec&&rec.abort()}catch(e){ /* уже закрыт */ } });
+  return {submit, kpReset};
+}
+
+/* ============================== слепые задачи: мат в 1 ============================== */
+const MATE_SETS=[['q'],['r','r'],['q','n'],['r','b'],['q','b'],['r','n'],['q','r'],['r','r','b'],['q','n','b'],['b','b','n']];
+function genMate(level){
+  for(let tries=0;tries<800;tries++){
+    const g=new Chess(); g.clear(); const used=new Set();
+    const put=(p,s)=>{ if(used.has(s)) return false; if(p.type==='p'&&(s[1]==='1'||s[1]==='8')) return false; if(!g.put(p,s)) return false; used.add(s); return true; };
+    const edge=ALL_SQ.filter(s=>s[1]==='8'||s[0]==='a'||s[0]==='h'||(s[1]==='1'&&Math.random()<0.2));
+    const bk=pick(edge); put({type:'k',color:'b'},bk);
+    let wk, guard=0; do{ wk=pick(ALL_SQ); guard++; }while(guard<200&&(kdist(wk,bk)<2||(Math.random()<0.6&&kdist(wk,bk)>3))); put({type:'k',color:'w'},wk);
+    for(const ty of pick(MATE_SETS.slice(0,Math.min(MATE_SETS.length,3+level)))){ let i=0; while(i++<50&&!put({type:ty,color:'w'},pick(ALL_SQ))); }
+    const extra=Math.min(6,level-1+rnd(2));
+    for(let i=0;i<extra;i++){ const near=ALL_SQ.filter(s=>!used.has(s)&&kdist(s,bk)<=2&&s[1]!=='1'&&s[1]!=='8'); if(near.length) put({type:Math.random()<0.65?'p':pick(['n','b','r']),color:'b'},pick(near)); }
+    if(level>3&&Math.random()<0.6){ const fr=ALL_SQ.filter(x=>!used.has(x)&&x[1]>'1'&&x[1]<'8'); if(fr.length) put({type:'p',color:'w'},pick(fr)); }
+    const board=g.fen().split(' ')[0];
+    if(new Chess(board+' b - - 0 1').in_check()) continue;
+    const gw=new Chess(board+' w - - 0 1'); if(gw.in_check()||gw.game_over()) continue;
+    const mates=[];
+    for(const m of gw.moves({verbose:true})){ gw.move(m); if(gw.in_checkmate()) mates.push(m.san); gw.undo(); if(mates.length>2) break; }
+    if(mates.length>=1&&mates.length<=2) return {fen:board+' w - - 0 1', mates};
+  }
+  return null;
+}
+function pieceListHTML(g,color){
+  const order='kqrbnp'; const items=[];
+  for(const s of ALL_SQ){ const p=g.get(s); if(p&&p.color===color) items.push([order.indexOf(p.type),s,p]); }
+  items.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1]));
+  return items.map(([,s,p])=>p.type==='p'?s:nota(p.type.toUpperCase()+s)).join(', ');
+}
+function pieceListSpeech(g,color){
+  const items=[]; for(const s of ALL_SQ){ const p=g.get(s); if(p&&p.color===color) items.push((p.type==='p'?PNAME[VL].p:PNAME[VL][p.type])+' '+sqSpeech(s)); }
+  return items.join(', ');
+}
+function startPuzzle(){
+  const lvl=S.levels.puzzle; const pz=genMate(lvl);
+  if(!pz){ screen(`<div class="col">${topBar(t('Слепые задачи'))}<p>${t('Не получилось подобрать задачу. Попробуй ещё раз.')}</p><button class="btn primary wide" id="again">${t('Ещё раз')}</button></div>`); bindBack(); on('again','click',startPuzzle); return; }
+  const g=new Chess(pz.fen); let peeks=0, tries=0, done=false;
+  window.__vs.puzzle=pz;
+  screen(`<div class="col">${topBar(t('Слепые задачи'),`<span class="pill">${t('уровень {n}',{n:lvl})}</span>`)}
+    <p class="muted">${t('Расставь фигуры в голове. Белые начинают и ставят мат в 1 ход.')}</p>
+    <div class="card plist"><div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div></div>
+    <div id="pzv"><div class="hidden-board slim">${t('Доска спрятана.')}<br>${t('Представь позицию.')}</div></div>
+    <div class="status" id="status" aria-live="polite">${t('Твой ход: найди мат')}</div>
+    ${moveInputHTML()}
+    <div class="tools"><button class="btn sm" id="peek">👁 ${t('Подсмотреть (3 с)')}</button><button class="btn sm" id="rep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm ghost" id="skip" style="grid-column:span 2">${t('Показать решение')}</button></div></div>`);
+  bindBack();
+  const setStatus=x=>{ $('#status').textContent=x; };
+  const readOut=()=>speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Мат в один ход.'),true);
+  if(S.settings.voice) later(readOut,300);
+  function finish(ok,mv){
+    done=true; S.puzzles.tried++; recAcc('puzzle',ok);
+    if(ok){ S.puzzles.solved++; S.levels.puzzle=Math.min(8,lvl+(tries===0&&peeks===0?1:0)); S.best.puzzle=Math.max(S.best.puzzle||0,lvl); }
+    else S.levels.puzzle=Math.max(1,lvl-1);
+    logDone('puzzle');
+    const hl={}; if(mv){ hl[mv.from]='last'; hl[mv.to]='last'; }
+    $('#pzv').innerHTML=boardHTML({get:getterFromGame(g),hl});
+    setStatus(ok?t('Мат! Решено.')+(peeks?' '+t('Подсмотров: {n}',{n:peeks}):''):t('Решение: {m}',{m:pz.mates.map(nota).join(t(' или '))}));
+    speak(ok?tv('Мат!'):tv('Решение: ')+sanSpeechIn(VL,pz.mates[0]));
+    $('#kp').style.display='none'; $('.inputrow').style.display='none'; $('.tools').style.display='none';
+    $('#pzv').insertAdjacentHTML('afterend',`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="again">${t('Следующая задача')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div>`);
+    on('again','click',startPuzzle); on('hm','click',home);
+  }
+  bindMoveInput({
+    g:()=>g, canMove:()=>!done, setStatus,
+    onError:x=>{ tries++; setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет')); },
+    onMove:mv=>{
+      const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
+      if(res&&g.in_checkmate()){ finish(true,res); return; }
+      if(res) g.undo();
+      tries++; setStatus(t('Ход {m} возможен, но это не мат. Попробуй ещё.',{m:nota(mv.san)})); speak(tv('Не мат'));
+      if(tries>=3) finish(false,null);
+    }
+  });
+  on('peek','click',()=>{
+    if(done) return; peeks++;
+    const ov=overlay(`<div class="muted">${t('Подсмотр')} · ${peeks}</div>${boardHTML({get:getterFromGame(g)})}<div class="muted small">${t('Запоминай, через 3 секунды скроется')}</div>`);
+    setTimeout(()=>ov.remove(),3000); ov.onclick=()=>ov.remove();
+  });
+  on('rep','click',readOut);
+  on('skip','click',()=>{ if(!done) finish(false,null); });
+}
+
+/* ============================== игра вслепую ============================== */
+const MODES=[['full','Доска видна'],['empty','Пустая доска'],['list','Только ходы'],['blind','Полностью вслепую']];
+const MODE_HINTS={full:'Разминка: фигуры видны, но ходы вводишь словами — привыкаешь к записи.',empty:'Сетка и координаты видны, фигур нет. Лучший старт для слепой игры.',list:'Доски нет, только запись партии. Позицию держишь в голове.',blind:'Ничего, кроме последнего хода соперника. Как настоящая слепая партия.'};
+function gameSetup(){
+  const st=S.settings;
+  screen(`<div class="col">${topBar(t('Партия вслепую'))}
+    ${S.cur?`<div class="card resume"><div><b>${t('Незаконченная партия')}</b><div class="muted small">${`${Math.ceil(S.cur.sans.length/2)} ${pl(Math.ceil(S.cur.sans.length/2),'ход|хода|ходов')} · ${t('уровень {n}',{n:S.cur.lvl})}`}</div></div><button class="btn primary" id="resume">${t('Продолжить')}</button></div>`:''}
+    <p class="muted">${t('Играй с движком, не глядя на фигуры. Ходы вводи голосом, текстом (Кf3, e4, 0-0) или кнопками.')}</p>
+    <h3>${t('Что видно')}</h3><div class="seg" id="md">${MODES.map(([k,x])=>`<button data-k="${k}" class="${st.mode===k?'on':''}">${t(x)}</button>`).join('')}</div>
+    <p class="muted small" id="mdh"></p>
+    <h3>${t('Сила соперника')}</h3><div class="seg" id="lv">${LEVELS.map(L=>`<button data-l="${L.n}" class="${st.level===L.n?'on':''}">${L.n}</button>`).join('')}</div>
+    <p class="muted small" id="lvh"></p>
+    <h3>${t('Цвет')}</h3><div class="seg" id="cl">${[['w','Белые'],['b','Чёрные'],['r','Случайно']].map(([k,x])=>`<button data-c="${k}" class="${st.color===k?'on':''}">${t(x)}</button>`).join('')}</div>
+    <div style="height:16px"></div><button class="btn primary wide" id="start">${S.cur?t('Новая партия'):t('Начать партию')}</button>
+    <p class="muted small" style="margin-top:12px">${t('Партий: {p} · побед {w} · ничьих {d} · поражений {l}',{p:S.games.played,w:S.games.won,d:S.games.drawn,l:S.games.lost})}</p></div>`);
+  bindBack();
+  const upd=()=>{ $('#mdh').textContent=t(MODE_HINTS[st.mode]); const L=LEVELS[st.level-1]; $('#lvh').textContent=`${t(L.name)}${L.kind==='sf'?' — '+t('Stockfish, уровень {s} из 20',{s:L.skill}):' — '+t('встроенный движок')}`; };
+  upd();
+  $$('#md button').forEach(b=>{ b.onclick=()=>{st.mode=b.dataset.k;save();$$('#md button').forEach(x=>x.classList.toggle('on',x===b));upd();}; });
+  $$('#lv button').forEach(b=>{ b.onclick=()=>{st.level=+b.dataset.l;save();$$('#lv button').forEach(x=>x.classList.toggle('on',x===b));upd(); if(LEVELS[st.level-1].kind==='sf') Engine.init();}; });
+  $$('#cl button').forEach(b=>{ b.onclick=()=>{st.color=b.dataset.c;save();$$('#cl button').forEach(x=>x.classList.toggle('on',x===b));}; });
+  if(LEVELS[st.level-1].kind==='sf') Engine.init();
+  on('start','click',()=>{ if(S.cur) askConfirm(t('Начать новую? Незаконченная партия засчитается как поражение.'),t('Начать'),()=>{ countGame('lost'); S.cur=null; save(); startGame(null); }); else startGame(null); });
+  on('resume','click',()=>startGame(S.cur));
+}
+function countGame(res){ S.games.played++; S.games[res]++; recAcc('game',res==='won'); logDone('game'); }
+function startGame(resume){
+  const st=S.settings;
+  const g=new Chess();
+  let me, lvl, mode, peeks=0, errors=0, asked=0, askedOk=0;
+  if(resume){
+    me=resume.me; lvl=resume.lvl; mode=resume.mode; peeks=resume.peeks; errors=resume.errors; asked=resume.asked; askedOk=resume.askedOk;
+    for(const s of resume.sans){ if(!g.move(s)) break; }
+  } else { me=st.color==='r'?(Math.random()<.5?'w':'b'):st.color; lvl=st.level; mode=st.mode; }
+  let busy=false, over=false, alive=true;
+  if(LEVELS[lvl-1].kind==='sf') Engine.init();
+  function persist(){ if(over) return; S.cur={sans:g.history(), me, lvl, mode, peeks, errors, asked, askedOk}; save(); }
+  screen(`<div class="top"><button class="back" id="back">← ${t('Выйти')}</button><div class="spacer"></div><span class="pill" id="info"></span></div>
+    <div class="gwrap"><div class="gleft"><div id="view"></div></div>
+    <div class="gright">
+    <div class="status" id="status" aria-live="polite"></div>
+    ${moveInputHTML()}
     <div class="tools">
-      <button class="btn sm" id="peek">👁 Подсмотреть (3 с)</button>
-      <button class="btn sm" id="ask">❓ Проверь меня</button>
-      <button class="btn sm" id="rep">🔁 Повторить ход</button>
-      <button class="btn sm" id="vis">Вид: <span id="vn"></span></button>
-      <button class="btn sm bad" id="resign" style="grid-column:span 2">Сдаться</button>
-    </div>`);
-  on('back','click',()=>{ if(!over&&g.history().length>2) askConfirm('Выйти из партии? Она засчитается как поражение.','Выйти',()=>finishGame('lost','Вы вышли из партии')); else home(); });
-  cleanups.push(()=>{ alive=false; try{rec&&rec.abort()}catch(e){} });
-  const inp=$('#inp');
-  function info(){ $('#info').textContent=`${me==='w'?'Вы белыми':'Вы чёрными'} · ур. ${lvl} · 👁 ${peeks} · ✗ ${errors}`; $('#vn').textContent=MODES.find(m=>m[0]===mode)[1]; }
+      <button class="btn sm" id="peek">👁 ${t('Подсмотреть (3 с)')}</button>
+      <button class="btn sm" id="ask">❓ ${t('Проверь меня')}</button>
+      <button class="btn sm" id="rep">🔁 ${t('Повторить ход')}</button>
+      <button class="btn sm" id="vis">${t('Вид')}: <span id="vn"></span></button>
+      <button class="btn sm bad" id="resign" style="grid-column:span 2">${t('Сдаться')}</button>
+    </div></div></div>`,'wide');
+  on('back','click',()=>{ persist(); if(!over&&g.history().length) toast(t('Партия сохранена — продолжишь с главной')); home(); });
+  cleanups.push(()=>{ alive=false; });
+  function info(){ $('#info').textContent=`${me==='w'?t('Вы белыми'):t('Вы чёрными')} · ${t('ур.')} ${lvl} · 👁 ${peeks} · ✗ ${errors}`; $('#vn').textContent=t(MODES.find(m=>m[0]===mode)[1]); }
   function lastOpp(){ const h=g.history({verbose:true}); for(let i=h.length-1;i>=0;i--) if(h[i].color!==me) return h[i]; return null; }
   function render(){
     const h=g.history({verbose:true}); const last=h[h.length-1];
@@ -2488,192 +3456,227 @@ function startGame(){
     else if(mode==='empty') v=boardHTML({pieces:false,flip:me==='b'});
     if(mode!=='blind'){
       const ml=h.map((m,k)=>(k%2===0?`<span class="n">${k/2+1}.</span>`:'')+`<span class="m">${nota(m.san)}</span>`).join(' ');
-      v+=`<div class="movelist" id="ml">${ml||'<span class="muted">Ходов пока нет</span>'}</div>`;
+      v+=`<div class="movelist" id="ml">${ml||`<span class="muted">${t('Ходов пока нет')}</span>`}</div>`;
     }
     const lo=lastOpp();
-    v+=`<div class="lastmove">${lo?nota(lo.san):(me==='w'?'Ваш ход':'…')}</div>`;
+    v+=`<div class="lastmove" aria-live="polite">${lo?nota(lo.san):(g.turn()===me?t('Ваш ход'):'…')}</div>`;
     $('#view').innerHTML=v; const ml=$('#ml'); if(ml) ml.scrollTop=ml.scrollHeight; info();
   }
-  function setStatus(t){ $('#status').textContent=t; }
+  function setStatus(x){ $('#status').textContent=x; }
   function checkEnd(){
     if(!g.game_over()) return false;
     let res, why;
-    if(g.in_checkmate()){ res=g.turn()===me?'lost':'won'; why='Мат'; }
-    else { res='drawn'; why=g.in_stalemate()?'Пат':g.in_threefold_repetition()?'Троекратное повторение':g.insufficient_material()?'Недостаточно материала':'Ничья по правилу 50 ходов'; }
+    if(g.in_checkmate()){ res=g.turn()===me?'lost':'won'; why=t('Мат'); }
+    else { res='drawn'; why=g.in_stalemate()?t('Пат'):g.in_threefold_repetition()?t('Троекратное повторение'):g.insufficient_material()?t('Недостаточно материала'):t('Ничья по правилу 50 ходов'); }
     finishGame(res,why); return true;
   }
   async function engineTurn(){
-    busy=true; setStatus('Соперник думает…');
+    busy=true; setStatus(t('Соперник думает…'));
     const m=await engineMove(g,lvl); if(over||!alive) return;
     const mv=m&&g.move(m);
     busy=false;
-    if(!mv){ setStatus('Ошибка движка'); return; }
-    render(); speak(sanSpeech(mv.san));
-    if(!checkEnd()) setStatus(g.in_check()?'Вам шах! Ваш ход':'Ваш ход');
+    if(!mv){ setStatus(t('Ошибка движка — сделай ход ещё раз или начни новую партию')); return; }
+    persist(); render(); speak(sanSpeech(mv.san));
+    if(!checkEnd()) setStatus(g.in_check()?t('Вам шах! Ваш ход'):t('Ваш ход'));
   }
-  function doMove(mv){
-    $('#choices').innerHTML=''; const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
-    if(!res) return;
-    inp.value=''; kpReset(); render();
-    if(!checkEnd()) engineTurn();
-  }
-  function submit(raw,fromVoice){
-    if(busy||over) return;
-    if(g.turn()!==me){ setStatus('Сейчас ход соперника'); return; }
-    let t=fromVoice?raw:normalizeTyped(raw);
-    if(!fromVoice && !matchMove(g,t).length && /[а-яё]{2,}|\s/i.test(raw)){ const sp=parseSpoken(raw); if(sp) t=sp; }
-    if(!t){ setStatus('Не понял ход. Пример: Кf3, e4, exd5, 0-0'); return; }
-    const ms=matchMove(g,t);
-    if(ms.length===1) return doMove(ms[0]);
-    if(ms.length===0){
-      errors++; info(); try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
-      $('#view').classList.remove('flash-bad'); void $('#view').offsetWidth; $('#view').classList.add('flash-bad');
-      setStatus(`Хода «${nota(t)}» в этой позиции нет. Проверь, где стоят фигуры.`); speak('Такого хода нет'); return;
+  const input=bindMoveInput({
+    g:()=>g,
+    canMove:()=>{ if(busy||over) return false; if(g.turn()!==me){ setStatus(t('Сейчас ход соперника')); return false; } return true; },
+    setStatus,
+    onError:x=>{
+      errors++; info(); persist(); try{navigator.vibrate&&navigator.vibrate(80)}catch(e){ /* нет вибро */ }
+      const vw=$('#view'); vw.classList.remove('flash-bad'); void vw.offsetWidth; vw.classList.add('flash-bad');
+      setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет'));
+    },
+    onMove:mv=>{
+      const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
+      if(!res) return;
+      persist(); render();
+      if(!checkEnd()) engineTurn();
     }
-    const promos=[...new Set(ms.map(m=>m.promotion).filter(Boolean))];
-    const froms=[...new Set(ms.map(m=>m.from))];
-    if(froms.length===1&&promos.length>1){
-      setStatus('Во что превратить пешку?');
-      $('#choices').innerHTML=['q','r','b','n'].map(p=>`<button class="btn" data-pr="${p}">${NAME[p]}</button>`).join('');
-      $('#choices').querySelectorAll('button').forEach(b=>b.onclick=()=>doMove(ms.find(m=>m.promotion===b.dataset.pr)));
-      return;
-    }
-    setStatus('Какой фигурой? Выбери, откуда ходит:');
-    $('#choices').innerHTML=froms.map(f=>`<button class="btn" data-fr="${f}">с ${f}</button>`).join('');
-    $('#choices').querySelectorAll('button').forEach(b=>b.onclick=()=>doMove(ms.find(m=>m.from===b.dataset.fr&&(!m.promotion||m.promotion==='q'))));
-  }
-  /* клавиатура */
-  function kpReset(){ kp={piece:'',file:'',rank:''}; document.querySelectorAll('#kp .sel').forEach(x=>x.classList.remove('sel')); }
-  function kpShow(){ inp.value=nota(kp.piece+kp.file+kp.rank).replace(/^$/,''); }
-  document.querySelectorAll('#kp [data-pc]').forEach(b=>b.onclick=()=>{ kp.piece=b.dataset.pc; document.querySelectorAll('#kp [data-pc]').forEach(x=>x.classList.toggle('sel',x===b)); kpShow(); });
-  document.querySelectorAll('#kp [data-f]').forEach(b=>b.onclick=()=>{ kp.file=b.dataset.f; document.querySelectorAll('#kp [data-f]').forEach(x=>x.classList.toggle('sel',x===b)); kpShow(); });
-  document.querySelectorAll('#kp [data-r]').forEach(b=>b.onclick=()=>{ kp.rank=b.dataset.r; document.querySelectorAll('#kp [data-r]').forEach(x=>x.classList.toggle('sel',x===b)); kpShow(); });
-  document.querySelectorAll('#kp [data-c]').forEach(b=>b.onclick=()=>{
-    const c=b.dataset.c;
-    if(c==='O-O'||c==='O-O-O'){ kpReset(); submit(c,true); }
-    else if(c==='del'){ if(kp.rank){kp.rank='';document.querySelectorAll('#kp [data-r]').forEach(x=>x.classList.remove('sel'));} else if(kp.file){kp.file='';document.querySelectorAll('#kp [data-f]').forEach(x=>x.classList.remove('sel'));} else kpReset(); kpShow(); }
-    else if(c==='go'){ if(kp.file&&kp.rank) submit(kp.piece+kp.file+kp.rank,true); else if(inp.value.trim()) submit(inp.value); else setStatus('Выбери фигуру, вертикаль и горизонталь'); }
   });
-  on('send','click',()=>{ if(inp.value.trim()) submit(inp.value); });
-  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&inp.value.trim()) submit(inp.value); });
-  /* голос */
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR) $('#mic').style.display='none';
-  on('mic','click',()=>{
-    if(!SR) return;
-    if(recOn){ try{rec.stop()}catch(e){} return; }
-    rec=new SR(); rec.lang='ru-RU'; rec.interimResults=false; rec.maxAlternatives=5;
-    rec.onstart=()=>{recOn=true;$('#mic').classList.add('on');setStatus('Слушаю… Скажи, например: «конь эф три»');};
-    rec.onend=()=>{recOn=false;const m=$('#mic'); if(m) m.classList.remove('on');};
-    rec.onerror=e=>{ setStatus(e.error==='not-allowed'?'Нет доступа к микрофону — разреши в настройках браузера':'Не расслышал, попробуй ещё раз'); };
-    rec.onresult=e=>{
-      const alts=[...e.results[0]].map(a=>a.transcript);
-      for(const a of alts){ const p=parseSpoken(a); if(p&&matchMove(g,p).length){ inp.value=nota(p.replace(/^([a-h][1-8])([a-h][1-8])$/,'$1-$2')); return submit(p,true); } }
-      const p=parseSpoken(alts[0]||'');
-      if(p) submit(p,true); else setStatus(`Услышал «${alts[0]||'…'}», но не понял ход`);
-    };
-    try{ rec.start(); }catch(e){ setStatus('Микрофон недоступен'); }
-  });
-  /* инструменты */
   on('peek','click',()=>{
-    if(over) return; peeks++; info();
-    const ov=document.createElement('div'); ov.className='overlay';
-    ov.innerHTML=`<div class="muted">Подсмотр · ${peeks}</div>${boardHTML({get:getterFromGame(g),flip:me==='b'})}<div class="muted small">Запоминай, через 3 секунды скроется</div>`;
-    document.body.appendChild(ov); setTimeout(()=>ov.remove(),3000); ov.onclick=()=>ov.remove();
+    if(over) return; peeks++; info(); persist();
+    const ov=overlay(`<div class="muted">${t('Подсмотр')} · ${peeks}</div>${boardHTML({get:getterFromGame(g),flip:me==='b'})}<div class="muted small">${t('Запоминай, через 3 секунды скроется')}</div>`);
+    setTimeout(()=>ov.remove(),3000); ov.onclick=()=>ov.remove();
   });
-  on('rep','click',()=>{ const lo=lastOpp(); if(lo) speak(sanSpeech(lo.san),true); else setStatus('Соперник ещё не ходил'); });
-  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; render(); });
+  on('rep','click',()=>{ const lo=lastOpp(); if(lo) speak(sanSpeech(lo.san),true); else setStatus(t('Соперник ещё не ходил')); });
+  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; persist(); render(); });
   on('ask','click',()=>{
     if(over||busy) return;
     const get=getterFromGame(g); const h=g.history({verbose:true});
     const q=Math.random()<0.5?qWhatOn(get,h.slice(-4).flatMap(m=>[m.to,m.from])):(qWhere(get,h.map(m=>m.to))||qWhatOn(get));
-    const ov=document.createElement('div'); ov.className='overlay';
-    ov.innerHTML=`<div class="card" style="width:100%;max-width:440px"><div class="prompt">${q.html}</div><div class="opts">${q.opts.map(([v,t])=>`<button class="btn" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div><div class="fb" id="afb"></div></div>`;
-    document.body.appendChild(ov);
-    ov.querySelectorAll('.opts .btn').forEach(b=>b.onclick=()=>{
-      asked++; const ok=b.dataset.v===q.answer; if(ok) askedOk++;
+    const ov=overlay(`<div class="card dlg wide"><div class="prompt">${q.html}</div><div class="opts">${q.opts.map(([v,x])=>`<button class="btn" data-v="${esc(v)}">${esc(x)}</button>`).join('')}</div><div class="fb" id="afb"></div></div>`);
+    ov.querySelectorAll('.opts .btn').forEach(b=>{ b.onclick=()=>{
+      asked++; const ok=b.dataset.v===q.answer; if(ok) askedOk++; persist();
       ov.querySelectorAll('.opts .btn').forEach(x=>{x.disabled=true; if(x.dataset.v===q.answer) x.classList.add('ok');}); if(!ok) b.classList.add('bad');
-      const fb=ov.querySelector('#afb'); fb.className='fb '+(ok?'ok':'bad'); fb.textContent=ok?'Верно — картинка в голове точная':q.explain;
+      const fb=ov.querySelector('#afb'); fb.className='fb '+(ok?'ok':'bad'); fb.textContent=ok?t('Верно — картинка в голове точная'):q.explain;
       setTimeout(()=>ov.remove(), ok?900:2200);
-    });
+    }; });
   });
-  on('resign','click',()=>{ if(over) return; askConfirm('Сдаться?','Сдаться',()=>finishGame('lost','Вы сдались')); });
+  on('resign','click',()=>{ if(over) return; askConfirm(t('Сдаться?'),t('Сдаться'),()=>finishGame('lost',t('Вы сдались'))); });
   function finishGame(res,why){
-    over=true; busy=false; S.games.played++; S.games[res]++; logDone('game'); save();
-    const titles={won:'Победа!',drawn:'Ничья',lost:'Поражение'};
-    speak(titles[res]);
-    g.header('Event','Вслепую — тренировка','White',me==='w'?'Я':'Движок, ур. '+lvl,'Black',me==='b'?'Я':'Движок, ур. '+lvl,'Result',res==='drawn'?'1/2-1/2':((res==='won')===(me==='w')?'1-0':'0-1'));
+    over=true; busy=false; S.cur=null; countGame(res); save();
+    const titles={won:t('Победа!'),drawn:t('Ничья'),lost:t('Поражение')};
+    speak(tv({won:'Победа!',drawn:'Ничья',lost:'Поражение'}[res]));
+    const meName=t('Я'), engName=t('Движок, ур. {l}',{l:lvl});
+    g.header('Event',t('Вслепую — тренировка'),'Site','https://chess.fitxperts.online','Date',today().replace(/-/g,'.'),'White',me==='w'?meName:engName,'Black',me==='b'?meName:engName,'Result',res==='drawn'?'1/2-1/2':((res==='won')===(me==='w')?'1-0':'0-1'));
     const h=g.history({verbose:true}); const last=h[h.length-1]; const hl={}; if(last){hl[last.from]='last';hl[last.to]='last';}
-    screen(`${topBar(titles[res])}<p class="muted">${why} · ${Math.ceil(h.length/2)} ходов · режим «${MODES.find(m=>m[0]===mode)[1]}»</p>
+    const pgn=g.pgn();
+    screen(`<div class="col">${topBar(titles[res])}<p class="muted">${why} · ${Math.ceil(h.length/2)} ${pl(Math.ceil(h.length/2),'ход|хода|ходов')} · ${t('режим «{m}»',{m:t(MODES.find(m=>m[0]===mode)[1])})}</p>
       ${boardHTML({get:getterFromGame(g),flip:me==='b',hl})}
-      <div class="stats"><div class="stat"><b>${peeks}</b><span>подсмотров</span></div><div class="stat"><b>${errors}</b><span>невозможных ходов</span></div><div class="stat"><b>${asked?askedOk+'/'+asked:'—'}</b><span>проверок</span></div></div>
-      <p class="muted small">${peeks===0&&errors===0?'Чистая слепая партия. Попробуй режим сложнее или соперника сильнее.':'Цель — партия без подсмотров и невозможных ходов. Каждый ✗ — место, где картинка в голове разошлась с доской.'}</p>
-      <h3>Запись (PGN)</h3><textarea class="pgn" readonly>${esc(g.pgn())}</textarea>
-      <div class="row" style="margin-top:10px"><button class="btn primary wide" id="again">Новая партия</button><button class="btn wide" id="hm">Домой</button></div>`);
+      <div class="stats"><div class="stat"><b>${peeks}</b><span>${t('подсмотров')}</span></div><div class="stat"><b>${errors}</b><span>${t('невозможных ходов')}</span></div><div class="stat"><b>${asked?askedOk+'/'+asked:'—'}</b><span>${t('проверок')}</span></div></div>
+      <p class="muted small">${peeks===0&&errors===0?t('Чистая слепая партия. Попробуй режим сложнее или соперника сильнее.'):t('Цель — партия без подсмотров и невозможных ходов. Каждый ✗ — место, где картинка в голове разошлась с доской.')}</p>
+      <h3>${t('Запись (PGN)')}</h3><textarea class="pgn" readonly aria-label="PGN">${esc(pgn)}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sm wide" id="cp">${t('Скопировать PGN')}</button><button class="btn sm wide" id="sh">↗ ${t('Поделиться')}</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary wide" id="again">${t('Новая партия')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div></div>`);
     bindBack(); on('again','click',gameSetup); on('hm','click',home);
+    on('cp','click',async()=>{ try{ await navigator.clipboard.writeText(pgn); toast(t('PGN скопирован')); }catch(e){ $('textarea.pgn').select(); toast(t('Выдели и скопируй вручную')); } });
+    on('sh','click',()=>share(t('Сыграл вслепую против движка уровня {l}: {r}, {p} подсмотров.',{l:lvl,r:titles[res],p:peeks})));
   }
   render();
-  if(g.turn()!==me){ engineTurn(); } else { setStatus('Ваш ход'); speak('Вы играете белыми. Ваш ход'); }
+  if(g.game_over()){ checkEnd(); return; }
+  if(g.turn()!==me){ engineTurn(); } else { setStatus(resume?t('Партия продолжается. Ваш ход'):t('Ваш ход')); speak(resume?tv('Ваш ход'):(me==='w'?tv('Вы играете белыми. Ваш ход'):tv('Ваш ход'))); }
+  persist();
+}
+
+/* ============================== прогресс ============================== */
+const STEPS=[
+  {k:'coords', t:'Координаты', d:'Найди поле на доске за секунду.', run:startCoords, best:()=>S.best.coords?t('рекорд {n}',{n:S.best.coords}):''},
+  {k:'color', t:'Цвет поля', d:'Знать каждое поле без доски.', run:()=>startSprint('color'), best:()=>S.best.color?t('рекорд {n}',{n:S.best.color}):''},
+  {k:'diag', t:'Диагонали', d:'Видеть линии слонов и ферзя.', run:()=>startSprint('diag'), best:()=>S.best.diag?t('рекорд {n}',{n:S.best.diag}):''},
+  {k:'knight', t:'Маршрут коня', d:'Считать прыжки коня в уме.', run:()=>startSprint('knight'), best:()=>S.best.knight?t('рекорд {n}',{n:S.best.knight}):''},
+  {k:'attack', t:'Бьёт ли фигура', d:'Линии ударов и преграды.', run:()=>startSprint('attack'), best:()=>S.best.attack?t('рекорд {n}',{n:S.best.attack}):''},
+  {k:'memory', t:'Запомни позицию', d:'Увидел — запомнил — ответил.', run:startMemory, best:()=>t('уровень {n}',{n:S.levels.memory})},
+  {k:'mental', t:'Партия в уме', d:'Слушаешь ходы дебюта и ведёшь позицию.', run:startMental, best:()=>t('{n} полух.',{n:S.levels.mental})},
+  {k:'puzzle', t:'Слепые задачи', d:'Позиция словами — найди мат.', run:startPuzzle, best:()=>S.puzzles.solved?t('решено {n}',{n:S.puzzles.solved}):''},
+  {k:'game', t:'Партия вслепую', d:'Игра с движком без доски, голосом.', run:gameSetup, best:()=>S.games.played?t('{w}/{p} побед',{w:S.games.won,p:S.games.played}):''},
+];
+function progressScreen(){
+  const rows=STEPS.filter(s=>s.k!=='game').map(s=>{ const a=S.acc[s.k]; const n=a?a[0]+a[1]:0; const pct=n?Math.round(a[0]*100/n):null;
+    return `<div class="prow"><span>${t(s.t)}</span><div class="pbar" role="img" aria-label="${pct===null?'—':pct+'%'}"><i style="width:${pct||0}%"></i></div><b>${pct===null?'—':pct+'%'}</b><span class="muted small">${n?n:''}</span></div>`; }).join('');
+  const days=[]; const d=new Date(); d.setDate(d.getDate()-13);
+  for(let i=0;i<14;i++){ const k=dayKey(d); days.push([k,Object.values(S.log[k]||{}).reduce((a,b)=>a+b,0)]); d.setDate(d.getDate()+1); }
+  const mx=Math.max(1,...days.map(x=>x[1]));
+  const bars=days.map(([k,n])=>`<div class="dbar" title="${k}: ${n}"><i style="height:${Math.round(n*100/mx)}%"></i><span>${+k.slice(8)}</span></div>`).join('');
+  const heat={}; let any=false;
+  for(const s of ALL_SQ){ const a=S.sq[s]; if(!a) continue; const n=a[0]+a[1]; if(!n) continue; any=true; const r=a[1]/n; heat[s]=r>=0.34?'heat3':r>=0.15?'heat2':r>0?'heat1':'heat0'; }
+  const weak=ALL_SQ.filter(s=>S.sq[s]&&S.sq[s][1]>0).sort((a,b)=>(S.sq[b][1]/(S.sq[b][0]+S.sq[b][1]))-(S.sq[a][1]/(S.sq[a][0]+S.sq[a][1]))).slice(0,6);
+  screen(`<div class="col">${topBar(t('Прогресс'))}
+    <div class="stats"><div class="stat"><b>${streak()}</b><span>${pl(streak(),'день|дня|дней')} ${t('подряд')}</span></div><div class="stat"><b>${S.puzzles.solved}</b><span>${t('задач решено')}</span></div><div class="stat"><b>${S.games.won}/${S.games.played}</b><span>${t('побед в партиях')}</span></div></div>
+    <h3>${t('Точность по упражнениям')}</h3><div class="card">${rows}</div>
+    <h3>${t('Последние 14 дней')}</h3><div class="card"><div class="days">${bars}</div></div>
+    <h3>${t('Карта слабых полей')}</h3>
+    ${any?`${boardHTML({pieces:false,hl:heat,small:true})}<p class="muted small center">${t('Красные поля — где чаще ошибаешься в координатах и цвете поля. Они выпадают в заданиях чаще, пока не исправишь.')}</p>${weak.length?`<p class="center">${t('Слабее всего')}: <b>${weak.join(', ')}</b></p>`:''}`:`<div class="card empty">${t('Пока пусто. Пройди «Координаты» или «Цвет поля» — здесь появится карта полей, где ты ошибаешься.')}<button class="btn primary wide" id="go1" style="margin-top:10px">${t('Пройти «Координаты»')}</button></div>`}
+  </div>`);
+  bindBack(); on('go1','click',startCoords);
+}
+
+/* ============================== настройки ============================== */
+function settingsScreen(){
+  const st=S.settings;
+  const seg=(id,items,cur)=>`<div class="seg" id="${id}">${items.map(([v,x])=>`<button data-v="${v}" class="${String(cur)===String(v)?'on':''}">${x}</button>`).join('')}</div>`;
+  screen(`<div class="col">${topBar(t('Настройки'))}
+    <div class="card">
+      <div class="field"><div class="fl">${t('Язык интерфейса')}</div>${seg('s_lang',LANGS,LANG)}</div>
+      <div class="field"><div class="fl">${t('Язык голоса')}</div>${seg('s_vl',[['ru','Русский'],['en','English']],VL)}<div class="muted small">${t('На этом языке звучат ходы и принимается голосовой ввод.')}</div></div>
+      <div class="field"><div class="fl">${t('Нотация')}</div>${seg('s_not',[['ru',t('Русская (Кf3)')],['en',t('Английская (Nf3)')]],notation())}</div>
+      <div class="field"><div class="fl">${t('Скорость речи')}</div>${seg('s_rate',[[0.8,'0.8×'],[1,'1×'],[1.2,'1.2×'],[1.4,'1.4×']],st.rate)}</div>
+      <label class="sw">${t('Озвучивать ходы соперника')}<input type="checkbox" id="s_voice" ${st.voice?'checked':''}></label>
+      <label class="sw">${t('Озвучивать задания упражнений')}<input type="checkbox" id="s_vd" ${st.voiceDrills?'checked':''}></label>
+      <button class="btn sm" id="s_test">🔊 ${t('Проверить голос')}</button>
+    </div>
+    <h3>${t('Прогресс на другом устройстве')}</h3>
+    <div class="card"><p class="muted small">${t('Прогресс хранится только в этом браузере. Сохрани файл и открой его на телефоне или компьютере.')}</p>
+      <div class="row"><button class="btn sm wide" id="s_exp">⬇ ${t('Сохранить файл')}</button><button class="btn sm wide" id="s_imp">⬆ ${t('Загрузить файл')}</button></div>
+      <input type="file" id="s_file" accept="application/json,.json" hidden></div>
+    <div class="card"><button class="btn sm ghost wide danger" id="s_reset">${t('Сбросить прогресс')}</button></div>
+    <p class="muted small center">${t('Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.')}</p></div>`);
+  bindBack();
+  const segBind=(id,fn)=>$$(`#${id} button`).forEach(b=>{ b.onclick=()=>{ fn(b.dataset.v); }; });
+  segBind('s_lang',v=>{ st.lang=v; save(); applyLang(); settingsScreen(); });
+  segBind('s_vl',v=>{ st.voiceLang=v; save(); applyLang(); settingsScreen(); });
+  segBind('s_not',v=>{ st.notation=v; save(); settingsScreen(); });
+  segBind('s_rate',v=>{ st.rate=+v; save(); settingsScreen(); });
+  on('s_voice','change',e=>{st.voice=e.target.checked;save();});
+  on('s_vd','change',e=>{st.voiceDrills=e.target.checked;save();});
+  on('s_test','click',()=>{ if(!hasTTS()) toast(t('Браузер не умеет говорить — попробуй Chrome или Safari')); speak(sanSpeech('Nf3')+'. '+sanSpeech('Bxc6+'),true); });
+  on('s_exp','click',()=>{
+    const blob=new Blob([JSON.stringify({app:'vslepuyu',v:1,state:S})],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='vslepuyu-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast(t('Файл сохранён'));
+  });
+  on('s_imp','click',()=>$('#s_file').click());
+  on('s_file','change',e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    if(f.size>2e6){ toast(t('Это не файл прогресса «Вслепую»')); return; }
+    const rd=new FileReader();
+    rd.onload=()=>{
+      let data=null; try{ data=JSON.parse(String(rd.result)); }catch(err){ data=null; }
+      if(!isObj(data)||data.app!=='vslepuyu'||!isObj(data.state)){ toast(t('Это не файл прогресса «Вслепую»')); return; }
+      askConfirm(t('Заменить текущий прогресс прогрессом из файла?'),t('Заменить'),()=>{ S=sanitizeState(data.state); save(); applyLang(); toast(t('Прогресс загружен')); home(); });
+    };
+    rd.onerror=()=>toast(t('Не удалось прочитать файл'));
+    rd.readAsText(f);
+  });
+  on('s_reset','click',()=>askConfirm(t('Удалить весь прогресс?'),t('Удалить'),()=>{ try{localStorage.removeItem('vslepuyu_v1')}catch(e){ /* нечего удалять */ } S=sanitizeState(null); save(); applyLang(); home(); }));
 }
 
 /* ============================== главная ============================== */
-const STEPS=[
-  {k:'color', t:'Цвет поля', d:'Основа: знать каждое поле без доски.', run:()=>startSprint('color'), best:()=>S.best.color?`рекорд ${S.best.color}`:''},
-  {k:'diag', t:'Диагонали', d:'Видеть линии слонов и ферзя.', run:()=>startSprint('diag'), best:()=>S.best.diag?`рекорд ${S.best.diag}`:''},
-  {k:'knight', t:'Маршрут коня', d:'Считать прыжки коня в уме.', run:()=>startSprint('knight'), best:()=>S.best.knight?`рекорд ${S.best.knight}`:''},
-  {k:'attack', t:'Бьёт ли фигура', d:'Линии ударов и преграды.', run:()=>startSprint('attack'), best:()=>S.best.attack?`рекорд ${S.best.attack}`:''},
-  {k:'memory', t:'Запомни позицию', d:'Увидел — запомнил — ответил.', run:startMemory, best:()=>`уровень ${S.levels.memory}`},
-  {k:'mental', t:'Партия в уме', d:'Слушаешь ходы дебюта и ведёшь позицию.', run:startMental, best:()=>`${S.levels.mental} полух.`},
-  {k:'game', t:'Партия вслепую', d:'Игра с движком без доски, голосом.', run:gameSetup, best:()=>S.games.played?`${S.games.won}/${S.games.played} побед`:''},
-];
 function dailyPlan(){
   const day=new Date().getDate();
-  return [day%2?'color':'diag', day%2?'knight':'attack', 'memory', 'mental', 'game'];
+  return [day%2?'coords':'color', day%2?'knight':'diag', day%3?'attack':'memory', day%2?'mental':'puzzle', 'game'];
 }
 function home(){
   const plan=dailyPlan(); const doneN=plan.filter(k=>doneToday(k)).length;
   const todayTotal=Object.values(S.log[today()]||{}).reduce((a,b)=>a+b,0);
-  const st=streak();
-  screen(`<h1>Вслепую</h1><p class="muted">Тренажёр шахмат без доски: от цвета полей до целой партии в голове.</p>
-    <div class="stats"><div class="stat"><b>${st}</b><span>${plural(st,'день','дня','дней')} подряд</span></div><div class="stat"><b>${todayTotal}</b><span>${plural(todayTotal,'подход','подхода','подходов')} сегодня</span></div><div class="stat"><b>${S.games.won}</b><span>${plural(S.games.won,'слепая победа','слепые победы','слепых побед')}</span></div></div>
-    <div class="card"><div class="row"><b>План на сегодня</b><div class="spacer"></div><span class="pill">${doneN}/${plan.length}</span></div>
-      <p class="muted small">10–15 минут. Отмечается само, когда проходишь упражнение.</p>
-      <div class="row wrap" style="margin-top:8px">${plan.map(k=>{const s=STEPS.find(x=>x.k===k);return `<button class="btn sm${doneToday(k)?' ok':''}" data-run="${k}">${doneToday(k)?'✓ ':''}${s.t}</button>`;}).join('')}</div></div>
-    <h3>Путь к слепой игре</h3>
-    ${STEPS.map((s,i)=>`<div class="card step" data-run="${s.k}"><div class="num${doneToday(s.k)?' done':''}">${i+1}</div><div class="body"><div class="t">${s.t}</div><div class="d">${s.d}</div></div><div class="best">${s.best()}</div></div>`).join('')}
-    <details class="card"><summary>Как тренироваться</summary>
+  const st=streak(); const fresh=!S.days.length&&!S.games.played;
+  const stepCard=(s,i)=>`<button class="card step" data-run="${s.k}"><div class="num${doneToday(s.k)?' done':''}">${i+1}</div><div class="body"><div class="t">${t(s.t)}</div><div class="d">${t(s.d)}</div></div><div class="best">${s.best()}</div></button>`;
+  screen(`<header class="hdr"><img class="logo" src="/icon.svg" alt="" width="42" height="42"><div class="brand"><h1>${t('Вслепую')}</h1><div class="muted small">${t('Тренажёр шахмат без доски')}</div></div><div class="spacer"></div>
+      <select id="lang" class="langsel" aria-label="${t('Язык интерфейса')}">${LANGS.map(([k,x])=>`<option value="${k}" ${k===LANG?'selected':''}>${k.toUpperCase()}</option>`).join('')}</select>
+      <button class="icon" id="prog" aria-label="${t('Прогресс')}" title="${t('Прогресс')}">📈</button><button class="icon" id="set" aria-label="${t('Настройки')}" title="${t('Настройки')}">⚙︎</button></header>
+    <div class="homegrid"><div class="hcol">
+    ${fresh?`<section class="hero card"><h2>${t('Научись играть в шахматы без доски')}</h2>
+      <p>${t('Девять ступеней от названия поля до целой партии вслепую. Ходы звучат в наушниках, отвечаешь голосом или кнопками. Бесплатно, без регистрации и рекламы.')}</p>
+      <ol class="how"><li>${t('Разминка 1–2 минуты: координаты и цвет полей.')}</li><li>${t('Упражнения на память: позиция и ходы дебюта в голове.')}</li><li>${t('Партия с движком без доски — 8 уровней силы.')}</li></ol>
+      <div class="row wrap"><button class="btn primary" id="start1">${t('Начать с первой ступени')}</button><button class="btn" id="startg">${t('Сразу к партии')}</button></div></section>`:
+    `<div class="stats"><div class="stat"><b>${st}</b><span>${pl(st,'день|дня|дней')} ${t('подряд')}</span></div><div class="stat"><b>${todayTotal}</b><span>${pl(todayTotal,'подход|подхода|подходов')} ${t('сегодня')}</span></div><div class="stat"><b>${S.games.won}</b><span>${pl(S.games.won,'слепая победа|слепые победы|слепых побед')}</span></div></div>`}
+    ${S.cur?`<div class="card resume"><div><b>${t('Незаконченная партия')}</b><div class="muted small">${`${Math.ceil(S.cur.sans.length/2)} ${pl(Math.ceil(S.cur.sans.length/2),'ход|хода|ходов')} · ${t('уровень {n}',{n:S.cur.lvl})}`}</div></div><button class="btn primary" id="resume">${t('Продолжить')}</button></div>`:''}
+    <div class="card"><div class="row"><b>${t('План на сегодня')}</b><div class="spacer"></div><span class="pill">${doneN}/${plan.length}</span></div>
+      <p class="muted small">${t('10–15 минут. Отмечается само, когда проходишь упражнение.')}</p>
+      <div class="row wrap" style="margin-top:8px">${plan.map(k=>{const s=STEPS.find(x=>x.k===k);return `<button class="btn sm${doneToday(k)?' ok':''}" data-run="${k}">${doneToday(k)?'✓ ':''}${t(s.t)}</button>`;}).join('')}</div></div>
+    <details class="card"><summary>${t('Как тренироваться')}</summary>
       <ol>
-        <li><b>Каждый день понемногу.</b> 10–15 минут ежедневно лучше двух часов раз в неделю.</li>
-        <li><b>Сначала геометрия.</b> Пока «цвет поля» и «диагонали» не дают 90%+ точности, слепая партия будет разваливаться.</li>
-        <li><b>Проговаривай вслух.</b> «Конь эф три» — голос закрепляет картинку. Включи озвучку заданий в настройках.</li>
-        <li><b>Смотри со стороны белых.</b> Держи в голове одну и ту же ориентацию доски.</li>
-        <li><b>Сбился — прокрути заново.</b> Метод Колтановского: восстанавливай позицию, проигрывая ходы с начала.</li>
-        <li><b>Постепенно убирай доску:</b> «Доска видна» → «Пустая доска» → «Только ходы» → «Полностью вслепую».</li>
-        <li><b>Цель партии</b> — 0 подсмотров и 0 невозможных ходов. Потом повышай силу соперника.</li>
+        <li><b>${t('Каждый день понемногу.')}</b> ${t('10–15 минут ежедневно лучше двух часов раз в неделю.')}</li>
+        <li><b>${t('Сначала геометрия.')}</b> ${t('Пока «координаты» и «цвет поля» не дают 90%+ точности, слепая партия будет разваливаться.')}</li>
+        <li><b>${t('Проговаривай вслух.')}</b> ${t('«Конь эф три» — голос закрепляет картинку. Включи озвучку заданий в настройках.')}</li>
+        <li><b>${t('Смотри со стороны белых.')}</b> ${t('Держи в голове одну и ту же ориентацию доски.')}</li>
+        <li><b>${t('Сбился — прокрути заново.')}</b> ${t('Метод Колтановского: восстанавливай позицию, проигрывая ходы с начала.')}</li>
+        <li><b>${t('Постепенно убирай доску:')}</b> ${t('«Доска видна» → «Пустая доска» → «Только ходы» → «Полностью вслепую».')}</li>
+        <li><b>${t('Цель партии')}</b> — ${t('0 подсмотров и 0 невозможных ходов. Потом повышай силу соперника.')}</li>
       </ol>
     </details>
-    <details class="card"><summary>Настройки</summary>
-      <label class="sw">Озвучивать ходы соперника<input type="checkbox" id="s_voice" ${S.settings.voice?'checked':''}></label>
-      <label class="sw">Озвучивать задания упражнений<input type="checkbox" id="s_vd" ${S.settings.voiceDrills?'checked':''}></label>
-      <div class="sw" style="display:block;padding:10px 0"><div style="margin-bottom:6px">Нотация</div><div class="seg" id="s_not"><button data-n="ru" class="${S.settings.notation==='ru'?'on':''}">Русская (Кf3)</button><button data-n="en" class="${S.settings.notation==='en'?'on':''}">Английская (Nf3)</button></div></div>
-      <div class="sw" style="display:block;padding:10px 0"><div style="margin-bottom:6px">Скорость речи</div><div class="seg" id="s_rate">${[0.8,1,1.2,1.4].map(r=>`<button data-r="${r}" class="${S.settings.rate===r?'on':''}">${r}×</button>`).join('')}</div></div>
-      <button class="btn sm" id="s_test">🔊 Проверить голос</button>
-      <button class="btn sm ghost" id="s_reset" style="float:right;color:var(--bad)">Сбросить прогресс</button>
-    </details>
-    <p class="muted small" style="text-align:center;margin-top:18px">Прогресс хранится в этом браузере. Сделано <a href="https://fitxperts.online" style="color:var(--accent)">Fitxperts</a>.</p>`);
-  document.querySelectorAll('[data-run]').forEach(el=>el.onclick=()=>STEPS.find(s=>s.k===el.dataset.run).run());
-  on('s_voice','change',e=>{S.settings.voice=e.target.checked;save();});
-  on('s_vd','change',e=>{S.settings.voiceDrills=e.target.checked;save();});
-  document.querySelectorAll('#s_not button').forEach(b=>b.onclick=()=>{S.settings.notation=b.dataset.n;save();document.querySelectorAll('#s_not button').forEach(x=>x.classList.toggle('on',x===b));});
-  document.querySelectorAll('#s_rate button').forEach(b=>b.onclick=()=>{S.settings.rate=+b.dataset.r;save();document.querySelectorAll('#s_rate button').forEach(x=>x.classList.toggle('on',x===b));});
-  on('s_test','click',()=>speak('Конь эф три. Слон бьёт цэ шесть, шах.',true));
-  on('s_reset','click',()=>askConfirm('Удалить весь прогресс?','Удалить',()=>{ try{localStorage.removeItem('vslepuyu_v1')}catch(e){} location.reload(); }));
+    </div><div class="hcol">
+    <h3>${t('Путь к слепой игре')}</h3>
+    ${STEPS.map(stepCard).join('')}
+    </div></div>
+    <footer class="muted small center foot">${t('Прогресс хранится в этом браузере.')} ${t('Сделано')} <a href="https://fitxperts.online" rel="noopener">Fitxperts</a>.</footer>`,'wide');
+  $$('[data-run]').forEach(el=>{ el.onclick=()=>STEPS.find(s=>s.k===el.dataset.run).run(); });
+  on('lang','change',e=>{ S.settings.lang=e.target.value; save(); applyLang(); home(); });
+  on('prog','click',progressScreen); on('set','click',settingsScreen);
+  on('start1','click',startCoords); on('startg','click',gameSetup);
+  on('resume','click',()=>startGame(S.cur));
 }
 
 /* экспорт для тестов */
-window.__vs={matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,sanSpeech,nota};
+window.__vs={matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+applyLang();
 home();
 hit('open');
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{ /* офлайн-режим необязателен */ }); });
+}
+
 </script>
 </body>
 </html>

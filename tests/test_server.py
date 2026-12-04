@@ -219,3 +219,13 @@ def test_post_without_length_is_411(srv):
     c.endheaders()
     assert c.getresponse().status == 411
     c.close()
+
+
+def test_pwa_files_served_with_types(srv):
+    base, _ = srv
+    for path, ctype in [('/manifest.webmanifest', 'application/manifest+json'), ('/sw.js', 'text/javascript'),
+                        ('/icon.svg', 'image/svg+xml'), ('/icon-192.png', 'image/png'), ('/icon-512.png', 'image/png'),
+                        ('/og.png', 'image/png'), ('/robots.txt', 'text/plain')]:
+        code, h, body = get(base + path)
+        assert code == 200 and h['Content-Type'].startswith(ctype) and body, path
+    assert json.loads(get(base + '/manifest.webmanifest')[2])['start_url'].startswith('/')
