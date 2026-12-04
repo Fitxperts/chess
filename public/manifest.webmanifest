@@ -1,0 +1,19 @@
+{
+  "name": "Вслепую — тренажёр шахмат без доски",
+  "short_name": "Вслепую",
+  "description": "Научись играть в шахматы вслепую: координаты, память позиции, слепые задачи и партия с движком голосом.",
+  "lang": "ru",
+  "start_url": "/?pwa=1",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14161a",
+  "theme_color": "#14161a",
+  "categories": ["games", "education"],
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

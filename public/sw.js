@@ -1,0 +1,38 @@
+/* Офлайн-режим «Вслепую»: страница — сначала сеть (чтобы обновления доходили сразу), без сети — из кэша.
+   Иконки и Stockfish с CDN — из кэша. Счётчики (/api/, /metrics, /health) не кэшируются. */
+const CACHE = 'vslepuyu-v3';
+const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+const SF = 'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/';
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin === location.origin) {
+    if (/^\/(api|metrics|health)/.test(url.pathname)) return;
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      // в кэш — только сама страница; на сбой сети или 5xx во время выкатки — сохранённая копия
+      e.respondWith(fetch(req).then(r => {
+        if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put('/', copy)); return r; }
+        return caches.match('/').then(hit => hit || r);
+      }).catch(() => caches.match('/').then(hit => hit || Response.error())));
+      return;
+    }
+    if (req.mode === 'navigate') return;
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+    return;
+  }
+  if (req.url.startsWith(SF)) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
+      // importScripts из воркера идёт без CORS — ответ «непрозрачный», его тоже кэшируем
+      if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return r;
+    })));
+  }
+});

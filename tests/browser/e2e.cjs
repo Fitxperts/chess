@@ -28,7 +28,7 @@ async function waitUp(url) {
   const browser = await chromium.launch();
   try {
     await waitUp(base + '/health');
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU' });
     if (fs.existsSync(SF)) await ctx.route('**/stockfish.js', r => r.fulfill({ path: SF, contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
     else console.log('  (stockfish.js нет локально — уровни 3+ проверяются на встроенном движке)');
     await ctx.route('**/stockfish.wasm', r => r.abort());
@@ -41,7 +41,23 @@ async function waitUp(url) {
     await page.goto(base + '/');
     await page.waitForTimeout(400);
     await shot('home');
-    ok(await page.locator('.step').count() >= 7, 'главная: ступени пути видны');
+    ok(await page.locator('.step').count() === 9, 'главная: 9 ступеней пути');
+    ok(await page.locator('.hero').count() === 1, 'новый человек видит блок «с чего начать»');
+    const heroBtn = await page.locator('#start1').boundingBox();
+    ok(heroBtn && heroBtn.y + heroBtn.height < 844, 'главная кнопка видна без прокрутки');
+
+    // координаты: тап по полю
+    await page.click('#start1');
+    for (let i = 0; i < 6; i++) {
+      const tg = await page.textContent('#tg');
+      await page.click(`#cb [data-sq="${i % 3 === 2 ? 'a1' : tg}"]`);
+      await page.waitForTimeout(800);
+    }
+    const sc = +(await page.textContent('#sc')), wr = +(await page.textContent('#wr'));
+    ok(sc >= 3 && sc + wr === 6, `координаты: тапы засчитываются (${sc} верно, ${wr} ошибок)`);
+    await shot('coords');
+    await page.click('#back');
+    ok(await page.locator('.hero').count() === 1, 'незаконченный спринт не считается за подход');
 
     const bad = await page.evaluate(() => window.__vs.BOOK.map(([n, l]) => { const g = new Chess(); for (const s of l.split(' ')) { if (!g.move(s)) return n + ' ' + s; } return null; }).filter(Boolean));
     ok(bad.length === 0, 'все дебюты из базы легальны ' + bad.join(','));
@@ -84,6 +100,17 @@ async function waitUp(url) {
     ok(/из 3/.test(await page.textContent('#qz')), 'партия в уме: итог раунда');
     await page.click('#hm');
 
+    // слепая задача: решаем по известному решению
+    await page.click('.step:has-text("Слепые задачи")');
+    await page.waitForTimeout(300);
+    const pz = await page.evaluate(() => window.__vs.puzzle);
+    ok(pz && pz.mates.length >= 1, 'задача: позиция с матом в 1 построена ' + (pz && pz.fen));
+    await shot('puzzle');
+    await page.fill('#inp', 'a1a2'); await page.click('#send');
+    await page.fill('#inp', pz.mates[0]); await page.click('#send'); await page.waitForTimeout(300);
+    ok(/Мат/.test(await page.textContent('#status')), 'задача: мат засчитан — ' + await page.textContent('#status'));
+    await page.click('#hm');
+
     await page.click('.step:has-text("Партия вслепую")');
     await page.click('#lv button[data-l="1"]'); await page.click('#cl button[data-c="w"]'); await page.click('#md button[data-k="empty"]');
     await page.click('#start'); await page.waitForTimeout(200);
@@ -95,6 +122,13 @@ async function waitUp(url) {
     await page.fill('#inp', 'Кf6'); await page.click('#send'); await page.waitForTimeout(200);
     ok(/нет/.test(await page.textContent('#status')), 'партия: невозможный ход отклонён');
     await shot('game');
+    // выход сохраняет партию, продолжение восстанавливает ходы
+    await page.click('#back'); await page.waitForTimeout(200);
+    ok(await page.locator('#resume').count() === 1, 'главная: карточка «Незаконченная партия»');
+    await page.reload(); await page.waitForTimeout(300);
+    await page.click('#resume'); await page.waitForTimeout(300);
+    const moves2 = await page.evaluate(() => document.querySelector('#ml').innerText);
+    ok(moves2.replace(/\s+/g, ' ') === moves.replace(/\s+/g, ' '), 'партия продолжилась после перезагрузки: ' + moves2.replace(/\s+/g, ' '));
     await page.click('#resign'); await page.click('[data-y]'); await page.waitForTimeout(300);
     ok(/1-0|0-1/.test(await page.inputValue('textarea.pgn')), 'партия: сдача и PGN');
 
@@ -107,8 +141,61 @@ async function waitUp(url) {
     if (fs.existsSync(SF)) ok(eng[0] && !eng[1], 'Stockfish загрузился под CSP');
     await shot('game-blind');
 
+    // прогресс: карта слабых полей появилась после координат
+    await page.click('#hm').catch(() => {});
+    await page.goto(base + '/'); await page.waitForTimeout(200);
+    await page.click('#prog'); await page.waitForTimeout(200);
+    ok(await page.locator('.board .heat0, .board .heat1, .board .heat2, .board .heat3').count() > 0, 'прогресс: карта полей');
+    await shot('progress');
+    // язык: английский и узбекский
+    await page.click('#back');
+    await page.selectOption('#lang', 'en'); await page.waitForTimeout(200);
+    ok(/Blindfold chess trainer/.test(await page.textContent('header')), 'язык EN: шапка переведена');
+    ok(await page.locator('.step:has-text("Knight routes")').count() === 1, 'язык EN: ступени переведены');
+    await shot('home-en');
+    await page.selectOption('#lang', 'uz'); await page.waitForTimeout(200);
+    ok(/Taxtasiz shaxmat/.test(await page.textContent('header')), 'язык UZ: шапка переведена');
+    const cyr = await page.evaluate(() => (document.querySelector('#app').innerText.match(/[А-Яа-яЁё]+/g) || []).join(' '));
+    ok(cyr === '', 'язык UZ: на главной нет русских слов ' + cyr);
+    await page.selectOption('#lang', 'ru');
+    // импорт мусора не ломает прогресс
+    const san = await page.evaluate(() => { const lv = window.__vs.sanitizeState({ settings: { level: 99 }, cur: { sans: ['e4'], me: 'w', lvl: 2.5 } }); if (lv.settings.level !== 3 || lv.cur !== null) return ['level']; const s = window.__vs.sanitizeState({ settings: { lang: 'xx', level: 2.5 }, log: { constructor: 5, '2026-01-01': { color: 'x' } }, cur: { sans: [1], me: 'w', lvl: 1 }, sq: { e4: [1, -1] } }); return [s.settings.lang, s.settings.level, Object.keys(s.log).length, s.cur, Object.keys(s.sq).length]; });
+    ok(JSON.stringify(san) === JSON.stringify(['', 3, 1, null, 0]), 'импорт: чужие поля отброшены ' + JSON.stringify(san));
+    // компьютер
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(base + '/'); await page.waitForTimeout(200);
+    const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.homegrid')).gridTemplateColumns.split(' ').length);
+    ok(cols === 2, 'компьютер: главная в две колонки');
+    await shot('desk-home');
+    await page.click('.step:has-text("Партия вслепую")'); await page.click('#md button[data-k="full"]'); await page.click('#start'); await page.waitForTimeout(200);
+    if (await page.locator('[data-y]').count()) await page.click('[data-y]');
+    await page.waitForTimeout(400);
+    const gcols = await page.evaluate(() => getComputedStyle(document.querySelector('.gwrap')).gridTemplateColumns.split(' ').length);
+    ok(gcols === 2, 'компьютер: партия — доска слева, ввод справа');
+    await shot('desk-game');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    ok(!overflow, 'компьютер: нет горизонтальной прокрутки');
+    await page.setViewportSize({ width: 360, height: 640 });
+    const overflow2 = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    ok(!overflow2, 'телефон 360: нет горизонтальной прокрутки');
+
+    // PWA: манифест, иконки, офлайн после первого открытия
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU' });
+    const p2 = await ctx2.newPage();
+    await p2.goto(`http://localhost:${PORT}/`);
+    const swOk = await p2.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    ok(swOk, 'PWA: сервис-воркер установлен');
+    await p2.waitForTimeout(500);
+    await ctx2.setOffline(true);
+    await p2.reload(); await p2.waitForTimeout(400);
+    ok(await p2.locator('.step').count() === 9, 'PWA: без сети открывается и работает');
+    await ctx2.setOffline(false);
+    const man = await p2.evaluate(() => fetch('/manifest.webmanifest').then(r => r.json()));
+    ok(man.icons.length >= 2 && man.display === 'standalone', 'PWA: манифест с иконками');
+    await ctx2.close();
+
     const m = await (await fetch(base + '/metrics')).json();
-    ok(m.opens_total >= 1 && m.games_total >= 1 && m.drills_total >= 2, 'счётчики получили события: ' + JSON.stringify(m));
+    ok(m.opens_total >= 1 && m.games_total >= 1 && m.drills_total >= 3, 'счётчики получили события: ' + JSON.stringify(m));
     ok(errs.length === 0, 'ошибок в консоли нет ' + errs.join(' | '));
   } catch (e) {
     failed++; console.log('  FAIL ' + (e && e.stack || e));
