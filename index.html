@@ -2149,6 +2149,7 @@ en: {
 "Сохранить файл": "Save file",
 "Загрузить файл": "Load file",
 "Сбросить прогресс": "Reset progress",
+"Как удалить данные": "How to delete your data",
 "Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.": "No sign-up, no ads. The server only counts anonymous numbers: how often the trainer was opened and exercises completed.",
 "Браузер не умеет говорить — попробуй Chrome или Safari": "This browser can't speak — try Chrome or Safari",
 "Файл сохранён": "File saved",
@@ -2454,6 +2455,7 @@ uz: {
 "Сохранить файл": "Faylni saqlash",
 "Загрузить файл": "Faylni yuklash",
 "Сбросить прогресс": "Natijalarni oʻchirish",
+"Как удалить данные": "Maʼlumotlarni qanday oʻchirish",
 "Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.": "Roʻyxatdan oʻtishsiz va reklamasiz. Server faqat anonim sonlarni hisoblaydi: trenajyor necha marta ochilgani va mashqlar oʻtilgani.",
 "Браузер не умеет говорить — попробуй Chrome или Safari": "Brauzer gapira olmaydi — Chrome yoki Safari ni sinab koʻring",
 "Файл сохранён": "Fayl saqlandi",
@@ -3594,7 +3596,7 @@ function settingsScreen(){
       <div class="row"><button class="btn sm wide" id="s_exp">⬇ ${t('Сохранить файл')}</button><button class="btn sm wide" id="s_imp">⬆ ${t('Загрузить файл')}</button></div>
       <input type="file" id="s_file" accept="application/json,.json" hidden></div>
     <div class="card"><button class="btn sm ghost wide danger" id="s_reset">${t('Сбросить прогресс')}</button></div>
-    <p class="muted small center">${t('Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.')}</p></div>`);
+    <p class="muted small center">${t('Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.')} <a href="/delete-data#${LANG}">${t('Как удалить данные')}</a></p></div>`);
   bindBack();
   const segBind=(id,fn)=>$$(`#${id} button`).forEach(b=>{ b.onclick=()=>{ fn(b.dataset.v); }; });
   segBind('s_lang',v=>{ st.lang=v; save(); applyLang(); settingsScreen(); });

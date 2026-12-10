@@ -1,7 +1,7 @@
 /* Офлайн-режим «Вслепую»: страница — сначала сеть (чтобы обновления доходили сразу), без сети — из кэша.
    Иконки и Stockfish с CDN — из кэша. Счётчики (/api/, /metrics, /health) не кэшируются. */
-const CACHE = 'vslepuyu-v3';
-const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'vslepuyu-v4';
+const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/delete-data'];
 const SF = 'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/';
 
 self.addEventListener('install', e => {
@@ -22,6 +22,14 @@ self.addEventListener('fetch', e => {
         if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put('/', copy)); return r; }
         return caches.match('/').then(hit => hit || r);
       }).catch(() => caches.match('/').then(hit => hit || Response.error())));
+      return;
+    }
+    if (url.pathname === '/delete-data') {
+      // страница удаления данных: сначала сеть, без сети — копия из кэша
+      e.respondWith(fetch(req).then(r => {
+        if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put('/delete-data', copy)); return r; }
+        return caches.match('/delete-data').then(hit => hit || r);
+      }).catch(() => caches.match('/delete-data').then(hit => hit || Response.error())));
       return;
     }
     if (req.mode === 'navigate') return;

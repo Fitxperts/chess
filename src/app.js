@@ -1044,7 +1044,7 @@ function settingsScreen(){
       <div class="row"><button class="btn sm wide" id="s_exp">⬇ ${t('Сохранить файл')}</button><button class="btn sm wide" id="s_imp">⬆ ${t('Загрузить файл')}</button></div>
       <input type="file" id="s_file" accept="application/json,.json" hidden></div>
     <div class="card"><button class="btn sm ghost wide danger" id="s_reset">${t('Сбросить прогресс')}</button></div>
-    <p class="muted small center">${t('Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.')}</p></div>`);
+    <p class="muted small center">${t('Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.')} <a href="/delete-data#${LANG}">${t('Как удалить данные')}</a></p></div>`);
   bindBack();
   const segBind=(id,fn)=>$$(`#${id} button`).forEach(b=>{ b.onclick=()=>{ fn(b.dataset.v); }; });
   segBind('s_lang',v=>{ st.lang=v; save(); applyLang(); settingsScreen(); });
