@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Удаление данных — Вслепую</title>
+<meta name="description" content="Какие данные хранит тренажёр «Вслепую» и как их удалить. Без регистрации: прогресс живёт только в вашем браузере.">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root { --bg: #f5f5f4; --card: #fff; --text: #1c1917; --muted: #57534e; --line: #e7e5e4; --accent: #1d4ed8; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --line: #334155; --accent: #93c5fd; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); text-decoration: none; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 10px; }
+h2 { font-size: 19px; margin: 18px 0 8px; }
+p { margin: 0 0 10px; }
+ul, ol { margin: 0 0 10px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Язык / Til / Language">
+<a href="#ru" hreflang="ru">RU</a>
+<a href="#uz" hreflang="uz">UZ</a>
+<a href="#en" hreflang="en">EN</a>
+<a href="/">← Вслепую</a>
+</nav>
+
+<section id="ru" lang="ru">
+<h1>Удаление данных</h1>
+<p><b>Регистрации нет, имени, почты и телефона мы не спрашиваем.</b> Ваш прогресс хранится только в этом браузере.</p>
+<h2>Что хранится и где</h2>
+<ul>
+<li><b>В вашем браузере:</b> прогресс, партии, настройки и случайный номер устройства (не связан с вами).</li>
+<li><b>На сервере:</b> только обезличенные числа — сколько раз открыли тренажёр, прошли упражнения и сыграли партий — и необратимый отпечаток (хеш) случайного номера устройства, чтобы считать разные устройства. Отпечаток стирается, когда устройство не открывает тренажёр больше 8 дней. Имён, текстов и ходов сервер не получает; сам тренажёр использует адрес запроса только в памяти против накрутки. Как у любого сайта, прокси сервера может вести технический журнал запросов.</li>
+<li><b>Движок Stockfish</b> скачивается с cdn.jsdelivr.net — как любой файл из интернета.</li>
+<li><b>Ходы голосом</b> распознаёт ваш браузер. В Chrome звук распознаёт служба Google — «Вслепую» этот звук не получает и не хранит. Не хотите — вводите ходы текстом или кнопками.</li>
+</ul>
+<h2>Как удалить</h2>
+<ol>
+<li><b>Прогресс:</b> ⚙︎ Настройки → «Сбросить прогресс» → «Удалить».</li>
+<li><b>Всё, включая номер устройства:</b> удалите данные сайта в браузере. Chrome на Android: ⋮ → Настройки → Настройки сайтов → Все сайты → chess.fitxperts.online → Удалить. На компьютере: значок слева от адреса → Настройки сайта → Удалить данные.</li>
+</ol>
+<p class="muted">Удаление нельзя отменить. Сохранить прогресс заранее: ⚙︎ Настройки → «Сохранить файл».</p>
+<p class="muted">Писать нам для удаления не нужно: числа на сервере ни с кем не связаны, а отпечаток номера устройства стирается, когда вы больше 8 дней не открываете тренажёр (сначала удалите данные сайта — новый отпечаток не появится).</p>
+</section>
+
+<section id="uz" lang="uz">
+<h1>Maʼlumotlarni oʻchirish</h1>
+<p><b>Roʻyxatdan oʻtish yoʻq, ism, pochta va telefon soʻralmaydi.</b> Natijalaringiz faqat shu brauzerda saqlanadi.</p>
+<h2>Nima va qayerda saqlanadi</h2>
+<ul>
+<li><b>Brauzeringizda:</b> natijalar, partiyalar, sozlamalar va qurilmaning tasodifiy raqami (siz bilan bogʻlanmagan).</li>
+<li><b>Serverda:</b> faqat nomsiz sonlar — trenajyor necha marta ochilgani, mashqlar va partiyalar soni — hamda turli qurilmalarni sanash uchun tasodifiy raqamning qaytarib boʻlmaydigan izi (xesh). Qurilma trenajyorni 8 kundan ortiq ochmasa, iz oʻchiriladi. Ism, matn va yurishlar serverga kelmaydi; trenajyor soʻrov manzilini faqat xotirada soxta hisobga qarshi ishlatadi. Har qanday sayt kabi, server proksisi soʻrovlarning texnik jurnalini yuritishi mumkin.</li>
+<li><b>Stockfish dvigateli</b> cdn.jsdelivr.net dan yuklanadi — internetdagi har qanday fayl kabi.</li>
+<li><b>Ovoz bilan yurishlarni</b> brauzeringiz taniydi. Chrome'da ovozni Google xizmati taniydi — «Vslepuyu» bu ovozni olmaydi va saqlamaydi. Istamasangiz, yurishlarni matn yoki tugmalar bilan kiriting.</li>
+</ul>
+<h2>Qanday oʻchirish</h2>
+<ol>
+<li><b>Natijalar:</b> ⚙︎ Sozlamalar → «Natijalarni oʻchirish» → «Oʻchirish».</li>
+<li><b>Hammasi, qurilma raqami bilan:</b> brauzerda sayt maʼlumotlarini oʻchiring. Android'da Chrome: ⋮ → Sozlamalar → Sayt sozlamalari → Barcha saytlar → chess.fitxperts.online → Oʻchirish. Kompyuterda: manzil chap tomonidagi belgi → Sayt sozlamalari → Maʼlumotlarni oʻchirish.</li>
+</ol>
+<p class="muted">Oʻchirishni qaytarib boʻlmaydi. Natijalarni oldindan saqlash: ⚙︎ Sozlamalar → «Faylni saqlash».</p>
+<p class="muted">Oʻchirish uchun bizga yozish shart emas: serverdagi sonlar hech kim bilan bogʻlanmagan, qurilma raqamining izi esa trenajyorni 8 kundan ortiq ochmasangiz oʻchiriladi (avval sayt maʼlumotlarini oʻchiring — yangi iz paydo boʻlmaydi).</p>
+</section>
+
+<section id="en" lang="en">
+<h1>Deleting your data</h1>
+<p><b>There is no sign-up; we never ask for your name, email or phone.</b> Your progress is stored only in this browser.</p>
+<h2>What is stored and where</h2>
+<ul>
+<li><b>In your browser:</b> progress, games, settings and a random device number (not linked to you).</li>
+<li><b>On the server:</b> only anonymous numbers — how many times the trainer was opened, drills done and games played — and a one-way fingerprint (hash) of the random device number, used to count distinct devices. The fingerprint is erased once the device hasn't opened the trainer for more than 8 days. The server never receives names, texts or moves; the trainer uses the request address only in memory against abuse. Like any website, the server's proxy may keep a technical request log.</li>
+<li><b>The Stockfish engine</b> is downloaded from cdn.jsdelivr.net, like any file on the internet.</li>
+<li><b>Voice moves</b> are recognised by your browser. In Chrome the audio is recognised by a Google service — Vslepuyu never receives or stores it. If you prefer, enter moves as text or with buttons.</li>
+</ul>
+<h2>How to delete</h2>
+<ol>
+<li><b>Progress:</b> ⚙︎ Settings → "Reset progress" → "Delete".</li>
+<li><b>Everything, including the device number:</b> clear the site data in your browser. Chrome on Android: ⋮ → Settings → Site settings → All sites → chess.fitxperts.online → Clear. On a computer: the icon left of the address → Site settings → Clear data.</li>
+</ol>
+<p class="muted">Deletion can't be undone. To keep your progress, use ⚙︎ Settings → "Save file" first.</p>
+<p class="muted">You don't need to contact us: the numbers on the server aren't linked to anyone, and the device fingerprint is erased once you haven't opened the trainer for more than 8 days (clear the site data first so no new one appears).</p>
+</section>
+</main>
+</body>
+</html>
