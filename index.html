@@ -3098,20 +3098,26 @@ function builtinMove(fen,depth,noise){
   return best;
 }
 /* ============================== Stockfish ============================== */
-const SF_URL='https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js';
-const Engine={ worker:null, ready:false, failed:false, waiting:null, queue:Promise.resolve(),
+/* Свой сервер (public/stockfish, GPL-3): WebAssembly там, где он есть, иначе asm.js. Офлайн — из кэша сервис-воркера. */
+function wasmOk(){ try{ return typeof WebAssembly==='object'&&WebAssembly.validate(Uint8Array.of(0,0x61,0x73,0x6d,1,0,0,0)); }catch(e){ return false; } }
+const Engine={ worker:null, ready:false, failed:false, waiting:null, queue:Promise.resolve(), asm:false,
   init(){
     if(this.worker||this.failed) return;
+    // WASM не поднялся за 8 с (не скачался .wasm, старый Safari) — один раз пробуем asm.js, потом — встроенный движок
+    const url=(!this.asm&&wasmOk())?'/stockfish/stockfish.wasm.js':'/stockfish/stockfish.js';
+    const w0={};
+    const fallback=()=>{ if(this.ready||this.worker!==w0.w) return; try{ this.worker&&this.worker.terminate(); }catch(e){ /* уже остановлен */ }
+      this.worker=null; if(this.waiting){const w=this.waiting;this.waiting=null;w(null);}
+      if(!this.asm&&url.endsWith('wasm.js')){ this.asm=true; this.init(); } else this.failed=true; };
     try{
-      const blob=new Blob([`importScripts('${SF_URL}');`],{type:'application/javascript'});
-      this.worker=new Worker(URL.createObjectURL(blob));
+      this.worker=w0.w=new Worker(url);
       this.worker.onmessage=e=>{ const line=String(e.data);
         if(line==='uciok'||line==='readyok'){ this.ready=true; this.failed=false; }
         if(line.startsWith('bestmove')&&this.waiting){ const w=this.waiting; this.waiting=null; w(line.split(' ')[1]); } };
-      this.worker.onerror=()=>{ this.failed=true; this.ready=false; if(this.waiting){const w=this.waiting;this.waiting=null;w(null);} };
+      this.worker.onerror=fallback;
       this.worker.postMessage('uci'); this.worker.postMessage('isready');
-      setTimeout(()=>{ if(!this.ready) this.failed=true; },15000);
-    }catch(e){ this.failed=true; }
+      setTimeout(fallback, url.endsWith('wasm.js')?8000:15000);
+    }catch(e){ this.worker=w0.w=null; fallback(); }
   },
   best(fen,skill,movetime){
     if(!this.ready||this.failed) return Promise.resolve(null);

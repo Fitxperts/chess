@@ -9,13 +9,13 @@
 - `src/app.html` — весь интерфейс (HTML, CSS, JS без фреймворков). `lib/chess.js` — правила (BSD-2), встраивается сборкой.
 - `python3 build.py` → `index.html`. **index.html коммитится**: `checks/build.sh` в verify.sh падает, если он устарел.
 - `serve.py` — отдаёт страницу со строгим CSP (хеши встроенных скриптов считаются при старте), `/health`, `/metrics`, `POST /api/hit`, статику из `public/`.
-- Stockfish 10 (asm.js, GPL-3) грузится с cdn.jsdelivr.net в Web Worker; без него играет встроенный движок.
+- Stockfish 10 (GPL-3) — `public/stockfish/`, свой сервер, Web Worker (WASM или asm.js); без него играет встроенный движок.
 - `docs/PRODUCT.md` — сценарии и сравнение с рынком, `docs/QA.md` — что проверено, `docs/ROADMAP.md` — что дальше.
 
 ## Проверка
 
 `./verify.sh` — ruff, pytest (`tests/`), регрессы, банк уроков, `checks/build.sh`, `checks/browser.sh` (Playwright: все режимы через serve.py с CSP, телефон 390×844).
-Локально: `npm install` (playwright 1.63.0, stockfish.js 10.0.2) — в облачной сессии playwright уже есть глобально.
+Локально: `npm install` (playwright 1.63.0) — в облачной сессии playwright уже есть глобально.
 
 ## Правила
 

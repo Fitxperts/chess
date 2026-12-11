@@ -26,7 +26,7 @@ https://chess.fitxperts.online — веб-приложение, которое �
 
 - `src/app.html` — разметка и стили; `src/app.js` — логика; `src/i18n.js` — переводы (ключ — русская строка).
 - `lib/chess.js` — chess.js 0.10.3 (BSD-2), правила; встраивается при сборке.
-- Stockfish 10 (asm.js, GPL-3) грузится в Web Worker с `cdn.jsdelivr.net`; если не загрузился — играет встроенный движок.
+- Stockfish 10 (GPL-3) лежит в `public/stockfish/` (копия npm stockfish.js 10.0.2, исходник — `SOURCE.txt`) и работает в Web Worker: WebAssembly, на старых браузерах asm.js. Отдаётся с этого же сервера и кэшируется для офлайна; если не загрузился — играет встроенный движок.
 - `public/` — манифест, сервис-воркер (офлайн), иконки, картинка превью ссылки.
 - `python3 build.py` → `index.html` (коммитится).
 - `serve.py` — только стандартная библиотека Python: страница со строгим CSP, `/health`, `/metrics` (обезличенные числа), `POST /api/hit`, статика.
@@ -35,7 +35,7 @@ https://chess.fitxperts.online — веб-приложение, которое �
 
 ```bash
 ./verify.sh          # ruff, pytest, банк уроков, сборка актуальна, браузерный прогон (Playwright)
-npm install          # playwright 1.63.0 и stockfish.js 10.0.2 для браузерного прогона
+npm install          # playwright 1.63.0 для браузерного прогона
 ```
 
 ## Сервер
@@ -44,6 +44,6 @@ npm install          # playwright 1.63.0 и stockfish.js 10.0.2 для брау�
 
 ## Лицензии
 
-chess.js — BSD-2 (`lib/LICENSE-chess.js.txt`). Stockfish — GPL-3, не входит в репозиторий, подгружается с CDN.
+chess.js — BSD-2 (`lib/LICENSE-chess.js.txt`). Stockfish — GPL-3 (`public/stockfish/Copying.txt`), неизменённая копия stockfish.js 10.0.2, ссылка на исходник — `public/stockfish/SOURCE.txt` (открыта по адресу `/stockfish/SOURCE.txt`). Движок работает отдельным Web Worker и общается со страницей текстом UCI.
 
 Автор — [Fitxperts](https://fitxperts.online).

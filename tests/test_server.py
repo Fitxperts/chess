@@ -229,3 +229,36 @@ def test_pwa_files_served_with_types(srv):
         code, h, body = get(base + path)
         assert code == 200 and h['Content-Type'].startswith(ctype) and body, path
     assert json.loads(get(base + '/manifest.webmanifest')[2])['start_url'].startswith('/')
+
+
+def test_stockfish_served_from_own_server(srv):
+    base, _ = srv
+    for path, ctype in (('/stockfish/stockfish.wasm.js', 'text/javascript'), ('/stockfish/stockfish.js', 'text/javascript'),
+                        ('/stockfish/stockfish.wasm', 'application/wasm'), ('/stockfish/Copying.txt', 'text/plain'),
+                        ('/stockfish/SOURCE.txt', 'text/plain')):
+        code, h, body = get(base + path)
+        assert code == 200 and h['Content-Type'].startswith(ctype) and len(body) > 300, path
+    code, h, gz = get(base + '/stockfish/stockfish.js', {'Accept-Encoding': 'gzip'})
+    assert h.get('Content-Encoding') == 'gzip' and len(gz) < 600_000 and h.get('Vary') == 'Accept-Encoding'
+    code, h, _ = get(base + '/icon-192.png', {'Accept-Encoding': 'gzip'})
+    assert 'Content-Encoding' not in h  # PNG не пережимаем
+    assert b'GNU GENERAL PUBLIC LICENSE' in get(base + '/stockfish/Copying.txt')[2]
+    assert b'github.com/niklasf/stockfish.js' in get(base + '/stockfish/SOURCE.txt')[2]
+
+
+def test_csp_has_no_third_party_hosts(srv):
+    base, _ = srv
+    csp = get(base + '/')[1]['Content-Security-Policy']
+    assert 'http' not in csp and 'blob:' not in csp and '*' not in csp
+
+
+@pytest.mark.parametrize('header,ok', [('gzip', True), ('gzip, deflate, br', True), ('x-gzip', True), ('br;q=1, gzip;q=0.5', True),
+                                       ('gzip;q=0', False), ('gzip; q=0.0', False), ('identity', False), ('', False), ('nogzip', False)])
+def test_accepts_gzip(header, ok):
+    assert serve.accepts_gzip(header) is ok
+
+
+def test_no_gzip_when_refused(srv):
+    base, _ = srv
+    for path in ('/', '/stockfish/stockfish.js'):
+        assert 'Content-Encoding' not in get(base + path, {'Accept-Encoding': 'gzip;q=0'})[1], path
