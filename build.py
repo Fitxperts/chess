@@ -1,4 +1,4 @@
-"""Сборка: вставляет lib/chess.js, src/i18n.js и src/app.js в src/app.html и пишет index.html."""
+"""Сборка: вставляет lib/chess.js, src/i18n.js, задачи «мат в 2» и src/app.js в src/app.html и пишет index.html."""
 
 from pathlib import Path
 
@@ -15,7 +15,7 @@ def inline(js: str) -> str:
 
 out = read('src', 'app.html')
 for marker, js in (('/*CHESSJS*/', read('lib', 'chess.js')), ('/*I18N*/', read('src', 'i18n.js')),
-                   ('/*APPJS*/', read('src', 'app.js'))):
+                   ('/*APPJS*/', read('src', 'mate2solve.js') + read('src', 'mate2.js') + read('src', 'app.js'))):
     assert out.count(marker) == 1, marker
     out = out.replace(marker, inline(js))
 (root / 'index.html').write_text(out, encoding='utf-8')

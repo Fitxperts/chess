@@ -107,7 +107,41 @@ async function waitUp(url) {
     await page.fill('#inp', 'a1a2'); await page.click('#send');
     await page.fill('#inp', pz.mates[0]); await page.click('#send'); await page.waitForTimeout(300);
     ok(/Мат/.test(await page.textContent('#status')), 'задача: мат засчитан — ' + await page.textContent('#status'));
-    await page.click('#hm');
+    // мат в 2: неверный первый ход, ключ, ответ чёрных, мат
+    await page.click('#pk button[data-k="2"]'); await page.waitForTimeout(300);
+    const p2z = await page.evaluate(() => window.__vs.puzzle);
+    ok(p2z && p2z.key && /^[^ ]+ w - - 0 1$/.test(p2z.fen), 'мат в 2: задача из набора ' + (p2z && p2z.fen));
+    const wrong = await page.evaluate(k => window.__vs.pzGame.moves().find(m => m !== k && !/#/.test(m)), p2z.key);
+    await page.fill('#inp', wrong); await page.click('#send'); await page.waitForTimeout(200);
+    ok(/защит/.test(await page.textContent('#status')), `мат в 2: ход ${wrong} не засчитан — ` + await page.textContent('#status'));
+    await page.fill('#inp', p2z.key); await page.click('#send'); await page.waitForTimeout(300);
+    ok(/Верно/.test(await page.textContent('#status')) && await page.isVisible('#pzline'), 'мат в 2: ключ принят, чёрные ответили — ' + await page.textContent('#pzline'));
+    await shot('puzzle-mate2');
+    const fin = await page.evaluate(() => { const g = window.__vs.pzGame; return g.moves().find(m => { g.move(m); const ok = g.in_checkmate(); g.undo(); return ok; }); });
+    await page.fill('#inp', fin); await page.click('#send'); await page.waitForTimeout(300);
+    ok(/Мат! Решено/.test(await page.textContent('#status')), 'мат в 2: решено — ' + await page.textContent('#pzline'));
+    const st2 = await page.evaluate(() => JSON.parse(localStorage.getItem('vslepuyu_v1')));
+    ok(st2.settings.pzKind === 2 && st2.m2seen.length === 1 && st2.levels.puzzle2 === 1, 'мат в 2: прогресс сохранён (вид, решённые, уровень)');
+    // регресс solution-line-diverges-from-played: решение после ответа чёрных — от сыгранной линии
+    await page.click('#again'); await page.waitForTimeout(300);
+    const p3z = await page.evaluate(() => window.__vs.puzzle);
+    await page.fill('#inp', p3z.key); await page.click('#send'); await page.waitForTimeout(300);
+    const played = (await page.textContent('#pzline')).replace('Ходы: ', '');
+    await page.click('#skip'); await page.waitForTimeout(200);
+    const solTxt = await page.textContent('#status');
+    const onBoard = await page.evaluate(() => { const g = window.__vs.pzGame; return g.history().length; });
+    ok(solTxt.includes(played) && onBoard === 2, `мат в 2: решение продолжает сыгранное (${played}) — ${solTxt}`);
+    // переключение вида после ошибки засчитывает задачу нерешённой
+    await page.click('#again'); await page.waitForTimeout(300);
+    const before = await page.evaluate(() => JSON.parse(localStorage.getItem('vslepuyu_v1')).puzzles.tried);
+    const idx0 = await page.evaluate(() => window.__vs.puzzle.idx);
+    await page.click('#pk button[data-k="2"]'); await page.waitForTimeout(100);
+    ok(await page.evaluate(() => window.__vs.puzzle.idx) === idx0, 'мат в 2: нажатие активного вида не меняет задачу');
+    await page.fill('#inp', 'a1a2'); await page.click('#send');
+    await page.click('#pk button[data-k="1"]'); await page.waitForTimeout(200);
+    const after = await page.evaluate(() => JSON.parse(localStorage.getItem('vslepuyu_v1')).puzzles.tried);
+    ok(after === before + 1, `переключение вида после ошибки — задача не решена (${before} → ${after})`);
+    await page.click('#back');
 
     await page.click('.step:has-text("Партия вслепую")');
     await page.click('#lv button[data-l="1"]'); await page.click('#cl button[data-c="w"]'); await page.click('#md button[data-k="empty"]');

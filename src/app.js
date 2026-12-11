@@ -23,9 +23,9 @@ const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 /* ============================== состояние ============================== */
 const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle'];
 const DEFAULTS = {
-  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false},
-  best:{}, levels:{memory:3, mental:4, puzzle:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
-  acc:{}, sq:{}, puzzles:{solved:0, tried:0}, cur:null, seenIntro:false
+  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1},
+  best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
+  acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false
 };
 const isObj = o => o && typeof o==='object' && !Array.isArray(o);
 const isCount = v => Number.isInteger(v) && v>=0 && v<1e9;
@@ -42,14 +42,17 @@ function sanitizeState(s){
   if(!(Number.isInteger(st.settings.level)&&st.settings.level>=1&&st.settings.level<=8)) st.settings.level=3;
   if(![0,2000,3000,4000,6000].includes(st.settings.pace)) st.settings.pace=3000;
   if(![0.8,1,1.2,1.4].includes(st.settings.rate)) st.settings.rate=1;
+  if(![1,2].includes(st.settings.pzKind)) st.settings.pzKind=1;
   if(isObj(s.best)) for(const k of DRILL_KEYS) if(isCount(s.best[k])) st.best[k]=s.best[k];
   if(isObj(s.levels)){
     if(isCount(s.levels.memory)) st.levels.memory=Math.min(20,Math.max(2,s.levels.memory));
     if(isCount(s.levels.mental)) st.levels.mental=Math.min(60,Math.max(2,s.levels.mental));
     if(isCount(s.levels.puzzle)) st.levels.puzzle=Math.min(8,Math.max(1,s.levels.puzzle));
+    if(isCount(s.levels.puzzle2)) st.levels.puzzle2=Math.min(8,Math.max(1,s.levels.puzzle2));
   }
   if(isObj(s.games)) for(const k of ['played','won','drawn','lost']) if(isCount(s.games[k])) st.games[k]=s.games[k];
   if(isObj(s.puzzles)) for(const k of ['solved','tried']) if(isCount(s.puzzles[k])) st.puzzles[k]=s.puzzles[k];
+  if(Array.isArray(s.m2seen)) st.m2seen=[...new Set(s.m2seen.filter(i=>Number.isInteger(i)&&i>=0&&i<MATE2.length))].slice(-200);
   if(Array.isArray(s.days)) st.days=s.days.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)).slice(-500);
   if(isObj(s.log)) for(const [d,v] of Object.entries(s.log)){
     if(!/^\d{4}-\d\d-\d\d$/.test(d)||!isObj(v)) continue;
@@ -804,44 +807,86 @@ function pieceListSpeech(g,color){
   const items=[]; for(const s of ALL_SQ){ const p=g.get(s); if(p&&p.color===color) items.push((p.type==='p'?PNAME[VL].p:PNAME[VL][p.type])+' '+sqSpeech(s)); }
   return items.join(', ');
 }
+/* ============================== слепые задачи: мат в 2 (готовый набор src/mate2.js) ============================== */
+function pickMate2(level){
+  let idx=MATE2.map((r,i)=>r[2]===level?i:-1).filter(i=>i>=0);
+  const fresh=idx.filter(i=>!S.m2seen.includes(i));
+  if(!fresh.length) S.m2seen=S.m2seen.filter(i=>MATE2[i][2]!==level); else idx=fresh;
+  if(!idx.length) return null;
+  const i=pick(idx); return {idx:i, fen:MATE2[i][0]+' w - - 0 1', key:MATE2[i][1], mates:[MATE2[i][1]]};
+}
+/* Главная линия для показа решения: ключ, самая упорная защита, мат */
+function mate2Line(fen,key){
+  const g=new Chess(fen); const out=[]; const k=g.move(key); if(!k) return [key]; out.push(k.san);
+  if(g.in_checkmate()) return out;
+  const r=toughestReply(g,()=>0); if(!r) return out; g.move(r); out.push(r.san);
+  const m=mateIn1(g)[0]; if(m) out.push(m.san);
+  return out;
+}
+function lineText(sans){ return sans.map((x,i)=>i%2===0?`${1+i/2}. ${nota(x)}`:nota(x)).join(' '); }
+
 function startPuzzle(){
-  const lvl=S.levels.puzzle; const pz=genMate(lvl);
-  if(!pz){ screen(`<div class="col">${topBar(t('Слепые задачи'))}<p>${t('Не получилось подобрать задачу. Попробуй ещё раз.')}</p><button class="btn primary wide" id="again">${t('Ещё раз')}</button></div>`); bindBack(); on('again','click',startPuzzle); return; }
-  const g=new Chess(pz.fen); let peeks=0, tries=0, done=false;
-  window.__vs.puzzle=pz;
+  const kind=S.settings.pzKind===2?2:1;
+  const lvlKey=kind===2?'puzzle2':'puzzle'; const lvl=S.levels[lvlKey];
+  const pz=kind===2?pickMate2(lvl):genMate(lvl);
+  const kindSeg=`<div class="seg" id="pk" style="margin-bottom:10px">${[[1,'Мат в 1 ход'],[2,'Мат в 2 хода']].map(([k,x])=>`<button data-k="${k}" class="${kind===k?'on':''}">${t(x)}</button>`).join('')}</div>`;
+  let abandon=()=>{};
+  const bindKind=()=>$$('#pk button').forEach(b=>{ b.onclick=()=>{ if(+b.dataset.k===kind) return; abandon(); S.settings.pzKind=+b.dataset.k; save(); startPuzzle(); }; });
+  if(!pz){ screen(`<div class="col">${topBar(t('Слепые задачи'))}${kindSeg}<p>${t('Не получилось подобрать задачу. Попробуй ещё раз.')}</p><button class="btn primary wide" id="again">${t('Ещё раз')}</button></div>`); bindBack(); bindKind(); on('again','click',startPuzzle); return; }
+  const g=new Chess(pz.fen); let peeks=0, tries=0, done=false, phase=1; const line=[];
+  // ушёл в другой вид задач после попыток или подсмотра — задача считается нерешённой (иначе пропуск бесплатный)
+  abandon=()=>{ if(done||(!tries&&!peeks)) return; done=true; S.puzzles.tried++; recAcc('puzzle',false); S.levels[lvlKey]=Math.max(1,lvl-1); if(kind===2) S.m2seen=S.m2seen.filter(i=>i!==pz.idx).concat(pz.idx).slice(-200); save(); };
+  window.__vs.puzzle=pz; window.__vs.pzGame=g;
   screen(`<div class="col">${topBar(t('Слепые задачи'),`<span class="pill">${t('уровень {n}',{n:lvl})}</span>`)}
-    <p class="muted">${t('Расставь фигуры в голове. Белые начинают и ставят мат в 1 ход.')}</p>
+    ${kindSeg}
+    <p class="muted">${kind===2?t('Расставь фигуры в голове. Белые начинают и ставят мат в 2 хода: найди первый ход — за чёрных ответит приложение.'):t('Расставь фигуры в голове. Белые начинают и ставят мат в 1 ход.')}</p>
     <div class="card plist"><div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div></div>
+    <div class="card pzline" id="pzline" hidden></div>
     <div id="pzv"><div class="hidden-board slim">${t('Доска спрятана.')}<br>${t('Представь позицию.')}</div></div>
-    <div class="status" id="status" aria-live="polite">${t('Твой ход: найди мат')}</div>
+    <div class="status" id="status" aria-live="polite">${kind===2?t('Первый ход: после него мат неизбежен'):t('Твой ход: найди мат')}</div>
     ${moveInputHTML()}
     <div class="tools"><button class="btn sm" id="peek">👁 ${t('Подсмотреть (3 с)')}</button><button class="btn sm" id="rep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm ghost" id="skip" style="grid-column:span 2">${t('Показать решение')}</button></div></div>`);
-  bindBack();
+  bindBack(); bindKind();
   const setStatus=x=>{ $('#status').textContent=x; };
-  const readOut=()=>speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Мат в один ход.'),true);
+  const showLine=()=>{ const el=$('#pzline'); el.hidden=!line.length; el.textContent=line.length?t('Ходы: {m}',{m:lineText(line)}):''; };
+  const readOut=()=>speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+(kind===2&&phase===1?tv('Мат в два хода.'):tv('Мат в один ход.')),true);
   if(S.settings.voice) later(readOut,300);
   function finish(ok,mv){
     done=true; S.puzzles.tried++; recAcc('puzzle',ok);
-    if(ok){ S.puzzles.solved++; S.levels.puzzle=Math.min(8,lvl+(tries===0&&peeks===0?1:0)); S.best.puzzle=Math.max(S.best.puzzle||0,lvl); }
-    else S.levels.puzzle=Math.max(1,lvl-1);
+    if(ok){ S.puzzles.solved++; S.levels[lvlKey]=Math.min(8,lvl+(tries===0&&peeks===0?1:0)); if(kind===1) S.best.puzzle=Math.max(S.best.puzzle||0,lvl); }
+    else S.levels[lvlKey]=Math.max(1,lvl-1);
+    if(kind===2) S.m2seen=S.m2seen.filter(i=>i!==pz.idx).concat(pz.idx).slice(-200);
     logDone('puzzle');
     const hl={}; if(mv){ hl[mv.from]='last'; hl[mv.to]='last'; }
     $('#pzv').innerHTML=boardHTML({get:getterFromGame(g),hl});
-    setStatus(ok?t('Мат! Решено.')+(peeks?' '+t('Подсмотров: {n}',{n:peeks}):''):t('Решение: {m}',{m:pz.mates.map(nota).join(t(' или '))}));
-    speak(ok?tv('Мат!'):tv('Решение: ')+sanSpeechIn(VL,pz.mates[0]));
+    // решение — от того, что уже сыграно на доске (ответ чёрных случайный из равных), иначе — главная линия
+    const solLine=kind!==2?null:phase===2?line.concat(mateIn1(g).slice(0,1).map(m=>m.san)):mate2Line(pz.fen,pz.key);
+    const sol=kind===2?lineText(solLine):pz.mates.map(nota).join(t(' или '));
+    if(ok&&kind===2){ line.push(mv.san); showLine(); }
+    setStatus(ok?t('Мат! Решено.')+(peeks?' '+t('Подсмотров: {n}',{n:peeks}):''):t('Решение: {m}',{m:sol}));
+    speak(ok?tv('Мат!'):tv('Решение: ')+(kind===2?solLine.map(x=>sanSpeechIn(VL,x)).join(', '):sanSpeechIn(VL,pz.mates[0])));
     $('#kp').style.display='none'; $('.inputrow').style.display='none'; $('.tools').style.display='none';
     $('#pzv').insertAdjacentHTML('afterend',`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="again">${t('Следующая задача')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div>`);
     on('again','click',startPuzzle); on('hm','click',home);
   }
+  function miss(text,say){ tries++; setStatus(text); speak(say); if(tries>=3) finish(false,null); }
   bindMoveInput({
     g:()=>g, canMove:()=>!done, setStatus,
-    onError:x=>{ tries++; setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет')); },
+    onError:x=>miss(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x}),tv('Такого хода нет')),
     onMove:mv=>{
       const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
-      if(res&&g.in_checkmate()){ finish(true,res); return; }
-      if(res) g.undo();
-      tries++; setStatus(t('Ход {m} возможен, но это не мат. Попробуй ещё.',{m:nota(mv.san)})); speak(tv('Не мат'));
-      if(tries>=3) finish(false,null);
+      if(!res){ miss(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:nota(mv.san)}),tv('Такого хода нет')); return; }
+      if(g.in_checkmate()){ finish(true,res); return; }
+      if(kind===2&&phase===1&&forcedMateAfter(g)){
+        const r=toughestReply(g); g.move(r); line.push(res.san,r.san); phase=2; showLine();
+        $('.plist').innerHTML=`<div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div>`;
+        setStatus(t('Верно! Чёрные ответили {m}. Теперь мат в 1 ход.',{m:nota(r.san)}));
+        speak(tv('Верно. Чёрные: ')+sanSpeechIn(VL,r.san)+'. '+tv('Мат в один ход.'));
+        return;
+      }
+      g.undo();
+      if(kind===2&&phase===1) miss(t('Ход {m} возможен, но у чёрных есть защита. Ищи ход сильнее.',{m:nota(res.san)}),tv('Есть защита'));
+      else miss(t('Ход {m} возможен, но это не мат. Попробуй ещё.',{m:nota(res.san)}),tv('Не мат'));
     }
   });
   on('peek','click',()=>{
@@ -1128,7 +1173,7 @@ function home(){
 }
 
 /* экспорт для тестов */
-window.__vs={matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 applyLang();
 home();
 hit('open');
