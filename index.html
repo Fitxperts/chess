@@ -150,6 +150,7 @@ button.card.step{width:100%;text-align:left;font:inherit;color:inherit}
 .board.click .sq:hover{filter:brightness(1.08)}
 .chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px} .chk input{width:18px;height:18px;accent-color:var(--accent)}
 .plist{font-size:17px;line-height:1.7}
+.pzline{font-size:16px;font-weight:600;color:var(--accent);margin-top:8px}
 .field{padding:8px 0 12px;border-bottom:1px solid var(--line)} .fl{margin-bottom:6px;font-weight:600}
 .danger{color:var(--bad)}
 .empty{text-align:center;color:var(--muted)}
@@ -2059,6 +2060,16 @@ en: {
 "Такого хода нет": "That move is not possible",
 "Ход {m} возможен, но это не мат. Попробуй ещё.": "{m} is legal but not mate. Try again.",
 "Не мат": "Not mate",
+"Мат в 1 ход": "Mate in 1",
+"Мат в 2 хода": "Mate in 2",
+"Расставь фигуры в голове. Белые начинают и ставят мат в 2 хода: найди первый ход — за чёрных ответит приложение.": "Set up the pieces in your head. White to play and mate in 2: find the first move, the app answers for Black.",
+"Первый ход: после него мат неизбежен": "First move: after it, mate can't be stopped",
+"Ходы: {m}": "Moves: {m}",
+"Верно! Чёрные ответили {m}. Теперь мат в 1 ход.": "Correct! Black replied {m}. Now mate in one.",
+"Ход {m} возможен, но у чёрных есть защита. Ищи ход сильнее.": "{m} is legal, but Black can defend. Look for a stronger move.",
+"Мат в два хода.": "Mate in two.",
+"Верно. Чёрные: ": "Correct. Black: ",
+"Есть защита": "Black can defend",
 "Подсмотр": "Peek",
 "Запоминай, через 3 секунды скроется": "Memorise it — hides in 3 seconds",
 "Партия вслепую": "Blindfold game",
@@ -2365,6 +2376,16 @@ uz: {
 "Такого хода нет": "Bunday yurish yoʻq",
 "Ход {m} возможен, но это не мат. Попробуй ещё.": "{m} yurishi mumkin, lekin bu mot emas. Yana urinib koʻring.",
 "Не мат": "Mot emas",
+"Мат в 1 ход": "1 yurishda mot",
+"Мат в 2 хода": "2 yurishda mot",
+"Расставь фигуры в голове. Белые начинают и ставят мат в 2 хода: найди первый ход — за чёрных ответит приложение.": "Donalarni xayolan joylashtiring. Oqlar boshlaydi va 2 yurishda mot qiladi: birinchi yurishni toping, qoralar uchun ilova javob beradi.",
+"Первый ход: после него мат неизбежен": "Birinchi yurish: undan keyin motdan qutulib boʻlmaydi",
+"Ходы: {m}": "Yurishlar: {m}",
+"Верно! Чёрные ответили {m}. Теперь мат в 1 ход.": "Toʻgʻri! Qoralar {m} bilan javob berdi. Endi 1 yurishda mot.",
+"Ход {m} возможен, но у чёрных есть защита. Ищи ход сильнее.": "{m} yurishi mumkin, lekin qoralarda himoya bor. Kuchliroq yurish qidiring.",
+"Мат в два хода.": "Ikki yurishda mot.",
+"Верно. Чёрные: ": "Toʻgʻri. Qoralar: ",
+"Есть защита": "Himoya bor",
 "Подсмотр": "Koʻz tashlash",
 "Запоминай, через 3 секунды скроется": "Eslab qoling, 3 soniyadan keyin yashirinadi",
 "Партия вслепую": "Koʻr-koʻrona partiya",
@@ -2550,6 +2571,445 @@ uz: {
 
 </script>
 <script>
+/* Перебор для задач «мат в 2» (общий для страницы и tools/gen_mate2.cjs). g — объект chess.js. */
+function mateIn1(g){ const out=[]; for(const m of g.moves({verbose:true})){ g.move(m); if(g.in_checkmate()) out.push(m); g.undo(); } return out; }
+/* После хода белых (ходят чёрные): на любой ответ есть мат в 1? Пустой список ответов (пат/мат) — не решение. */
+function forcedMateAfter(g){
+  if(g.in_checkmate()) return true;
+  const replies=g.moves({verbose:true}); if(!replies.length) return false;
+  for(const r of replies){ g.move(r); const ok=mateIn1(g).length>0; g.undo(); if(!ok) return false; }
+  return true;
+}
+/* Ключевые ходы мата в 2 (SAN) или null, если в позиции есть мат в 1 */
+function mate2Keys(ChessCls,fen){
+  const g=new ChessCls(fen); if(mateIn1(g).length) return null;
+  const keys=[];
+  for(const m of g.moves({verbose:true})){ g.move(m); if(forcedMateAfter(g)) keys.push(m.san); g.undo(); }
+  return keys;
+}
+/* Самая упорная защита: ответ, после которого у белых меньше всего матующих ходов */
+function toughestReply(g,rand){
+  let best=[], bestN=1e9;
+  for(const r of g.moves({verbose:true})){ g.move(r); const n=mateIn1(g).length; g.undo(); if(n<bestN){ best=[r]; bestN=n; } else if(n===bestN) best.push(r); }
+  return best.length?best[Math.floor((rand||Math.random)()*best.length)]:null;
+}
+if(typeof module!=='undefined') module.exports={mateIn1,forcedMateAfter,mate2Keys,toughestReply};
+/* Задачи «мат в 2», сгенерированы tools/gen_mate2.cjs (414 шт., у каждой ровно один ключевой ход).
+   [расстановка FEN, ключевой ход SAN, уровень 1–8]. Белые начинают. Проверка — tests/browser/mate2.cjs. */
+const MATE2=[["8/5B2/8/8/2K5/8/k7/5Q2","Kc3+",1],
+["8/5K1k/Q5n1/8/8/8/8/8","Qxg6+",1],
+["8/8/k1K5/1n6/8/8/6Q1/8","Qa2+",1],
+["2k5/8/4R3/8/8/7Q/8/K7","Re7+",1],
+["6B1/8/6K1/8/7k/8/1Q6/8","Qf2+",1],
+["8/8/1K6/8/8/3R4/k7/6R1","Rg2+",1],
+["2k5/8/6N1/2N5/7K/8/8/3Q4","Qd7+",1],
+["2k5/p7/1R1K4/8/8/8/8/1B6","Bf5+",1],
+["3R4/8/6R1/8/1K6/8/k7/3n4","Rxd1",1],
+["3k4/5K2/2p5/1Q6/1R6/8/8/8","Qb8+",1],
+["4R1R1/5K2/8/7k/4n3/8/8/8","Rxe4",1],
+["5R2/7k/8/8/8/6B1/2K5/5Q2","Qf7+",1],
+["6k1/4p3/3BK3/8/8/8/5Q2/8","Qf7+",1],
+["7k/3N4/7n/6K1/8/Q7/8/8","Kxh6",1],
+["8/8/6Q1/6nK/8/5R2/7k/8","Qxg5",1],
+["8/8/8/8/kpQ5/2p5/8/K7","Qa6+",1],
+["k1n5/3K4/8/7Q/8/6N1/8/8","Kxc8",1],
+["k2K4/1Np5/8/8/8/8/8/5Q2","Kxc7",1],
+["k7/2p3KR/8/8/8/8/4Q3/8","Qa6+",1],
+["k7/8/1n1R4/K2N4/8/8/8/8","Kxb6",1],
+["2Q5/k4P2/8/P7/8/8/3K4/8","Qc7+",1],
+["3k4/8/1K1p4/8/8/Q7/8/5R2","Qxd6+",1],
+["5R2/1nQ5/8/8/k7/8/8/5K2","Qxb7",1],
+["5k2/2n3R1/8/R4K2/8/8/8/8","Rxc7",1],
+["8/2K5/k1p5/8/r7/8/6Q1/8","Qxc6+",1],
+["8/7k/2R5/8/1R2K3/5B2/8/8","Rb7+",1],
+["8/8/2Q3n1/5R2/8/7k/K7/8","Qxg6",1],
+["k7/3n4/4R3/8/8/8/2Q5/7K","Qc8+",1],
+["1k1nK3/8/7Q/3R4/8/8/8/8","Qb6+",1],
+["1k6/2R5/1pK5/8/8/6N1/6N1/8","Kxb6",1],
+["2K5/k1N5/1p6/3b4/8/8/8/6R1","Ra1+",1],
+["2R5/8/8/1R6/8/7k/3B1Kp1/8","Rh8+",1],
+["2k1n3/8/1R5Q/8/8/3K4/7B/8","Qe6+",1],
+["2k5/3p4/3K4/1b6/8/8/6B1/1Q6","Qxb5",1],
+["2k5/6R1/p1K5/4r3/8/8/8/3N4","Rg8+",1],
+["2k5/8/Np6/1Q6/1N6/6K1/8/8","Qe8+",1],
+["2r5/k2N4/p7/K7/8/8/1Q6/8","Qb6+",1],
+["3K4/k1P5/8/1n6/2Q5/7P/8/8","Qxb5",1],
+["3N4/p1p5/5R2/k7/2K5/8/8/8","Nb7+",1],
+["3k4/8/2p1K3/8/8/2R5/2B5/5B2","Rxc6",1],
+["4R3/k7/8/K1pr4/8/8/8/7R","Rh7+",1],
+["4k1B1/3n4/8/3Q1K2/8/2R5/8/8","Rc8+",1],
+["5Q2/8/8/8/8/5ppK/6p1/7k","Qxf3",1],
+["6R1/8/8/8/r7/3Q4/p7/k6K","Qc3+",1],
+["6k1/6Bp/5R1p/8/8/8/K7/8","Bxh6",1],
+["7k/1K6/1B4pp/7Q/8/8/8/8","Qxg6",1],
+["7k/2R3pb/2K5/8/8/8/2Q5/8","Rc8+",1],
+["7k/K7/6p1/8/2B5/R7/2Q5/8","Qb2+",1],
+["8/1QR4K/1p6/8/k7/1p6/8/8","Qa6+",1],
+["8/1k6/5B2/8/8/8/3R4/2Q3K1","Rb2+",1],
+["8/2Q5/1N6/8/8/Nn6/2K5/k7","Qc3+",1],
+["8/4B3/8/8/4R3/5N2/2K5/kn6","Ra4+",1],
+["8/4K1nk/8/8/2B5/6R1/4Q3/8","Qh2+",2],
+["8/5B1R/8/8/n2R4/k7/2K5/8","Rh3+",2],
+["8/6p1/7k/4K3/8/7N/7Q/2N5","Nf4+",2],
+["8/8/1K6/R7/8/6p1/4Q3/5b1k","Qxf1+",2],
+["8/8/3Q4/8/7R/p2r4/k1K5/8","Qxd3",2],
+["8/8/5p1k/5K1p/8/3Q4/B7/8","Kxf6",2],
+["8/8/6R1/6r1/5K2/5p1k/2R5/8","Rh6+",2],
+["8/8/7k/8/1KR5/4n3/2B2Q2/8","Qf6+",2],
+["8/8/8/8/1R6/1p6/k7/1RB4K","R1xb3",2],
+["8/8/8/8/3K2R1/2n5/3Q4/k5B1","Kxc3",2],
+["B3k3/3R4/3n1K2/8/8/8/7N/8","Rxd6",2],
+["B5k1/3Kn3/8/7R/1R6/8/8/8","Kxe7",2],
+["RQ6/8/8/8/p1K5/1p6/k7/8","Qxb3+",2],
+["k6N/4K3/8/n7/8/1N6/8/1Q6","Nxa5",2],
+["k7/1pp5/8/8/2R5/8/3R1K2/8","Ra4+",2],
+["k7/p7/2p2B2/3Q4/5K2/8/8/8","Qxc6+",2],
+["3k4/Qp4K1/3p4/8/8/8/8/2R5","Qxb7",2],
+["8/1k6/1p6/8/2Q5/8/2B2K2/4R3","Re7+",2],
+["8/8/2R5/8/5B2/7N/4K2p/7k","Nf2+",2],
+["8/knK5/7R/6B1/8/5B2/8/8","Be3+",2],
+["k7/3N4/rp6/3K4/8/7Q/8/8","Qh8+",2],
+["1K5k/4rB2/1Q3p2/8/8/R7/8/8","Qxf6+",2],
+["1K6/6Q1/8/4N2k/5pq1/7p/8/8","Qxg4+",2],
+["1Q6/8/3b4/p6B/8/k6K/7R/8","Qb2+",2],
+["1Q6/8/8/8/8/4qp2/5p2/1B3K1k","Qh8+",2],
+["1Q6/nN6/8/8/k7/8/1P6/B1K5","Nc5+",2],
+["1k4B1/8/b1Kp4/8/8/8/8/Q1R5","Qxa6",2],
+["2B5/8/3K2Q1/4R3/4b1p1/7k/8/8","Qxg4+",2],
+["2K1kb2/5p2/6P1/8/2P5/1Q6/8/8","Qb5+",2],
+["2K2k2/1P3p2/4p3/8/8/2Q5/5P2/8","Qh8+",2],
+["2K5/6k1/4p3/5Q2/4b2R/8/4B3/8","Rh7+",2],
+["2R5/8/8/8/5K2/6pk/5b2/2QB4","Rh8+",2],
+["3K2k1/1Q2p1p1/7R/5B2/8/8/8/8","Be6+",2],
+["3K4/7r/8/7k/6p1/8/4B3/R5Q1","Qxg4+",2],
+["3k4/8/1K6/7Q/8/8/8/8","Qf7",2],
+["4B3/5r2/5R2/6pk/8/8/3K4/6Q1","Bxf7+",2],
+["4Q3/8/4K3/8/8/p5R1/pr6/k7","Rg1+",2],
+["4k2N/2Q2r2/5pp1/2K5/8/8/8/8","Qc8+",2],
+["4k3/1K4Q1/8/8/8/8/8/8","Kc6",2],
+["5K2/5p2/5Q2/5q1k/7p/8/8/4B3","Qxf5+",2],
+["5R2/1R6/8/8/2r5/p7/4B3/k6K","Bxc4",2],
+["5k2/2K3pp/8/6R1/8/8/1R6/8","Rf5+",2],
+["6R1/p1R5/kp6/8/1n6/K7/8/8","Kxb4",2],
+["7k/2N2p2/7b/7N/8/4Q3/8/3K4","Qxh6+",2],
+["7k/6p1/R5p1/8/7K/8/1B5R/8","Ra8+",2],
+["7k/6pp/8/7q/1K5R/8/8/2Q5","Qc8+",2],
+["7k/R4Kp1/6p1/N7/8/8/8/7B","Kxg6",2],
+["8/2K5/R3r3/8/5B1k/2Q3p1/8/8","Qxg3+",2],
+["8/3R1ppk/6p1/8/1K6/8/R7/8","Rh2+",2],
+["8/5K2/8/2p5/1R3Q2/k7/1p6/q7","Ra4+",2],
+["8/6Q1/8/8/8/6qp/6Np/5K1k","Qxg3",2],
+["8/7B/8/7K/4R1r1/7k/Q6p/8","Re3+",2],
+["8/7Q/8/8/4K3/5B1p/6p1/5r1k","Qxh3+",3],
+["8/7k/6p1/5p2/5K2/3R4/5Q2/8","Qa7+",3],
+["8/7p/7k/2Q5/2K3pp/6R1/8/8","Rxg4",3],
+["8/8/5Q2/k2K4/8/8/8/8","Kc4",3],
+["8/8/7R/K3B3/8/1B6/1pr5/k7","Rh1+",3],
+["8/8/8/2Q5/7k/8/6K1/8","Kf3",3],
+["8/8/8/Q7/4Bq2/6p1/5p1k/5K2","Qh5+",3],
+["8/8/p1p5/k4K2/8/1Q1n4/8/B7","Bc3+",3],
+["8/bk6/p6R/6K1/2R5/8/2B5/8","Be4+",3],
+["8/k1n5/p2Q1K2/2p3R1/8/8/8/8","Qxc7+",3],
+["8/kpp5/1p6/6R1/8/3Q4/5K2/8","Qa3+",3],
+["K7/2p5/8/k7/p7/N7/2Qn4/8","Qc5+",3],
+["R7/8/6r1/6p1/8/5K1k/4RB2/8","Rh8+",3],
+["k7/Bp6/1p6/5R2/8/8/K5R1/8","Bxb6",3],
+["k7/pp6/8/1q6/8/6Q1/8/2K3N1","Qg8+",3],
+["1Q6/1p6/k7/2P5/1p6/1K6/1P6/8","Kxb4",3],
+["1k6/1p3Q2/1pp5/8/2K5/8/8/7R","Qf8+",3],
+["1k6/p2p4/8/N1N5/8/8/8/5QK1","Na6+",3],
+["1k6/pp4R1/2B5/8/8/8/1K6/2Q5","Qf4+",3],
+["1q6/8/p7/k7/2Q5/2p5/2K5/5R2","Qc5+",3],
+["2Bk4/5b2/3p4/8/8/4R3/1K6/5Q2","Qxf7",3],
+["2K3nR/8/5p1p/7k/8/8/5R2/8","Rxg8",3],
+["2N5/N5Q1/8/2K5/k1p5/8/1p6/8","Qxb2",3],
+["3B4/8/8/6r1/8/5K1p/6pk/1Q6","Bc7+",3],
+["3qR3/k7/1p6/1p6/8/5Q2/5K2/8","Rxd8",3],
+["5k2/4p2b/4K3/8/1R3B2/1R6/8/8","Bh6+",3],
+["6k1/3K2N1/8/5n2/6Q1/3N4/8/8","Nxf5+",3],
+["7K/k7/2p1Q3/Np4N1/8/8/8/8","Qxc6",3],
+["7k/3Rr3/6p1/8/4R3/8/4BK2/8","Rexe7",3],
+["7k/8/4Rppp/2K5/8/8/4R3/8","Re8+",3],
+["7k/Q4p2/6pp/8/8/2R4K/8/8","Qxf7",3],
+["8/1k1p2B1/3Q4/7R/1K6/8/8/8","Qxd7+",3],
+["8/6K1/8/4Q3/3B1bpk/8/1R6/8","Qxf4",3],
+["8/6r1/8/4QK1k/5p2/1N3p2/8/8","Qxg7",3],
+["8/7B/5Kpk/4R2p/5p2/8/8/8","Bxg6",3],
+["8/7p/7k/2R2p2/2K4p/2Q5/8/8","Rxf5",3],
+["8/k2K4/8/8/8/8/8/3Q4","Kc7",3],
+["Q1B1Kb1k/7p/8/8/8/8/8/5R2","Qa1+",3],
+["k3K3/8/ppR5/8/8/8/2R5/4B3","Rc8+",3],
+["k6B/p1K5/7R/1r6/8/8/8/3B4","Bf3+",3],
+["1K6/8/1p6/8/kP6/1p3Q2/2N2B2/8","Qc6+",3],
+["1R1K4/k7/2B5/8/8/8/8/8","Kc7",3],
+["1R6/8/8/8/5B2/8/8/k2K4","Kc2",3],
+["1R6/8/K7/1rp5/k7/1pQ5/8/8","Rxb5",3],
+["1k6/8/8/8/8/R7/1KQ5/8","Qh7",3],
+["1k6/p5B1/p1RpK3/8/R7/8/8/8","Rb4+",3],
+["2B5/8/3K4/6b1/7k/8/1QP4p/7N","Qh8+",3],
+["2K5/8/8/6N1/2Q5/3BP2p/8/6bk","Be4+",3],
+["2k5/8/1K6/8/8/8/4R3/7N","Rd2",3],
+["2k5/8/8/2K2N2/8/8/8/3R4","Kb6",3],
+["2k5/pNp5/4K3/2Nr4/5R2/8/8/8","Rf8+",3],
+["3K4/8/5Q2/8/8/4N3/7k/8","Qf3",3],
+["3R4/8/8/8/8/8/7N/4K2k","Kf2",4],
+["3R4/k7/8/8/8/8/8/3RK3","Rb1",4],
+["3k4/1Q6/8/2K5/8/8/3N4/8","Kd6",4],
+["3k4/8/1N2K3/8/8/4R3/8/8","Rc3",4],
+["3k4/8/8/3K4/8/2R4N/8/8","Ke6",4],
+["4B3/2p4Q/k2N4/p7/6P1/3K4/8/8","Qxc7",4],
+["4K2k/6p1/4Bp2/R5r1/8/8/8/3R4","Rh1+",4],
+["4K2k/N7/8/8/4R3/8/8/8","Kf7",4],
+["4K3/2B5/p7/5RR1/k7/1pp5/8/8","Ra5+",4],
+["4Q3/7R/k4K2/8/8/8/8/8","Qb8",4],
+["4k3/6B1/2pp4/5Qr1/8/8/R7/5K2","Ra8+",4],
+["4k3/8/8/1KR5/8/8/3Q4/8","Rc7",4],
+["4k3/8/8/4K3/8/6B1/3Q4/8","Kf6",4],
+["4k3/N1p3B1/2p1K2n/8/8/5B2/8/8","Bxc6+",4],
+["4kBR1/2p5/4p2Q/7n/8/8/2K5/8","Qxe6+",4],
+["5R2/8/7Q/k7/8/8/7K/8","Rb8",4],
+["5k1K/5pp1/3p4/8/5B2/6R1/3Q4/8","Qxd6+",4],
+["5k2/3p4/3p1K2/R1q5/8/8/8/3Q2B1","Ra8+",4],
+["5k2/5Nqp/3Np3/8/K7/8/2Q5/8","Qc8+",4],
+["5k2/5npp/4K1P1/8/5P2/8/2Q5/8","Qc8+",4],
+["5k2/7p/3rpK2/2R5/8/2R5/8/5B2","Rc8+",4],
+["5k2/8/4R3/5K2/8/8/6R1/8","Kg6",4],
+["6B1/8/2R5/1Q1K4/8/pp6/p7/k7","Qf1+",4],
+["6k1/8/4pK2/7r/6N1/3N4/8/6Q1","Nh6+",4],
+["6k1/8/8/5K2/7B/5R2/8/8","Kg6",4],
+["7Q/q7/1pK5/p7/k7/8/1R5B/8","Qd4+",4],
+["7R/8/K7/8/3R4/k7/8/8","Rb8",4],
+["7k/6p1/5rp1/6N1/1K6/4R3/8/5N2","Re8+",4],
+["7k/8/N4K2/8/8/8/8/5R2","Kf7",4],
+["7k/R4pp1/3Q1p2/8/8/5B2/4K3/8","Qh2+",4],
+["8/1kp2K2/1p6/4q3/1N6/4N3/Q7/8","Qa6+",4],
+["8/2R4Q/8/7K/8/k7/8/8","Qb1",4],
+["8/2p5/2K5/kB6/2nR4/2p5/7B/8","Rxc4",4],
+["8/3R4/7k/8/K7/8/8/1Q6","Qg1",4],
+["8/4B3/2R5/8/8/1pr5/k1p5/4Q2K","Ra6+",4],
+["8/4K2N/P7/8/7k/6p1/3Q2b1/B7","Qg5+",4],
+["8/5NK1/6P1/2B5/6b1/4Q1p1/7k/8","Qg1+",4],
+["8/6K1/3R4/8/2Q5/8/7k/8","Qg4",4],
+["8/7k/3BK3/8/8/4Q3/8/8","Kf7",4],
+["8/8/2P5/N1Q2B2/8/8/3K3p/5r1k","Be4+",4],
+["8/8/2R5/2BK4/4Q3/1pq5/1p6/k7","Ra6+",4],
+["8/8/3R1K2/8/6Q1/8/k7/8","Qb4",4],
+["8/8/4N3/8/4K2k/8/8/5Q2","Qg2",4],
+["8/8/5RB1/6p1/8/5K1k/Q5rp/8","Qxg2+",4],
+["8/8/8/1Q6/3K2N1/8/8/k7","Kc3",4],
+["8/8/8/1p6/N7/k7/Np6/1n2Q1K1","Qb4+",4],
+["8/8/8/5R2/2pK2Q1/r7/k7/4B3","Rf2+",4],
+["8/8/8/8/1K6/8/k5B1/7R","Kc3",4],
+["8/8/8/8/7k/4Q3/5K2/1B6","Bg6",4],
+["8/8/8/8/B1K5/k7/8/5R2","Rf2",4],
+["8/8/R7/7k/8/8/2K5/4R3","Rg1",4],
+["8/B7/8/4B3/K5R1/8/pp1r4/k7","Rg1+",4],
+["8/K7/4QP2/pN3B2/k7/2b5/8/8","Qc4+",5],
+["8/Q7/8/4N3/4N3/K7/p1pn4/k7","Qd4+",5],
+["8/p3P3/k7/1p4K1/p1P5/8/8/7Q","Qc6+",5],
+["B7/8/kp6/2p5/K1p5/1R5Q/8/8","Qc8+",5],
+["Q7/8/8/8/8/5R2/7k/3K4","Qg8",5],
+["k7/1p6/1p5K/1r6/3N4/8/N2Q4/8","Nxb5",5],
+["k7/1pK5/ppR5/8/8/4R3/8/8","Kxb6",5],
+["k7/p1r1R3/4B3/3K4/8/Q7/8/8","Rxc7",5],
+["kb2N3/8/p7/3K4/5P2/2Q5/7B/8","Qc6+",5],
+["2B3k1/4p2p/4R2p/K7/8/8/8/Q7","Rxe7",5],
+["2Q5/8/7p/5p2/5p1k/3B4/5R1K/8","Rxf4+",5],
+["3B4/Q5rp/K7/7k/8/6p1/8/6R1","Qxg7",5],
+["3N4/8/5P2/6p1/7k/1K6/6p1/2B3Q1","Qxg2",5],
+["3k4/2p1p1q1/2K5/8/8/8/6Q1/1B6","Qxg7",5],
+["3k4/Q7/8/2K5/8/8/8/2N5","Kd6",5],
+["4Q3/5p1k/3R2p1/5p2/8/8/4B2K/8","Qxf7+",5],
+["4k2K/4pp2/8/N2BQ3/8/1P6/8/8","Bc6+",5],
+["4k3/3r1p2/2p3NK/8/5Q2/4N3/8/8","Qe5+",5],
+["4k3/5pK1/2pR1p2/6RB/8/8/8/8","Kxf6",5],
+["4r1k1/2Q1p3/4p3/7N/8/1K6/8/8","Qg3+",5],
+["7R/R6K/8/8/7k/8/8/8","Rg7",5],
+["8/7K/8/7p/5p1k/4Np2/4N3/5Q2","Qxf3",5],
+["8/8/2pK4/k7/2p5/r3Q2B/6R1/8","Qxa3+",5],
+["8/8/3Q4/8/4Pn2/6p1/3P1p2/5K1k","Qh6+",5],
+["8/8/4B3/8/1p2K3/pR6/k7/2r3R1","Rxb4+",5],
+["8/8/4B3/8/4K3/b7/1p6/k2NR3","Nc3+",5],
+["8/8/7B/1R6/1K6/p7/k1p5/r6Q","Qd5+",5],
+["8/8/8/2Q5/2p5/NpP5/k7/2BK4","Qf2+",5],
+["8/8/8/3B4/8/4K2k/8/Q7","Kf4",5],
+["8/8/pp6/8/k7/1Rr5/B7/Q2K4","Qxc3",5],
+["1K6/2R4p/7k/8/8/R7/8/8","Rg3",5],
+["1N6/6K1/8/7k/NR6/8/8/8","Kf6",5],
+["1Q6/7p/3K3k/8/8/5N2/8/8","Qg8",5],
+["1R6/8/4B3/k2K4/8/8/8/3B4","Kc6",5],
+["1k6/7Q/1N1p4/K7/8/8/8/8","Ka6",5],
+["1k6/8/3K4/R7/7N/8/7N/8","Kc6",5],
+["1k6/p7/3R4/K7/2R5/8/8/8","Ka6",5],
+["1rk5/1bp5/p2p4/8/8/1Q3R2/8/1K6","Qe6+",5],
+["2K5/8/8/8/7Q/8/6pp/7k","Qe4",5],
+["2K5/k7/8/8/6N1/8/8/2BR4","Rd6",5],
+["2Q5/8/5P1k/8/8/8/6P1/5K2","Qg4",5],
+["2RK1k2/8/8/8/5B2/2Q5/8/8","Rc7",5],
+["2k5/8/4pK2/8/8/8/3R1Q2/8","Qb6",5],
+["3Q4/5B2/8/8/8/3K3k/R7/8","Qg8",5],
+["3Q4/8/8/3B3k/1K1R4/8/8/8","Qg8",5],
+["3Q4/8/8/8/8/2pB4/8/k2K4","Kc2",5],
+["3R4/8/8/B1K5/7k/3R4/8/8","Rg8",5],
+["3k1K2/2p5/1Q6/8/8/8/1R6/8","Qc6",5],
+["4Q3/8/8/8/p7/1pBK4/k1pP4/4N3","Qxa4+",5],
+["4R3/1KR5/7k/8/7B/8/8/8","Rg8",5],
+["4k3/1KP5/8/8/8/8/1Q1P4/8","Qf6",5],
+["5N2/8/1N6/8/R4K2/8/8/7k","Kg3",5],
+["5Q2/8/8/8/8/8/4K1p1/6Nk","Kf2",6],
+["5k1K/3ppbp1/5R2/2r5/1Q6/8/8/8","Qb8+",6],
+["6k1/3P4/2P5/3K4/7Q/8/8/8","Qe7",6],
+["7B/4R3/8/N7/7k/5K2/8/8","Re5",6],
+["7k/8/1R5n/7K/7Q/8/8/8","Kg6",6],
+["8/1np1Q1B1/8/k7/p7/3b4/5K2/1R6","Qxc7+",6],
+["8/2K4R/k7/8/4N3/8/8/3N4","Rh5",6],
+["8/2K4p/8/5r1k/8/1R5p/2BQ4/8","Bxf5",6],
+["8/2K5/6QP/8/4P2k/8/8/8","h7",6],
+["8/3N3k/3Q4/4Kp1p/6P1/8/8/1B6","Bxf5+",6],
+["8/3kp1K1/2p2p2/3PQ3/8/6B1/7N/8","Qc7+",6],
+["8/4NN2/8/2K2R2/k7/8/8/8","Rf3",6],
+["8/4Q3/3K3N/7k/8/8/4N3/8","Qg7",6],
+["8/4b3/7k/3N1pp1/8/4nN2/7K/Q7","Qh8+",6],
+["8/5R2/8/8/8/5NN1/3K4/k7","Kc2",6],
+["8/6BK/8/8/5RR1/8/7k/8","Rf3",6],
+["8/6K1/8/7k/8/7p/5B2/4Q3","Qg1",6],
+["8/7K/8/2QR4/B7/7k/8/8","Qf2",6],
+["8/7Q/8/1P6/2P5/3K4/8/k7","Kc2",6],
+["8/8/2K5/2B1RB2/6n1/7p/4b2p/7k","Be4+",6],
+["8/8/2K5/8/5P2/5P1k/8/2Q5","Qg1",6],
+["8/8/4Q3/5R2/8/8/p7/k4K2","Rf2",6],
+["8/8/4R3/2R2K2/7k/3B4/8/8","Re3",6],
+["8/8/4R3/7B/nb6/p1p5/1NK5/k7","Re1+",6],
+["8/8/8/3K4/8/3Q4/pp6/k7","Qd4",6],
+["8/8/8/3K4/p7/rp1N3R/kp6/b7","Nb4+",6],
+["8/8/8/8/8/1R4pk/8/2R3K1","Rb4",6],
+["8/8/p7/5Q2/k3B3/8/2K5/8","Qc5",6],
+["k7/1pK5/1p6/n4P2/8/4Q1P1/8/8","Qxb6",6],
+["k7/8/3B4/1K1R4/8/6B1/8/8","Kc6",6],
+["k7/8/3K4/8/8/8/3R4/3NN3","Kc7",6],
+["1K1k4/1pRp4/8/4n3/8/8/1Q6/6B1","Qxe5",6],
+["2K5/1n2k3/2p3B1/6p1/P1N5/8/8/3Q4","Qd7+",6],
+["2K5/7k/8/1R6/8/5B2/8/R7","Rg1",6],
+["4R3/7p/8/4K2k/4R3/8/8/8","Kf6",6],
+["4k3/2K3n1/2pp3N/8/8/B1Q4P/8/8","Qxg7",6],
+["4k3/P1r1pp2/8/B7/2N5/4KQ2/8/8","a8=Q+",6],
+["6Q1/2B2K2/8/8/6rk/7p/P6p/7N","Bd8+",6],
+["6Q1/3B4/5p2/7k/8/8/3K4/8","Bf5",6],
+["6R1/8/8/k7/p7/8/3K4/6R1","Rb1",6],
+["8/2Q5/8/7k/B3K3/2R5/8/8","Kf5",6],
+["8/4Npk1/2K1Q3/4N1p1/3b2n1/8/8/8","Qxf7+",6],
+["8/5QP1/8/6P1/8/8/4K2k/8","Kf2",6],
+["8/7k/4K3/3RR3/8/8/8/4B3","Kf7",6],
+["8/8/7k/B7/4R3/4R2K/8/8","Rg3",6],
+["8/8/8/8/1p2QR2/k7/3K4/8","Qb1",6],
+["8/K5Q1/8/1N6/7k/8/3N4/8","Ne4",6],
+["N2Nk2b/4pp1n/2K5/8/8/8/1Q6/8","Nc7+",6],
+["1b6/2P3P1/p1p5/kp6/6Q1/K7/3r4/8","Qb4+",6],
+["1k6/3pn3/1Kp3R1/2B5/8/8/4B3/8","Bxe7",6],
+["1k6/p6N/Q7/K7/1N6/8/8/8","Nd5",6],
+["2Q5/5pp1/3K2pk/4rb2/8/6P1/P7/8","Qh8+",6],
+["2k5/5n2/pb1Qp3/4N3/5P2/8/6B1/K7","Qd7+",7],
+["2k5/K1N1p3/2p5/8/8/3Q4/8/8","Ne6",7],
+["3kb3/5p2/2p2KnP/8/1Q6/5B2/8/6N1","Qb8+",7],
+["4r3/Q5p1/4R1pk/K6p/8/5b2/8/1B6","Rxg6+",7],
+["5K2/8/4R3/8/4B3/5p1k/5R2/8","Rg6",7],
+["5K2/p5R1/1rQ1B3/k7/1p6/2p5/b7/8","Rxa7+",7],
+["5Q2/6K1/8/8/R7/7p/6Bk/8","Qf2",7],
+["5k1r/4pp2/4p3/3bK2R/3B4/8/2Q5/8","Rxh8+",7],
+["6K1/1pq5/k7/BN2Q3/p7/3P4/8/8","Qxc7",7],
+["6k1/8/8/P5N1/8/K7/4Q3/6B1","Qe7",7],
+["7k/5ppp/4rR1b/1B6/K7/3R4/8/8","Rd8+",7],
+["8/2P3BN/8/4K2k/8/8/Q7/8","Kf5",7],
+["8/2Q5/6B1/8/5KRn/5p2/6p1/7k","Qc1+",7],
+["8/4Kp1p/7k/8/2N5/8/6Q1/8","Kf6",7],
+["8/5R2/1B6/8/8/5K1n/7k/4B3","Rh7",7],
+["8/6K1/8/8/8/5pRp/6R1/7k","Rf2",7],
+["8/6R1/8/p7/k7/2KN4/N7/8","Rg5",7],
+["8/7R/7R/8/5n2/5p1p/8/5K1k","Rxh3+",7],
+["8/8/4Rp1k/N4K2/8/6B1/8/8","Re7",7],
+["8/8/8/6Nb/6Q1/3K2pp/6pk/3Nr3","Nf3+",7],
+["8/8/8/8/7Q/p7/2p3N1/k1K5","Qc4",7],
+["8/8/Np6/1p6/kp1N2K1/2b5/1r6/5Q2","Qa1+",7],
+["8/R6K/1B6/7p/7k/R7/8/8","Kg6",7],
+["K7/8/8/5R2/8/7p/B4R2/7k","Rg5",7],
+["Q7/8/4P2N/2B5/1K6/8/7k/8","Bf2",7],
+["k1r5/1p1KB3/2p5/5N2/8/8/5QP1/8","Kxc8",7],
+["k7/7P/p7/P7/8/6K1/8/5Q2","Qf7",7],
+["k7/pbQ5/1pp5/2r3P1/8/6PK/8/8","Qd8+",7],
+["2K5/2B5/kp6/B2R4/8/8/8/8","Kb8",7],
+["2Q5/6K1/8/7k/3P4/8/B1N5/8","Ne3",7],
+["3N2Q1/3P3p/8/4Br1k/4K3/6p1/8/8","Kxf5",7],
+["4k3/4p3/8/1K6/5BB1/8/8/6R1","Be6",7],
+["8/8/3B2p1/8/7k/2R5/8/K3R3","Rg3",7],
+["B7/8/8/4K3/6pB/1R6/7k/8","Rb1",7],
+["k7/2p2R2/8/1N4K1/8/3N4/8/8","Nc5",7],
+["1Q4qk/1P3p1p/7K/8/8/8/6P1/8","Qxg8+",7],
+["1k6/p1p5/8/8/5Q1K/3B4/3R4/8","Ba6",7],
+["2K5/1P6/5Nbr/6p1/6pk/2B4p/7Q/8","Be1+",7],
+["4K3/2N4k/5pp1/8/8/8/8/2Q5","Kf7",7],
+["4k3/2p2N1N/2p5/4K3/8/8/8/1R6","Ke6",7],
+["5N2/8/8/Q1B4P/1K6/8/p7/k7","Kb3",7],
+["5R2/7p/4B3/7k/8/5R2/8/4K3","Rg8",7],
+["6B1/1N1r4/1Pp5/2K5/k1b1Q3/2p5/p7/8","Qxc4+",7],
+["6k1/3B1p1p/5p1Q/8/8/5K2/8/8","Bf5",7],
+["7k/7n/8/4K3/8/7B/6Q1/2R5","Rc7",7],
+["7n/7k/2P4P/8/K4Q2/8/8/8","Qf6",7],
+["8/4Q3/8/5p1k/8/7p/3K4/R7","Rg1",7],
+["8/8/1p6/k2P4/8/K7/6N1/1Q1B4","Be2",7],
+["k7/2p5/8/1K2B3/8/6B1/7R/8","Ka6",7],
+["2N3R1/1p6/8/k1K5/2p5/2p5/8/8","Nb6",7],
+["2R5/8/8/3Q4/5K2/6pr/4Bpbp/7k","Rc1+",7],
+["3N4/8/5K2/2Q5/7p/6Pk/8/4B3","Qf2",7],
+["7k/5p1r/1B5p/4K3/8/8/6Q1/8","Kf6",8],
+["8/1K6/3R4/k1p5/1p5Q/6B1/8/8","Qc4",8],
+["8/1R6/p7/8/k4K2/2p1R3/8/8","Re1",8],
+["8/2K5/k7/p1p5/7Q/8/B7/8","Qe4",8],
+["8/3B3k/4NK1p/8/8/7P/3Q4/8","Qg2",8],
+["8/5R2/8/kp6/2p2K2/8/8/1Q6","Rb7",8],
+["8/7k/5p2/3B1p2/1Q4R1/6K1/8/8","Qb1",8],
+["8/k1p5/P1p5/3n4/7K/4P3/8/2Q5","Qxc6",8],
+["B7/4n3/5p1p/7k/2N5/2Q3KP/8/8","Qxf6",8],
+["1k1NK3/1p6/3p4/8/Q7/8/8/8","Qd7",8],
+["1k6/1p1R4/2p5/2B5/4N3/8/6K1/8","Bb6",8],
+["2B2K2/8/8/1Q6/3N3P/8/5p2/6bk","Qf1",8],
+["2K5/kpN5/pp6/6B1/8/8/8/R7","Be3",8],
+["3k4/5B2/R1pp4/8/8/8/4R3/4K3","Ra7",8],
+["3k4/7K/1p1Bp3/8/B7/8/R7/8","Bc6",8],
+["3k4/8/nR6/3K4/8/8/4R3/5B2","Kd6",8],
+["4K3/6pk/6p1/8/5P2/8/3P4/4Q3","Kf7",8],
+["4Q1R1/8/8/8/6r1/K4bpp/5Bp1/7k","Qe1+",8],
+["5k1K/3B1pp1/5p2/8/7R/8/8/8","Re4",8],
+["7K/B7/8/4Q3/3R4/k7/2p5/8","Qb5",8],
+["8/8/3B4/1K1R4/5p1p/5R1p/7k/8","Rg5",8],
+["8/8/8/2QP4/5K2/pP6/pp6/k7","Qd4",8],
+["8/8/8/8/1Q1K4/p1p5/3R4/kn6","Rd1",8],
+["2B5/k7/2p5/2p5/4K3/2N5/P4Q2/8","Qb2",8],
+["2N4k/4Kp1p/6p1/8/8/8/7Q/8","Qh6",8],
+["2k5/p4Q2/8/3K4/3B4/8/1P6/1N6","Kc6",8],
+["2k5/p5N1/p1p2R2/2N5/8/K7/8/8","Nge6",8],
+["3k4/2pBp3/2p5/6K1/8/8/8/R3N3","Be6",8],
+["6k1/8/3N1p2/5b1N/8/2Q5/1K6/8","Qxf6",8],
+["8/6Q1/8/B6k/8/4n3/4K3/8","Bd8",8],
+["8/8/8/8/3K4/kBn5/3R4/8","Kc4",8],
+["8/k7/3P4/P1K5/8/8/6Q1/8","a6",8],
+["6Nk/6p1/3N1pp1/8/1K6/8/2Q5/8","Ne7",8],
+["7B/8/KR6/2p4Q/p7/k1p5/8/8","Qd1",8],
+["7k/6p1/5p1p/6P1/1K5P/8/8/3Q4","g6",8],
+["8/4n3/4Kbp1/5P1k/5Pp1/8/1Q6/8","Qxf6",8],
+["8/7B/2p5/2Q5/k7/3K4/b7/8","Kc3",8],
+["8/K1R5/8/B5Qp/5p2/5p1k/8/8","Rh7",8],
+["8/n7/2p5/p7/k2N4/2BB4/2K5/8","Kb2",8],
+["2N5/8/7k/4Q2p/K5pp/1P6/8/3B4","Bc2",8],
+["3kB2N/1K2n3/2P5/8/8/Q7/8/8","Bf7",8],
+["4K3/8/8/4P1Bk/6N1/8/4nQ2/8","Qf5",8],
+["8/3Q4/K7/8/8/ppB5/Np2P3/k7","Nb4",8],
+["8/8/4P3/6P1/4K2k/7p/6p1/1Q6","Kf4",8],
+["8/8/7k/2R2Bp1/5pp1/7B/8/5K2","Rc7",8],
+["8/Q7/5p2/6pk/P6p/5N2/2B5/5K2","Bf5",8],
+["4K3/k1P5/1p6/1rp2Q2/6P1/8/8/8","c8=Q",8],
+["6R1/2K5/6R1/2p5/k2B4/8/2p5/8","Rb6",8],
+["2n1k3/8/3Pp1p1/6B1/3Q4/1N6/8/4K3","Qg7",8],
+["3k2r1/8/2Kpp3/8/8/4R3/5Q2/8","Qf7",8]];
 'use strict';
 /* ============================== базовое ============================== */
 const FILES = 'abcdefgh';
@@ -2575,9 +3035,9 @@ const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 /* ============================== состояние ============================== */
 const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle'];
 const DEFAULTS = {
-  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false},
-  best:{}, levels:{memory:3, mental:4, puzzle:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
-  acc:{}, sq:{}, puzzles:{solved:0, tried:0}, cur:null, seenIntro:false
+  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1},
+  best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
+  acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false
 };
 const isObj = o => o && typeof o==='object' && !Array.isArray(o);
 const isCount = v => Number.isInteger(v) && v>=0 && v<1e9;
@@ -2594,14 +3054,17 @@ function sanitizeState(s){
   if(!(Number.isInteger(st.settings.level)&&st.settings.level>=1&&st.settings.level<=8)) st.settings.level=3;
   if(![0,2000,3000,4000,6000].includes(st.settings.pace)) st.settings.pace=3000;
   if(![0.8,1,1.2,1.4].includes(st.settings.rate)) st.settings.rate=1;
+  if(![1,2].includes(st.settings.pzKind)) st.settings.pzKind=1;
   if(isObj(s.best)) for(const k of DRILL_KEYS) if(isCount(s.best[k])) st.best[k]=s.best[k];
   if(isObj(s.levels)){
     if(isCount(s.levels.memory)) st.levels.memory=Math.min(20,Math.max(2,s.levels.memory));
     if(isCount(s.levels.mental)) st.levels.mental=Math.min(60,Math.max(2,s.levels.mental));
     if(isCount(s.levels.puzzle)) st.levels.puzzle=Math.min(8,Math.max(1,s.levels.puzzle));
+    if(isCount(s.levels.puzzle2)) st.levels.puzzle2=Math.min(8,Math.max(1,s.levels.puzzle2));
   }
   if(isObj(s.games)) for(const k of ['played','won','drawn','lost']) if(isCount(s.games[k])) st.games[k]=s.games[k];
   if(isObj(s.puzzles)) for(const k of ['solved','tried']) if(isCount(s.puzzles[k])) st.puzzles[k]=s.puzzles[k];
+  if(Array.isArray(s.m2seen)) st.m2seen=[...new Set(s.m2seen.filter(i=>Number.isInteger(i)&&i>=0&&i<MATE2.length))].slice(-200);
   if(Array.isArray(s.days)) st.days=s.days.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)).slice(-500);
   if(isObj(s.log)) for(const [d,v] of Object.entries(s.log)){
     if(!/^\d{4}-\d\d-\d\d$/.test(d)||!isObj(v)) continue;
@@ -3356,44 +3819,86 @@ function pieceListSpeech(g,color){
   const items=[]; for(const s of ALL_SQ){ const p=g.get(s); if(p&&p.color===color) items.push((p.type==='p'?PNAME[VL].p:PNAME[VL][p.type])+' '+sqSpeech(s)); }
   return items.join(', ');
 }
+/* ============================== слепые задачи: мат в 2 (готовый набор src/mate2.js) ============================== */
+function pickMate2(level){
+  let idx=MATE2.map((r,i)=>r[2]===level?i:-1).filter(i=>i>=0);
+  const fresh=idx.filter(i=>!S.m2seen.includes(i));
+  if(!fresh.length) S.m2seen=S.m2seen.filter(i=>MATE2[i][2]!==level); else idx=fresh;
+  if(!idx.length) return null;
+  const i=pick(idx); return {idx:i, fen:MATE2[i][0]+' w - - 0 1', key:MATE2[i][1], mates:[MATE2[i][1]]};
+}
+/* Главная линия для показа решения: ключ, самая упорная защита, мат */
+function mate2Line(fen,key){
+  const g=new Chess(fen); const out=[]; const k=g.move(key); if(!k) return [key]; out.push(k.san);
+  if(g.in_checkmate()) return out;
+  const r=toughestReply(g,()=>0); if(!r) return out; g.move(r); out.push(r.san);
+  const m=mateIn1(g)[0]; if(m) out.push(m.san);
+  return out;
+}
+function lineText(sans){ return sans.map((x,i)=>i%2===0?`${1+i/2}. ${nota(x)}`:nota(x)).join(' '); }
+
 function startPuzzle(){
-  const lvl=S.levels.puzzle; const pz=genMate(lvl);
-  if(!pz){ screen(`<div class="col">${topBar(t('Слепые задачи'))}<p>${t('Не получилось подобрать задачу. Попробуй ещё раз.')}</p><button class="btn primary wide" id="again">${t('Ещё раз')}</button></div>`); bindBack(); on('again','click',startPuzzle); return; }
-  const g=new Chess(pz.fen); let peeks=0, tries=0, done=false;
-  window.__vs.puzzle=pz;
+  const kind=S.settings.pzKind===2?2:1;
+  const lvlKey=kind===2?'puzzle2':'puzzle'; const lvl=S.levels[lvlKey];
+  const pz=kind===2?pickMate2(lvl):genMate(lvl);
+  const kindSeg=`<div class="seg" id="pk" style="margin-bottom:10px">${[[1,'Мат в 1 ход'],[2,'Мат в 2 хода']].map(([k,x])=>`<button data-k="${k}" class="${kind===k?'on':''}">${t(x)}</button>`).join('')}</div>`;
+  let abandon=()=>{};
+  const bindKind=()=>$$('#pk button').forEach(b=>{ b.onclick=()=>{ if(+b.dataset.k===kind) return; abandon(); S.settings.pzKind=+b.dataset.k; save(); startPuzzle(); }; });
+  if(!pz){ screen(`<div class="col">${topBar(t('Слепые задачи'))}${kindSeg}<p>${t('Не получилось подобрать задачу. Попробуй ещё раз.')}</p><button class="btn primary wide" id="again">${t('Ещё раз')}</button></div>`); bindBack(); bindKind(); on('again','click',startPuzzle); return; }
+  const g=new Chess(pz.fen); let peeks=0, tries=0, done=false, phase=1; const line=[];
+  // ушёл в другой вид задач после попыток или подсмотра — задача считается нерешённой (иначе пропуск бесплатный)
+  abandon=()=>{ if(done||(!tries&&!peeks)) return; done=true; S.puzzles.tried++; recAcc('puzzle',false); S.levels[lvlKey]=Math.max(1,lvl-1); if(kind===2) S.m2seen=S.m2seen.filter(i=>i!==pz.idx).concat(pz.idx).slice(-200); save(); };
+  window.__vs.puzzle=pz; window.__vs.pzGame=g;
   screen(`<div class="col">${topBar(t('Слепые задачи'),`<span class="pill">${t('уровень {n}',{n:lvl})}</span>`)}
-    <p class="muted">${t('Расставь фигуры в голове. Белые начинают и ставят мат в 1 ход.')}</p>
+    ${kindSeg}
+    <p class="muted">${kind===2?t('Расставь фигуры в голове. Белые начинают и ставят мат в 2 хода: найди первый ход — за чёрных ответит приложение.'):t('Расставь фигуры в голове. Белые начинают и ставят мат в 1 ход.')}</p>
     <div class="card plist"><div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div></div>
+    <div class="card pzline" id="pzline" hidden></div>
     <div id="pzv"><div class="hidden-board slim">${t('Доска спрятана.')}<br>${t('Представь позицию.')}</div></div>
-    <div class="status" id="status" aria-live="polite">${t('Твой ход: найди мат')}</div>
+    <div class="status" id="status" aria-live="polite">${kind===2?t('Первый ход: после него мат неизбежен'):t('Твой ход: найди мат')}</div>
     ${moveInputHTML()}
     <div class="tools"><button class="btn sm" id="peek">👁 ${t('Подсмотреть (3 с)')}</button><button class="btn sm" id="rep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm ghost" id="skip" style="grid-column:span 2">${t('Показать решение')}</button></div></div>`);
-  bindBack();
+  bindBack(); bindKind();
   const setStatus=x=>{ $('#status').textContent=x; };
-  const readOut=()=>speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Мат в один ход.'),true);
+  const showLine=()=>{ const el=$('#pzline'); el.hidden=!line.length; el.textContent=line.length?t('Ходы: {m}',{m:lineText(line)}):''; };
+  const readOut=()=>speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+(kind===2&&phase===1?tv('Мат в два хода.'):tv('Мат в один ход.')),true);
   if(S.settings.voice) later(readOut,300);
   function finish(ok,mv){
     done=true; S.puzzles.tried++; recAcc('puzzle',ok);
-    if(ok){ S.puzzles.solved++; S.levels.puzzle=Math.min(8,lvl+(tries===0&&peeks===0?1:0)); S.best.puzzle=Math.max(S.best.puzzle||0,lvl); }
-    else S.levels.puzzle=Math.max(1,lvl-1);
+    if(ok){ S.puzzles.solved++; S.levels[lvlKey]=Math.min(8,lvl+(tries===0&&peeks===0?1:0)); if(kind===1) S.best.puzzle=Math.max(S.best.puzzle||0,lvl); }
+    else S.levels[lvlKey]=Math.max(1,lvl-1);
+    if(kind===2) S.m2seen=S.m2seen.filter(i=>i!==pz.idx).concat(pz.idx).slice(-200);
     logDone('puzzle');
     const hl={}; if(mv){ hl[mv.from]='last'; hl[mv.to]='last'; }
     $('#pzv').innerHTML=boardHTML({get:getterFromGame(g),hl});
-    setStatus(ok?t('Мат! Решено.')+(peeks?' '+t('Подсмотров: {n}',{n:peeks}):''):t('Решение: {m}',{m:pz.mates.map(nota).join(t(' или '))}));
-    speak(ok?tv('Мат!'):tv('Решение: ')+sanSpeechIn(VL,pz.mates[0]));
+    // решение — от того, что уже сыграно на доске (ответ чёрных случайный из равных), иначе — главная линия
+    const solLine=kind!==2?null:phase===2?line.concat(mateIn1(g).slice(0,1).map(m=>m.san)):mate2Line(pz.fen,pz.key);
+    const sol=kind===2?lineText(solLine):pz.mates.map(nota).join(t(' или '));
+    if(ok&&kind===2){ line.push(mv.san); showLine(); }
+    setStatus(ok?t('Мат! Решено.')+(peeks?' '+t('Подсмотров: {n}',{n:peeks}):''):t('Решение: {m}',{m:sol}));
+    speak(ok?tv('Мат!'):tv('Решение: ')+(kind===2?solLine.map(x=>sanSpeechIn(VL,x)).join(', '):sanSpeechIn(VL,pz.mates[0])));
     $('#kp').style.display='none'; $('.inputrow').style.display='none'; $('.tools').style.display='none';
     $('#pzv').insertAdjacentHTML('afterend',`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="again">${t('Следующая задача')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div>`);
     on('again','click',startPuzzle); on('hm','click',home);
   }
+  function miss(text,say){ tries++; setStatus(text); speak(say); if(tries>=3) finish(false,null); }
   bindMoveInput({
     g:()=>g, canMove:()=>!done, setStatus,
-    onError:x=>{ tries++; setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет')); },
+    onError:x=>miss(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x}),tv('Такого хода нет')),
     onMove:mv=>{
       const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
-      if(res&&g.in_checkmate()){ finish(true,res); return; }
-      if(res) g.undo();
-      tries++; setStatus(t('Ход {m} возможен, но это не мат. Попробуй ещё.',{m:nota(mv.san)})); speak(tv('Не мат'));
-      if(tries>=3) finish(false,null);
+      if(!res){ miss(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:nota(mv.san)}),tv('Такого хода нет')); return; }
+      if(g.in_checkmate()){ finish(true,res); return; }
+      if(kind===2&&phase===1&&forcedMateAfter(g)){
+        const r=toughestReply(g); g.move(r); line.push(res.san,r.san); phase=2; showLine();
+        $('.plist').innerHTML=`<div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div>`;
+        setStatus(t('Верно! Чёрные ответили {m}. Теперь мат в 1 ход.',{m:nota(r.san)}));
+        speak(tv('Верно. Чёрные: ')+sanSpeechIn(VL,r.san)+'. '+tv('Мат в один ход.'));
+        return;
+      }
+      g.undo();
+      if(kind===2&&phase===1) miss(t('Ход {m} возможен, но у чёрных есть защита. Ищи ход сильнее.',{m:nota(res.san)}),tv('Есть защита'));
+      else miss(t('Ход {m} возможен, но это не мат. Попробуй ещё.',{m:nota(res.san)}),tv('Не мат'));
     }
   });
   on('peek','click',()=>{
@@ -3680,7 +4185,7 @@ function home(){
 }
 
 /* экспорт для тестов */
-window.__vs={matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 applyLang();
 home();
 hit('open');
