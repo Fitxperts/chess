@@ -29,7 +29,8 @@ log = logging.getLogger('chess')
 
 ROOT = Path(__file__).resolve().parent
 LINK = os.environ.get('PUBLIC_URL') or 'https://chess.fitxperts.online'
-SF_ORIGIN = 'https://cdn.jsdelivr.net'
+
+SF_CACHE = 'public, max-age=604800'  # файлы движка меняются только с версией
 
 # Статика рядом со страницей: путь -> (файл, тип, кэш)
 STATIC = {
@@ -41,7 +42,15 @@ STATIC = {
     '/og.png': ('public/og.png', 'image/png', 'public, max-age=86400'),
     '/robots.txt': ('public/robots.txt', 'text/plain; charset=utf-8', 'public, max-age=3600'),
     '/delete-data': ('public/delete-data.html', 'text/html; charset=utf-8', 'no-cache'),
+    # Stockfish 10 (GPL-3, исходник — public/stockfish/SOURCE.txt): свой сервер вместо CDN
+    '/stockfish/stockfish.js': ('public/stockfish/stockfish.js', 'text/javascript; charset=utf-8', SF_CACHE),
+    '/stockfish/stockfish.wasm.js': ('public/stockfish/stockfish.wasm.js', 'text/javascript; charset=utf-8', SF_CACHE),
+    '/stockfish/stockfish.wasm': ('public/stockfish/stockfish.wasm', 'application/wasm', SF_CACHE),
+    '/stockfish/Copying.txt': ('public/stockfish/Copying.txt', 'text/plain; charset=utf-8', 'public, max-age=86400'),
+    '/stockfish/SOURCE.txt': ('public/stockfish/SOURCE.txt', 'text/plain; charset=utf-8', 'public, max-age=86400'),
 }
+# Сжимаем текст больше 1 КБ (Stockfish asm.js: 1,5 МБ → ~300 КБ)
+GZIP_TYPES = ('text/', 'application/manifest+json', 'image/svg+xml', 'application/wasm')
 
 EVENTS = frozenset({'open', 'color', 'diag', 'knight', 'attack', 'coords', 'memory', 'mental', 'puzzle', 'game'})
 DRILLS = EVENTS - {'open', 'game'}
@@ -72,20 +81,30 @@ def inline_script_hashes(html: bytes) -> list[str]:
 
 
 def build_csp(html: bytes) -> str:
-    scripts = ' '.join(["'self'", *inline_script_hashes(html), SF_ORIGIN])
+    scripts = ' '.join(["'self'", *inline_script_hashes(html)])
     return '; '.join([
         "default-src 'self'",
         f'script-src {scripts}',
-        "worker-src 'self' blob:",
+        "worker-src 'self'",
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data:",
-        f"connect-src 'self' {SF_ORIGIN}",
+        "connect-src 'self'",
         "manifest-src 'self'",
         "base-uri 'none'",
         "form-action 'none'",
         "object-src 'none'",
         "frame-ancestors 'none'",
     ])
+
+
+def accepts_gzip(header: str) -> bool:
+    """Клиент принимает gzip: есть `gzip` или `x-gzip` без `q=0`."""
+    for part in header.lower().split(','):
+        name, _, params = part.strip().partition(';')
+        if name.strip() in ('gzip', 'x-gzip'):
+            q = params.replace(' ', '')
+            return not re.fullmatch(r'q=0(\.0*)?', q)
+    return False
 
 
 def _ints(d: object) -> dict[str, int]:
@@ -301,6 +320,8 @@ class App:
         self.metrics = Metrics((data_dir / 'metrics.json') if data_dir else None)
         self.limit = RateLimit(RATE_PER_MIN)
         self.static = {p: _read(root / rel, required=False) for p, (rel, _, _) in STATIC.items()}
+        self.static_gz = {p: gzip.compress(b, 6) for p, b in self.static.items()
+                          if len(b) > 1024 and STATIC[p][1].startswith(GZIP_TYPES)}
 
     @property
     def ready(self) -> bool:
@@ -360,13 +381,18 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
                     return
                 extra = {'Content-Security-Policy': app.csp, 'Vary': 'Accept-Encoding'}
                 body = app.page
-                if 'gzip' in self.headers.get('Accept-Encoding', ''):
+                if accepts_gzip(self.headers.get('Accept-Encoding', '')):
                     extra['Content-Encoding'] = 'gzip'
                     body = app.page_gz
                 self._send(200, body, 'text/html; charset=utf-8', 'no-cache', extra)
             elif path in STATIC and app.static.get(path):
                 _, ctype, cache = STATIC[path]
-                self._send(200, app.static[path], ctype, cache)
+                body, extra = app.static[path], {}
+                if path in app.static_gz:
+                    extra['Vary'] = 'Accept-Encoding'
+                    if accepts_gzip(self.headers.get('Accept-Encoding', '')):
+                        body, extra['Content-Encoding'] = app.static_gz[path], 'gzip'
+                self._send(200, body, ctype, cache, extra)
             else:
                 self._not_found()
 

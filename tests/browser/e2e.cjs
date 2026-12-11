@@ -1,5 +1,5 @@
 // Прогон всех режимов в браузере через настоящий serve.py (с CSP), телефон 390×844.
-// Запуск: node tests/browser/e2e.cjs   (нужны playwright и stockfish.js@10.0.2 из package.json)
+// Запуск: node tests/browser/e2e.cjs   (нужен playwright из package.json; Stockfish отдаёт сам serve.py)
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -7,7 +7,6 @@ const fs = require('fs');
 const os = require('os');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SF = process.env.STOCKFISH_JS || path.join(ROOT, 'node_modules/stockfish.js/stockfish.js');
 const SHOTS = process.env.SHOTS || '';
 const PORT = 18000 + Math.floor(Math.random() * 2000);
 let failed = 0;
@@ -29,12 +28,11 @@ async function waitUp(url) {
   try {
     await waitUp(base + '/health');
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU' });
-    if (fs.existsSync(SF)) await ctx.route('**/stockfish.js', r => r.fulfill({ path: SF, contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
-    else console.log('  (stockfish.js нет локально — уровни 3+ проверяются на встроенном движке)');
-    await ctx.route('**/stockfish.wasm', r => r.abort());
+    const external = [];
+    ctx.on('request', r => { const u = new URL(r.url()); if (!['127.0.0.1', 'localhost'].includes(u.hostname) && u.protocol !== 'data:' && u.protocol !== 'blob:') external.push(u.host); });
     const page = await ctx.newPage();
     const errs = [];
-    page.on('console', m => { if (m.type() === 'error' && !/stockfish\.wasm|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
     page.on('pageerror', e => errs.push('PAGEERR ' + e));
     const shot = async n => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, n + '.png'), fullPage: true }); };
 
@@ -138,7 +136,7 @@ async function waitUp(url) {
     const eng = await page.evaluate(() => [window.__vs.Engine.ready, window.__vs.Engine.failed]);
     const lm = await page.textContent('.lastmove');
     ok(/[a-h1-8]/.test(lm), `движок сделал первый ход: ${lm} (stockfish ready=${eng[0]} failed=${eng[1]})`);
-    if (fs.existsSync(SF)) ok(eng[0] && !eng[1], 'Stockfish загрузился под CSP');
+    ok(eng[0] && !eng[1], 'Stockfish (WASM) со своего сервера загрузился под CSP');
     await shot('game-blind');
 
     // прогресс: карта слабых полей появилась после координат
@@ -189,6 +187,22 @@ async function waitUp(url) {
     await ctx2.setOffline(true);
     await p2.reload(); await p2.waitForTimeout(400);
     ok(await p2.locator('.step').count() === 9, 'PWA: без сети открывается и работает');
+    // WASM не скачался — движок сам переходит на asm.js
+    const ctx3 = await browser.newContext({ serviceWorkers: 'block' });
+    await ctx3.route('**/stockfish.wasm', r => r.abort());
+    const p3 = await ctx3.newPage(); await p3.goto(base + '/');
+    const fb = await p3.evaluate(async () => { const E = window.__vs.Engine; E.init(); for (let i = 0; i < 300 && !E.ready && !E.failed; i++) await new Promise(r => setTimeout(r, 100)); return [E.ready, E.failed, E.asm]; });
+    ok(fb[0] && !fb[1] && fb[2], 'Stockfish: без .wasm перешёл на asm.js ' + JSON.stringify(fb));
+    await ctx3.close();
+    // Stockfish офлайн: первая партия кладёт движок в кэш, без сети он грузится оттуда
+    await ctx2.setOffline(false); await p2.reload(); await p2.waitForTimeout(300);
+    const sfOn = await p2.evaluate(async () => { const E = window.__vs.Engine; E.init(); for (let i = 0; i < 100 && !E.ready && !E.failed; i++) await new Promise(r => setTimeout(r, 100)); return E.ready && !E.failed; });
+    ok(sfOn, 'Stockfish: загрузился в чистом браузере');
+    const cached = await p2.evaluate(async () => { for (let i = 0; i < 100; i++) { const c = await caches.open('vslepuyu-v5'); if (await c.match('/stockfish/stockfish.wasm') && await c.match('/stockfish/stockfish.wasm.js')) return true; await new Promise(r => setTimeout(r, 100)); } return false; });
+    ok(cached, 'Stockfish: движок (wasm.js + wasm) в офлайн-кэше');
+    await ctx2.setOffline(true); await p2.reload(); await p2.waitForTimeout(300);
+    const sfOff = await p2.evaluate(async () => { const E = window.__vs.Engine; E.init(); for (let i = 0; i < 100 && !E.ready && !E.failed; i++) await new Promise(r => setTimeout(r, 100)); return E.ready && !E.failed && await E.best('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', 20, 200); });
+    ok(typeof sfOff === 'string' && /^[a-h][1-8]/.test(sfOff), 'Stockfish без сети: из кэша, ответ ' + sfOff);
     await ctx2.setOffline(false);
     const man = await p2.evaluate(() => fetch('/manifest.webmanifest').then(r => r.json()));
     ok(man.icons.length >= 2 && man.display === 'standalone', 'PWA: манифест с иконками');
@@ -197,6 +211,9 @@ async function waitUp(url) {
     const m = await (await fetch(base + '/metrics')).json();
     ok(m.opens_total >= 1 && m.games_total >= 1 && m.drills_total >= 3, 'счётчики получили события: ' + JSON.stringify(m));
     ok(errs.length === 0, 'ошибок в консоли нет ' + errs.join(' | '));
+    ok(external.length === 0, 'нет запросов на чужие сайты ' + [...new Set(external)].join(', '));
+    const sfh = await fetch(base + '/stockfish/stockfish.wasm', { headers: { 'Accept-Encoding': 'gzip' } });
+    ok(sfh.ok && sfh.headers.get('content-type') === 'application/wasm', 'сервер отдаёт stockfish.wasm (' + sfh.headers.get('content-type') + ')');
   } catch (e) {
     failed++; console.log('  FAIL ' + (e && e.stack || e));
   } finally {

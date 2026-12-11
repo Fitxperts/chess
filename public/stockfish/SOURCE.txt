@@ -1,0 +1,9 @@
+Stockfish 10 for the browser (stockfish.js 10.0.2), GNU GPL v3 — see Copying.txt.
+
+These files are unmodified copies of the npm package stockfish.js@10.0.2.
+Source code: https://github.com/niklasf/stockfish.js/tree/v10.0.2
+Upstream engine: https://github.com/official-stockfish/Stockfish
+npm package: https://www.npmjs.com/package/stockfish.js/v/10.0.2
+
+The engine runs in a separate Web Worker; the rest of the site talks to it only
+through UCI text messages and is not a derivative work of it.

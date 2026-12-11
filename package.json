@@ -3,7 +3,6 @@
   "private": true,
   "description": "Браузерные проверки тренажёра «Вслепую». На сервере не нужен.",
   "devDependencies": {
-    "playwright": "1.63.0",
-    "stockfish.js": "10.0.2"
+    "playwright": "1.63.0"
   }
 }

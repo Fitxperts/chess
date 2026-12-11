@@ -53,7 +53,7 @@ def test_claims_match_code():
         section = PAGE.split(f'<section id="{lang}"', 1)[1].split('</section>', 1)[0]
         assert re.findall(r'(\d+) (?:дней|kun|days)', section) == [days.group(1)] * 2, f'{lang}: срок отпечатка не совпадает с кодом'
     assert "localStorage.setItem('vslepuyu_uid'" in APP
-    assert 'SpeechRecognition' in APP and 'cdn.jsdelivr.net' in APP
+    assert 'SpeechRecognition' in APP and "'/stockfish/stockfish.wasm.js'" in APP and 'jsdelivr' not in APP + PAGE
 
 
 def test_settings_link_and_offline_copy():
