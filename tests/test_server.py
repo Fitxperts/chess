@@ -58,7 +58,7 @@ def test_home_has_security_headers_and_gzip(srv):
     assert code == 200 and h['Content-Type'].startswith('text/html')
     assert b'</html>' in body
     csp = h['Content-Security-Policy']
-    assert "frame-ancestors 'none'" in csp and "'unsafe-inline'" not in csp.split('script-src')[1].split(';')[0]
+    assert 'frame-ancestors https://web.telegram.org' in csp and "'unsafe-inline'" not in csp.split('script-src')[1].split(';')[0]
     assert h['X-Content-Type-Options'] == 'nosniff'
     code, h, gz = get(base + '/', {'Accept-Encoding': 'gzip'})
     assert h.get('Content-Encoding') == 'gzip' and len(gz) < len(body)
@@ -249,7 +249,8 @@ def test_stockfish_served_from_own_server(srv):
 def test_csp_has_no_third_party_hosts(srv):
     base, _ = srv
     csp = get(base + '/')[1]['Content-Security-Policy']
-    assert 'http' not in csp and 'blob:' not in csp and '*' not in csp
+    loading = csp.replace('frame-ancestors https://web.telegram.org', '')  # кто может встроить страницу, а не что она грузит
+    assert 'http' not in loading and 'blob:' not in csp and '*' not in csp
 
 
 @pytest.mark.parametrize('header,ok', [('gzip', True), ('gzip, deflate, br', True), ('x-gzip', True), ('br;q=1, gzip;q=0.5', True),

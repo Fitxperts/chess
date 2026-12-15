@@ -570,7 +570,10 @@ en: {
 "Сегодня {d} из {n}": "Today {d} of {n}",
 "Шахматы без доски — в голове": "Chess without a board — in your head",
 "на скорость": "against the clock",
-"пока пусто": "nothing yet"
+"пока пусто": "nothing yet",
+"Отправить задачу другу": "Send this puzzle to a friend",
+"Реши задачу вслепую — сможешь?": "Solve this puzzle blindfold — can you?",
+"Ход текстом или микрофоном клавиатуры: «конь эф три»": "Type a move or use the keyboard mic: “knight f three”"
 },
 uz: {
 "Вслепую — тренажёр шахмат без доски": "Vslepuyu — taxtasiz shaxmat trenajyori",
@@ -1141,6 +1144,9 @@ uz: {
 "Сегодня {d} из {n}": "Bugun {n} tadan {d}",
 "Шахматы без доски — в голове": "Taxtasiz shaxmat — xayolda",
 "на скорость": "tezlikka",
-"пока пусто": "hozircha bo'sh"
+"пока пусто": "hozircha bo'sh",
+"Отправить задачу другу": "Masalani do'stga yuborish",
+"Реши задачу вслепую — сможешь?": "Masalani ko'r-ko'rona yech — uddalaysanmi?",
+"Ход текстом или микрофоном клавиатуры: «конь эф три»": "Yurishni yoz yoki klaviatura mikrofonidan ayt: «ot ef uch»"
 }
 };

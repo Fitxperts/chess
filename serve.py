@@ -61,8 +61,10 @@ for _sec in PUZZLE_SECTIONS:
 # Сжимаем текст больше 1 КБ (Stockfish asm.js: 1,5 МБ → ~300 КБ)
 GZIP_TYPES = ('text/', 'application/manifest+json', 'application/json', 'image/svg+xml', 'application/wasm')
 
-EVENTS = frozenset({'open', 'color', 'diag', 'knight', 'attack', 'coords', 'memory', 'mental', 'puzzle', 'game', 'cat', 'storm'})
-DRILLS = EVENTS - {'open', 'game'}
+FRAME_ANCESTORS = 'https://web.telegram.org'
+
+EVENTS = frozenset({'open', 'color', 'diag', 'knight', 'attack', 'coords', 'memory', 'mental', 'puzzle', 'game', 'cat', 'storm', 'tg'})
+DRILLS = EVENTS - {'open', 'game', 'tg'}
 UID_RE = re.compile(r'[A-Za-z0-9_-]{8,40}')
 DAY_RE = re.compile(r'\d{4}-\d\d-\d\d')
 MAX_BODY = 512
@@ -102,7 +104,8 @@ def build_csp(html: bytes) -> str:
         "base-uri 'none'",
         "form-action 'none'",
         "object-src 'none'",
-        "frame-ancestors 'none'",
+        # встраивать можно только Telegram Web (Mini App открывается там в iframe); остальным — нельзя
+        f'frame-ancestors {FRAME_ANCESTORS}',
     ])
 
 
@@ -229,6 +232,7 @@ class Metrics:
             return {
                 'opens_total': self.totals.get('open', 0),
                 'opens_7d': week_sum({'open'}),
+                'telegram_opens_total': self.totals.get('tg', 0),
                 'drills_total': sum(v for k, v in self.totals.items() if k in DRILLS),
                 'drills_7d': week_sum(DRILLS),
                 'games_total': self.totals.get('game', 0),
@@ -365,7 +369,6 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
             self.send_header('Permissions-Policy', 'microphone=(self), camera=(), geolocation=()')
-            self.send_header('X-Frame-Options', 'DENY')
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
             self.end_headers()
@@ -485,6 +488,12 @@ def main() -> None:
         threading.Thread(target=srv.shutdown, daemon=True).start()
 
     threading.Thread(target=flusher, daemon=True).start()
+    token = os.environ.get('BOT_TOKEN', '').strip()
+    if token:
+        import tgbot
+        bot = tgbot.Bot(token, LINK, ROOT / 'public' / 'puzzles')
+        threading.Thread(target=bot.run, args=(stop,), daemon=True, name='bot').start()
+        log.info('бот Telegram запущен')
     signal.signal(signal.SIGTERM, on_term)
     log.info('«Вслепую» слушает %s:%s', srv.server_address[0], port)
     try:

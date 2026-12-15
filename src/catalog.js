@@ -357,10 +357,11 @@ function puzzlePlayer(item,ctx,nav){
     render();
     const sol=lineFrom(item);
     setStatus(solved?(status===1?t('Решено с первого раза!'):t('Решено.'))+(item.gen?'':' '+t('Рейтинг: {r}',{r:S.prating})):t('Решение: {m}',{m:sol}));
-    speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.'));
+    speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.')); tgHaptic(solved?'ok':'bad');
     $('#mi').style.display='none'; $('.tools').style.display='none'; $('#sol').style.display='none';
-    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>`;
+    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>${ctx.sec&&!item.gen?`<button class="linkbtn" id="shz">${t('Отправить задачу другу')}</button>`:''}`;
     on('nx2','click',nav.next); on('bk2','click',nav.back);
+    on('shz','click',()=>shareLink(t('Реши задачу вслепую — сможешь?'),'?open=pz.'+ctx.sec+'.'+ctx.tid+'.'+item.id));
   }
   function lineFrom(it){ const gg=new Chess(it.fen+' 0 1'); const out=[]; it.moves.forEach((u,k)=>{ const r=uciMove(gg,u); if(r&&!(it.pre&&k===0)) out.push(nota(r.san)); }); return out.join(' '); }
   bindMoveInput({ g:()=>g, canMove:()=>!done&&!busy, setStatus, onError:x=>{ errors++; info(); setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет')); }, onMove:mv=>try_(mv) });
@@ -518,7 +519,7 @@ function stormRun(pool){
     render(); setStatus(`${sideName(me)} ${t('ходят')}.`);
     if(blind) speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Последний ход: ')+sanSpeechIn(VL,lastMv.san),true);
   }
-  function miss(){ errors++; combo=0; hud(); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
+  function miss(){ errors++; combo=0; hud(); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
   function tap(s){ if(busy||over) return; const p=g.get(s);
     if(sel&&sel!==s){ const c=g.moves({verbose:true}).filter(m=>m.from===sel&&m.to===s); if(c.length){ const e=item.moves[idx]; try_({from:sel,to:s,promotion:c.length>1?((e.slice(0,4)===sel+s&&e[4])||'q'):c[0].promotion}); return; } }
     sel=p&&p.color===me?s:null; render(); }
@@ -528,7 +529,7 @@ function stormRun(pool){
     const u=r.from+r.to+(r.promotion||''); const e=item.moves[idx]; const last=idx>=item.moves.length-1;
     if(!(u===e||(last&&g.in_checkmate()))){ g.undo(); miss(); return; }
     lastMv=r; idx++;
-    if(idx>=item.moves.length||g.in_checkmate()){ score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
+    if(idx>=item.moves.length||g.in_checkmate()){ tgHaptic('ok'); score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
     busy=true; render(); later(()=>{ lastMv=uciMove(g,item.moves[idx]); idx++; busy=false; render(); if(blind) speak(sanSpeechIn(VL,lastMv.san)); },300);
   }
   function end(){

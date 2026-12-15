@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = (ROOT / 'src' / 'app.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'catalog.js').read_text(encoding='utf-8')
+APP = (ROOT / 'src' / 'app.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'catalog.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'tg.js').read_text(encoding='utf-8')
 I18N = (ROOT / 'src' / 'i18n.js').read_text(encoding='utf-8')
 CYR = re.compile('[А-Яа-яЁё]')
 

@@ -83,7 +83,8 @@ function save(){ try{ localStorage.setItem('vslepuyu_v1', JSON.stringify(S)); }c
 /* ============================== язык ============================== */
 const LANGS = [['ru','Русский'],['en','English'],['uz','Oʻzbekcha']];
 function detectLang(){
-  const l=((navigator.languages&&navigator.languages[0])||navigator.language||'ru').toLowerCase();
+  const fromLink=linkLang(); if(fromLink) return fromLink;
+  const l=(TG.lang||(navigator.languages&&navigator.languages[0])||navigator.language||'ru').toLowerCase();
   if(l.startsWith('uz')) return 'uz';
   if(/^(ru|uk|be|kk|ky|tg|hy|az)/.test(l)) return 'ru';
   return 'en';
@@ -177,7 +178,7 @@ function resetScreen(){
   document.onkeydown=null;
   window.scrollTo(0,0);
 }
-function screen(html,cls){ resetScreen(); app.className=cls||''; app.innerHTML=html; }
+function screen(html,cls){ resetScreen(); app.className=cls||''; app.innerHTML=html; tgAfterScreen(); }
 function on(id,ev,fn){ const el=document.getElementById(id); if(el) el.addEventListener(ev,fn); return el; }
 function topBar(title,right=''){ return `<div class="top"><button class="back" id="back" aria-label="${t('Назад')}">← ${t('Назад')}</button><div class="spacer"></div>${right}</div><h2>${title}</h2>`; }
 function bindBack(fn){ on('back','click',fn||home); }
@@ -198,6 +199,13 @@ function keyOptions(container){
     const n=+e.key; if(!(n>=1&&n<=9)) return;
     const b=container.querySelectorAll('.opts .btn')[n-1]; if(b&&!b.disabled){ e.preventDefault(); b.click(); }
   };
+}
+async function shareLink(text,path){
+  const url=(/^https?:/.test(location.protocol)?location.origin:'https://chess.fitxperts.online')+'/'+path;
+  try{
+    if(navigator.share){ await navigator.share({title:t('Вслепую'),text,url}); return; }
+    await navigator.clipboard.writeText(text+' '+url); toast(t('Скопировано — вставь в чат'));
+  }catch(e){ if(e&&e.name!=='AbortError') toast(t('Не получилось поделиться')); }
 }
 async function share(text){
   const url=location.origin&&/^https?:/.test(location.protocol)?location.origin+'/':'https://chess.fitxperts.online/';
@@ -374,7 +382,7 @@ function startSprint(key){
     const ok=v===q.answer; recAcc(key,ok); if(q.sq) recSq(q.sq,ok);
     if(ok){ score++; $('#sc').textContent=score; btn.classList.add('ok'); later(next,220); }
     else{
-      wrong++; $('#wr').textContent=wrong; btn.classList.add('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
+      wrong++; $('#wr').textContent=wrong; btn.classList.add('bad'); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
       qa.querySelector(`.btn[data-v="${q.answer}"]`).classList.add('ok');
       $('#fb').className='fb bad'; $('#fb').textContent=q.explain;
       $('#ex').innerHTML=boardHTML(Object.assign({small:true},q.board));
@@ -410,7 +418,7 @@ function startCoords(){
     const el=e.target.closest('[data-sq]'); if(!el||locked) return;
     const s=el.dataset.sq; const ok=s===target; locked=true; recAcc('coords',ok); recSq(target,ok);
     if(ok){ score++; $('#sc').textContent=score; draw({[s]:'hlok'}); later(next,160); }
-    else { wrong++; $('#wr').textContent=wrong; draw({[s]:'hlbad',[target]:'hlok'}); try{navigator.vibrate&&navigator.vibrate(60)}catch(err){ /* нет вибро */ } later(next,700); }
+    else { wrong++; $('#wr').textContent=wrong; draw({[s]:'hlbad',[target]:'hlok'}); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(err){ /* нет вибро */ } later(next,700); }
   }
   on('c_show','change',e=>{ st.coordsShow=e.target.checked; save(); draw(); });
   on('c_flip','change',e=>{ st.coordsFlip=e.target.checked; save(); draw(); });
@@ -464,7 +472,7 @@ function runQuiz(container, qs, accKey, onDone){
       container.querySelectorAll('.opts .btn').forEach(x=>{ x.disabled=true; });
       const ok=b.dataset.v===q.answer; recAcc(accKey,ok);
       if(ok){ correct++; b.classList.add('ok'); marks[q.sq]='hlok'; }
-      else { b.classList.add('bad'); container.querySelectorAll('.opts .btn').forEach(x=>{ if(x.dataset.v===q.answer) x.classList.add('ok'); }); marks[q.sq]='hlbad'; try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } }
+      else { b.classList.add('bad'); container.querySelectorAll('.opts .btn').forEach(x=>{ if(x.dataset.v===q.answer) x.classList.add('ok'); }); marks[q.sq]='hlbad'; tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } }
       const fb=$('#fb'); fb.className='fb '+(ok?'ok':'bad'); fb.textContent=ok?t('Верно'):q.explain;
       i++; later(show, ok?700:1600);
     }; });
@@ -763,7 +771,7 @@ function bindMoveInput(o){
   on('send','click',()=>{ if(inp.value.trim()) submit(inp.value); });
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&inp.value.trim()) submit(inp.value); });
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR) $('#mic').style.display='none';
+  if(!SR){ $('#mic').style.display='none'; inp.placeholder=t('Ход текстом или микрофоном клавиатуры: «конь эф три»'); }
   on('mic','click',()=>{
     if(!SR) return;
     if(recOn){ try{rec.stop()}catch(e){ /* уже остановлен */ } return; }
@@ -996,7 +1004,7 @@ function startGame(resume){
     canMove:()=>{ if(busy||over) return false; if(g.turn()!==me){ setStatus(t('Сейчас ход соперника')); return false; } return true; },
     setStatus,
     onError:x=>{
-      errors++; info(); persist(); try{navigator.vibrate&&navigator.vibrate(80)}catch(e){ /* нет вибро */ }
+      errors++; info(); persist(); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(80)}catch(e){ /* нет вибро */ }
       const vw=$('#view'); vw.classList.remove('flash-bad'); void vw.offsetWidth; vw.classList.add('flash-bad');
       setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет'));
     },
@@ -1215,9 +1223,10 @@ function home(){
 
 /* экспорт для тестов */
 window.__vs={CATALOG,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+tgInit();
 applyLang();
-home();
-hit('open');
+if(!openFromLink()) home();
+hit('open'); if(TG.on) hit('tg');
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{ /* офлайн-режим необязателен */ }); });
 }

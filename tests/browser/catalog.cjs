@@ -131,6 +131,31 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
     await p.goto(base + '/'); await p.click('.step[data-run="puzzle"]'); await p.click('#pk [data-k="3"]'); await p.waitForSelector('.tcard');
     ok(await p.evaluate(() => window.__vs.state().settings.pzView) === 'list' && /Тактика/.test(await p.textContent('.tab.on')), 'ступень «Слепые задачи» → «По темам» в слепом виде');
 
+    // Telegram Mini App: мост к клиенту, язык из Telegram, системная «Назад», ссылки из бота
+    const tctx = await browser.newContext({ viewport: { width: 390, height: 760 }, locale: 'ru-RU' });
+    await tctx.addInitScript(() => { window.__tgEv = []; window.TelegramWebviewProxy = { postEvent: (n, d) => window.__tgEv.push([n, d]) }; });
+    const tp = await tctx.newPage();
+    tp.on('pageerror', e => errs.push('TG ' + e));
+    const user = encodeURIComponent('user=' + encodeURIComponent(JSON.stringify({ id: 1, language_code: 'uz' })));
+    await tp.goto(base + '/#tgWebAppPlatform=android&tgWebAppData=' + user); await tp.waitForTimeout(300);
+    const ev = await tp.evaluate(() => window.__tgEv.map(x => x[0]));
+    ok(ev.includes('web_app_ready') && ev.includes('web_app_expand') && ev.includes('web_app_setup_swipe_behavior'), 'Mini App: ready, expand, свайпы выключены');
+    ok(/Taxtasiz shaxmat/.test(await tp.innerText('header')), 'Mini App: язык из Telegram (uz)');
+    await tp.click('#cat'); await tp.waitForSelector('.tcard');
+    const back = await tp.evaluate(() => window.__tgEv.filter(x => x[0] === 'web_app_setup_back_button').pop()[1]);
+    ok(/"is_visible":true/.test(back), 'Mini App: системная «Назад» видна во вложенном экране');
+    await tp.evaluate(() => window.Telegram.WebView.receiveEvent('back_button_pressed'));
+    ok(await tp.locator('.path').count() === 1, 'Mini App: «Назад» Telegram возвращает на главную');
+    const pid = await tp.evaluate(async () => (await window.__vs.loadSection('tactics')).pin[3].id);
+    await tp.goto(base + '/?open=pz.tactics.pin.' + pid + '&lang=ru#tgWebAppPlatform=ios'); await tp.waitForTimeout(600);
+    ok(await tp.evaluate(id => window.__vs.pp && window.__vs.pp.item.id === id, pid), 'ссылка из бота открывает нужную задачу');
+    ok(!/open=/.test(await tp.evaluate(() => location.search)), 'после открытия ссылка очищается');
+    await tp.goto(base + '/?open=storm'); await tp.waitForTimeout(300);
+    ok(await tp.locator('#sgo').count() === 1, 'ссылка ?open=storm открывает штурм');
+    await tp.goto(base + '/?open=pz.evil.<x>.1'); await tp.waitForTimeout(300);
+    ok(await tp.locator('.path').count() === 1, 'кривая ссылка → главная');
+    await tctx.close();
+
     // английский интерфейс
     await p.goto(base + '/'); await p.selectOption('#lang', 'en'); await p.click('#cat'); await p.waitForSelector('.tcard');
     const en = await p.innerText('#app');

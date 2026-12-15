@@ -2611,7 +2611,10 @@ en: {
 "Сегодня {d} из {n}": "Today {d} of {n}",
 "Шахматы без доски — в голове": "Chess without a board — in your head",
 "на скорость": "against the clock",
-"пока пусто": "nothing yet"
+"пока пусто": "nothing yet",
+"Отправить задачу другу": "Send this puzzle to a friend",
+"Реши задачу вслепую — сможешь?": "Solve this puzzle blindfold — can you?",
+"Ход текстом или микрофоном клавиатуры: «конь эф три»": "Type a move or use the keyboard mic: “knight f three”"
 },
 uz: {
 "Вслепую — тренажёр шахмат без доски": "Vslepuyu — taxtasiz shaxmat trenajyori",
@@ -3182,7 +3185,10 @@ uz: {
 "Сегодня {d} из {n}": "Bugun {n} tadan {d}",
 "Шахматы без доски — в голове": "Taxtasiz shaxmat — xayolda",
 "на скорость": "tezlikka",
-"пока пусто": "hozircha bo'sh"
+"пока пусто": "hozircha bo'sh",
+"Отправить задачу другу": "Masalani do'stga yuborish",
+"Реши задачу вслепую — сможешь?": "Masalani ko'r-ko'rona yech — uddalaysanmi?",
+"Ход текстом или микрофоном клавиатуры: «конь эф три»": "Yurishni yoz yoki klaviatura mikrofonidan ayt: «ot ef uch»"
 }
 };
 
@@ -3986,10 +3992,11 @@ function puzzlePlayer(item,ctx,nav){
     render();
     const sol=lineFrom(item);
     setStatus(solved?(status===1?t('Решено с первого раза!'):t('Решено.'))+(item.gen?'':' '+t('Рейтинг: {r}',{r:S.prating})):t('Решение: {m}',{m:sol}));
-    speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.'));
+    speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.')); tgHaptic(solved?'ok':'bad');
     $('#mi').style.display='none'; $('.tools').style.display='none'; $('#sol').style.display='none';
-    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>`;
+    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>${ctx.sec&&!item.gen?`<button class="linkbtn" id="shz">${t('Отправить задачу другу')}</button>`:''}`;
     on('nx2','click',nav.next); on('bk2','click',nav.back);
+    on('shz','click',()=>shareLink(t('Реши задачу вслепую — сможешь?'),'?open=pz.'+ctx.sec+'.'+ctx.tid+'.'+item.id));
   }
   function lineFrom(it){ const gg=new Chess(it.fen+' 0 1'); const out=[]; it.moves.forEach((u,k)=>{ const r=uciMove(gg,u); if(r&&!(it.pre&&k===0)) out.push(nota(r.san)); }); return out.join(' '); }
   bindMoveInput({ g:()=>g, canMove:()=>!done&&!busy, setStatus, onError:x=>{ errors++; info(); setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет')); }, onMove:mv=>try_(mv) });
@@ -4147,7 +4154,7 @@ function stormRun(pool){
     render(); setStatus(`${sideName(me)} ${t('ходят')}.`);
     if(blind) speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Последний ход: ')+sanSpeechIn(VL,lastMv.san),true);
   }
-  function miss(){ errors++; combo=0; hud(); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
+  function miss(){ errors++; combo=0; hud(); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
   function tap(s){ if(busy||over) return; const p=g.get(s);
     if(sel&&sel!==s){ const c=g.moves({verbose:true}).filter(m=>m.from===sel&&m.to===s); if(c.length){ const e=item.moves[idx]; try_({from:sel,to:s,promotion:c.length>1?((e.slice(0,4)===sel+s&&e[4])||'q'):c[0].promotion}); return; } }
     sel=p&&p.color===me?s:null; render(); }
@@ -4157,7 +4164,7 @@ function stormRun(pool){
     const u=r.from+r.to+(r.promotion||''); const e=item.moves[idx]; const last=idx>=item.moves.length-1;
     if(!(u===e||(last&&g.in_checkmate()))){ g.undo(); miss(); return; }
     lastMv=r; idx++;
-    if(idx>=item.moves.length||g.in_checkmate()){ score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
+    if(idx>=item.moves.length||g.in_checkmate()){ tgHaptic('ok'); score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
     busy=true; render(); later(()=>{ lastMv=uciMove(g,item.moves[idx]); idx++; busy=false; render(); if(blind) speak(sanSpeechIn(VL,lastMv.san)); },300);
   }
   function end(){
@@ -4176,6 +4183,68 @@ function stormRun(pool){
   if(mins) every(()=>{ if(over) return; timeLeft--; hud(); if(timeLeft<=0) end(); },1000);
   next();
 }
+/* ============================== Telegram Mini App ==============================
+   Свой мост к клиенту Telegram без чужого скрипта (CSP: только свой сервер):
+   мобильные клиенты — window.TelegramWebviewProxy.postEvent, Telegram Web — postMessage родителю.
+   События от клиента приходят в window.Telegram.WebView.receiveEvent (мобильные) или message (веб). */
+const TG = { on:false, platform:'', lang:'', handlers:Object.create(null) };
+function tgParams(){
+  try{ return new URLSearchParams((location.hash||'').slice(1)); }catch(e){ return new URLSearchParams(''); }
+}
+function tgPost(name,data){
+  if(!TG.on) return;
+  try{
+    const d=data===undefined?'':JSON.stringify(data);
+    if(window.TelegramWebviewProxy&&window.TelegramWebviewProxy.postEvent) window.TelegramWebviewProxy.postEvent(name,d);
+    else if(window.external&&typeof window.external.notify==='function') window.external.notify(JSON.stringify({eventType:name,eventData:data}));
+    else if(window.parent&&window.parent!==window) window.parent.postMessage(JSON.stringify({eventType:name,eventData:data}),'https://web.telegram.org');
+  }catch(e){ /* клиент Telegram не ответил — приложение работает и без моста */ }
+}
+function tgReceive(name,data){ const h=TG.handlers[name]; if(h) try{ h(data); }catch(e){ /* обработчик не должен ронять страницу */ } }
+function tgInit(){
+  const p=tgParams();
+  const proxy=!!(window.TelegramWebviewProxy&&window.TelegramWebviewProxy.postEvent);
+  TG.on=proxy||p.has('tgWebAppPlatform')||p.has('tgWebAppData');
+  if(!TG.on) return;
+  TG.platform=p.get('tgWebAppPlatform')||'';
+  try{ const u=JSON.parse(new URLSearchParams(p.get('tgWebAppData')||'').get('user')||'{}'); TG.lang=String(u.language_code||'').slice(0,2); }catch(e){ TG.lang=''; }
+  window.Telegram=window.Telegram||{}; window.Telegram.WebView={receiveEvent:tgReceive};
+  window.addEventListener('message',e=>{
+    if(e.origin!=='https://web.telegram.org') return;
+    try{ const m=typeof e.data==='string'?JSON.parse(e.data):e.data; if(m&&m.eventType) tgReceive(m.eventType,m.eventData); }catch(err){ /* чужое сообщение */ }
+  });
+  TG.handlers.back_button_pressed=()=>{ const b=document.getElementById('back'); if(b) b.click(); };
+  document.documentElement.classList.add('tg');
+  tgPost('web_app_set_header_color',{color:'#0C1222'});
+  tgPost('web_app_set_background_color',{color:'#0C1222'});
+  tgPost('web_app_setup_swipe_behavior',{allow_vertical_swipe:false});
+  tgPost('web_app_expand');
+  tgPost('web_app_ready');
+}
+/* после каждого экрана: системная кнопка «Назад» Telegram ведёт туда же, куда наша */
+function tgAfterScreen(){ if(TG.on) tgPost('web_app_setup_back_button',{is_visible:!!document.getElementById('back')}); }
+function tgHaptic(kind){ if(TG.on) tgPost('web_app_trigger_haptic_feedback',kind==='ok'||kind==='bad'?{type:'notification',notification_type:kind==='ok'?'success':'error'}:{type:'impact',impact_style:'light'}); }
+
+/* ссылки из бота и «поделиться»: ?open=storm | daily | catalog | pz.<раздел>.<тема>.<id>; ?lang=ru|en|uz */
+function openFromLink(){
+  let q; try{ q=new URLSearchParams(location.search); }catch(e){ return false; }
+  const o=q.get('open')||'';
+  if(o) try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){ /* адрес не меняется — не важно */ }
+  if(o==='storm'){ stormSetup(); return true; }
+  if(o==='daily'){ dailyPuzzle(); return true; }
+  if(o==='catalog'){ catalogScreen(); return true; }
+  const m=/^pz\.([a-z]{1,12})\.([a-z0-9-]{1,16})\.([A-Za-z0-9_-]{1,20})$/.exec(o);
+  if(m&&findTopic(m[1],m[2])){
+    loadSection(m[1]).then(tps=>{
+      const items=tps[m[2]]||[]; const i=items.findIndex(x=>x.id===m[3]);
+      if(i<0){ catalogScreen(m[1]); return; }
+      playList(items,i,{sec:m[1],tid:m[2]});
+    }).catch(()=>home());
+    return true;
+  }
+  return false;
+}
+function linkLang(){ try{ const l=new URLSearchParams(location.search).get('lang'); return ['ru','en','uz'].includes(l)?l:''; }catch(e){ return ''; } }
 'use strict';
 /* ============================== базовое ============================== */
 const FILES = 'abcdefgh';
@@ -4261,7 +4330,8 @@ function save(){ try{ localStorage.setItem('vslepuyu_v1', JSON.stringify(S)); }c
 /* ============================== язык ============================== */
 const LANGS = [['ru','Русский'],['en','English'],['uz','Oʻzbekcha']];
 function detectLang(){
-  const l=((navigator.languages&&navigator.languages[0])||navigator.language||'ru').toLowerCase();
+  const fromLink=linkLang(); if(fromLink) return fromLink;
+  const l=(TG.lang||(navigator.languages&&navigator.languages[0])||navigator.language||'ru').toLowerCase();
   if(l.startsWith('uz')) return 'uz';
   if(/^(ru|uk|be|kk|ky|tg|hy|az)/.test(l)) return 'ru';
   return 'en';
@@ -4355,7 +4425,7 @@ function resetScreen(){
   document.onkeydown=null;
   window.scrollTo(0,0);
 }
-function screen(html,cls){ resetScreen(); app.className=cls||''; app.innerHTML=html; }
+function screen(html,cls){ resetScreen(); app.className=cls||''; app.innerHTML=html; tgAfterScreen(); }
 function on(id,ev,fn){ const el=document.getElementById(id); if(el) el.addEventListener(ev,fn); return el; }
 function topBar(title,right=''){ return `<div class="top"><button class="back" id="back" aria-label="${t('Назад')}">← ${t('Назад')}</button><div class="spacer"></div>${right}</div><h2>${title}</h2>`; }
 function bindBack(fn){ on('back','click',fn||home); }
@@ -4376,6 +4446,13 @@ function keyOptions(container){
     const n=+e.key; if(!(n>=1&&n<=9)) return;
     const b=container.querySelectorAll('.opts .btn')[n-1]; if(b&&!b.disabled){ e.preventDefault(); b.click(); }
   };
+}
+async function shareLink(text,path){
+  const url=(/^https?:/.test(location.protocol)?location.origin:'https://chess.fitxperts.online')+'/'+path;
+  try{
+    if(navigator.share){ await navigator.share({title:t('Вслепую'),text,url}); return; }
+    await navigator.clipboard.writeText(text+' '+url); toast(t('Скопировано — вставь в чат'));
+  }catch(e){ if(e&&e.name!=='AbortError') toast(t('Не получилось поделиться')); }
 }
 async function share(text){
   const url=location.origin&&/^https?:/.test(location.protocol)?location.origin+'/':'https://chess.fitxperts.online/';
@@ -4552,7 +4629,7 @@ function startSprint(key){
     const ok=v===q.answer; recAcc(key,ok); if(q.sq) recSq(q.sq,ok);
     if(ok){ score++; $('#sc').textContent=score; btn.classList.add('ok'); later(next,220); }
     else{
-      wrong++; $('#wr').textContent=wrong; btn.classList.add('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
+      wrong++; $('#wr').textContent=wrong; btn.classList.add('bad'); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
       qa.querySelector(`.btn[data-v="${q.answer}"]`).classList.add('ok');
       $('#fb').className='fb bad'; $('#fb').textContent=q.explain;
       $('#ex').innerHTML=boardHTML(Object.assign({small:true},q.board));
@@ -4588,7 +4665,7 @@ function startCoords(){
     const el=e.target.closest('[data-sq]'); if(!el||locked) return;
     const s=el.dataset.sq; const ok=s===target; locked=true; recAcc('coords',ok); recSq(target,ok);
     if(ok){ score++; $('#sc').textContent=score; draw({[s]:'hlok'}); later(next,160); }
-    else { wrong++; $('#wr').textContent=wrong; draw({[s]:'hlbad',[target]:'hlok'}); try{navigator.vibrate&&navigator.vibrate(60)}catch(err){ /* нет вибро */ } later(next,700); }
+    else { wrong++; $('#wr').textContent=wrong; draw({[s]:'hlbad',[target]:'hlok'}); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(err){ /* нет вибро */ } later(next,700); }
   }
   on('c_show','change',e=>{ st.coordsShow=e.target.checked; save(); draw(); });
   on('c_flip','change',e=>{ st.coordsFlip=e.target.checked; save(); draw(); });
@@ -4642,7 +4719,7 @@ function runQuiz(container, qs, accKey, onDone){
       container.querySelectorAll('.opts .btn').forEach(x=>{ x.disabled=true; });
       const ok=b.dataset.v===q.answer; recAcc(accKey,ok);
       if(ok){ correct++; b.classList.add('ok'); marks[q.sq]='hlok'; }
-      else { b.classList.add('bad'); container.querySelectorAll('.opts .btn').forEach(x=>{ if(x.dataset.v===q.answer) x.classList.add('ok'); }); marks[q.sq]='hlbad'; try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } }
+      else { b.classList.add('bad'); container.querySelectorAll('.opts .btn').forEach(x=>{ if(x.dataset.v===q.answer) x.classList.add('ok'); }); marks[q.sq]='hlbad'; tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } }
       const fb=$('#fb'); fb.className='fb '+(ok?'ok':'bad'); fb.textContent=ok?t('Верно'):q.explain;
       i++; later(show, ok?700:1600);
     }; });
@@ -4941,7 +5018,7 @@ function bindMoveInput(o){
   on('send','click',()=>{ if(inp.value.trim()) submit(inp.value); });
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&inp.value.trim()) submit(inp.value); });
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR) $('#mic').style.display='none';
+  if(!SR){ $('#mic').style.display='none'; inp.placeholder=t('Ход текстом или микрофоном клавиатуры: «конь эф три»'); }
   on('mic','click',()=>{
     if(!SR) return;
     if(recOn){ try{rec.stop()}catch(e){ /* уже остановлен */ } return; }
@@ -5174,7 +5251,7 @@ function startGame(resume){
     canMove:()=>{ if(busy||over) return false; if(g.turn()!==me){ setStatus(t('Сейчас ход соперника')); return false; } return true; },
     setStatus,
     onError:x=>{
-      errors++; info(); persist(); try{navigator.vibrate&&navigator.vibrate(80)}catch(e){ /* нет вибро */ }
+      errors++; info(); persist(); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(80)}catch(e){ /* нет вибро */ }
       const vw=$('#view'); vw.classList.remove('flash-bad'); void vw.offsetWidth; vw.classList.add('flash-bad');
       setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет'));
     },
@@ -5393,9 +5470,10 @@ function home(){
 
 /* экспорт для тестов */
 window.__vs={CATALOG,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+tgInit();
 applyLang();
-home();
-hit('open');
+if(!openFromLink()) home();
+hit('open'); if(TG.on) hit('tg');
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{ /* офлайн-режим необязателен */ }); });
 }
