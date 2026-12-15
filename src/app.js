@@ -1222,7 +1222,7 @@ function home(){
 }
 
 /* экспорт для тестов */
-window.__vs={CATALOG,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 tgInit();
 applyLang();
 if(!openFromLink()) home();

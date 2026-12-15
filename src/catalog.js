@@ -6,6 +6,7 @@
 
 const CATALOG = [
   {id:'basics', title:'Шахматы с нуля', desc:'Как ходят фигуры, шах, первые взятия и маты. Начни здесь, если только учишься.', topics:[
+    {id:'rules', gen:'course', title:'Правила шахмат', desc:'Курс из 16 уроков для того, кто впервые видит доску.'},
     {id:'st-r', gen:'stars', p:'r', title:'Ладья', desc:'Собери все звёзды ладьёй за наименьшее число ходов.'},
     {id:'st-b', gen:'stars', p:'b', title:'Слон', desc:'Слон ходит по диагоналям и не меняет цвет поля.'},
     {id:'st-q', gen:'stars', p:'q', title:'Ферзь', desc:'Ферзь ходит как ладья и слон вместе.'},
@@ -182,11 +183,12 @@ function loadSection(sec){
   const p=fetch('/puzzles/'+sec+'.json').then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.json(); }).then(js=>{
     const topics=Object.create(null);
     for(const tp of s.topics){
-      if(tp.gen){ topics[tp.id]=genTopicItems(tp); continue; }
+      if(tp.gen) continue;
       const raw=(js&&js.topics&&Array.isArray(js.topics[tp.id]))?js.topics[tp.id]:[];
       topics[tp.id]=raw.filter(x=>Array.isArray(x)&&PZ_ID.test(x[0])&&typeof x[1]==='string'&&typeof x[2]==='string'&&Number.isInteger(x[3]))
         .map(x=>({id:x[0], fen:x[1], moves:x[2].split(' '), rating:x[3], pre:true}));
     }
+    for(const tp of s.topics) if(tp.gen) topics[tp.id]=tp.gen==='course'?courseAll(topics):genTopicItems(tp);
     return topics;
   }).catch(e=>{ secCache.delete(sec); throw e; });
   secCache.set(sec,p); return p;
@@ -250,7 +252,7 @@ function catalogScreen(sec){
       return `<button class="card tcard" data-t="${tp.id}"><div class="tt">${t(tp.title)}</div><div class="meta"><span>${items.length} ${pl(items.length,'задача|задачи|задач')} · ${range}</span><div class="spacer"></div><div class="pbar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div></button>`;
     }).join('');
     $('#cards').innerHTML=cards||`<div class="card empty">${t('На этом уровне задач нет — выбери другой.')}</div>`;
-    $$('.tcard').forEach(b=>{ b.onclick=()=>topicScreen(s.id,b.dataset.t); });
+    $$('.tcard').forEach(b=>{ b.onclick=()=>b.dataset.t==='rules'?courseScreen():topicScreen(s.id,b.dataset.t); });
   }).catch(()=>{ if($('#cards')) $('#cards').innerHTML=`<div class="card empty">${t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')}<button class="btn primary wide" id="retry" style="margin-top:10px">${t('Ещё раз')}</button></div>`; on('retry','click',()=>catalogScreen()); });
 }
 
@@ -272,17 +274,19 @@ function topicScreen(sec,tid){
 
 /* проигрывание набора: задача i из списка, стрелки «предыдущая/следующая» */
 function playList(items,i,ctx){
-  const it=items[i]; if(!it){ ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid); return; }
+  const it=items[i]; if(!it){ ctx.done?ctx.done():ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid); return; }
   const nav={i, n:items.length, prev:i>0?()=>playList(items,i-1,ctx):null, next:()=>playList(items,i+1,ctx), back:()=>ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid)};
-  if(it.gen==='stars') starsPlayer(it,ctx,nav); else puzzlePlayer(it,ctx,nav);
+  if(it.gen==='stars') starsPlayer(it,ctx,nav); else if(it.gen==='tap') tapPlayer(it,ctx,nav); else if(it.gen==='quiz') quizPlayer(it,ctx,nav); else puzzlePlayer(it,ctx,nav);
 }
 
 /* ============================== решатель задачи ============================== */
 function puzzlePlayer(item,ctx,nav){
-  const tp=ctx.sec?findTopic(ctx.sec,ctx.tid):null;
+  const tp=ctx.lesson?{title:ctx.lesson.title,desc:ctx.lesson.text}:ctx.sec?findTopic(ctx.sec,ctx.tid):null;
   const g=new Chess(item.fen+' 0 1');
   let view=ctx.view||S.settings.pzView, idx=0, me='w', flip=false, errors=0, hints=0, peeks=0, done=false, sel=null, busy=true, lastMv=null;
   const goalCheck=item.gen==='check';
+  const GOAL_OK={escape:()=>true, castle:r=>/[kq]/.test(r.flags), ep:r=>r.flags.includes('e'), promo:r=>!!r.promotion, pawncap:r=>r.piece==='p'&&!!r.captured};
+  const GOAL_TEXT={escape:'Король под шахом. Сделай ход, который спасает от шаха.', castle:'Сделай рокировку.', ep:'Возьми пешку на проходе.', promo:'Проведи пешку в ферзи.', pawncap:'Возьми фигуру пешкой.', mate:'Поставь мат в один ход.'};
   window.__vs.pp={item, idx:()=>idx, busy:()=>busy, done:()=>done};
   const title=tp?t(tp.title):ctx.title||t('Задача');
   screen(`<div class="top"><button class="back" id="back">← ${t('Назад')}</button><div class="spacer"></div><span class="pill" id="pzinfo"></span></div>
@@ -313,7 +317,7 @@ function puzzlePlayer(item,ctx,nav){
     const b=$('#pzb'); if(b&&!done) b.querySelectorAll('.sq').forEach(el=>{ el.onclick=()=>tap(el.dataset.sq); });
   }
   function readOut(){ speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+(lastMv?tv('Последний ход: ')+sanSpeechIn(VL,lastMv.san)+'. ':'')+(me==='w'?tv('Ход белых.'):tv('Ход чёрных.')),true); }
-  function task(){ return goalCheck?t('Объяви шах одним ходом.'):tp?t(tp.desc):t('Найди лучший ход.'); }
+  function task(){ return goalCheck?t('Объяви шах одним ходом.'):GOAL_TEXT[item.goal]?t(GOAL_TEXT[item.goal]):tp?t(tp.desc):t('Найди лучший ход.'); }
   function tap(s){
     if(done||busy) return;
     const p=g.get(s);
@@ -334,7 +338,7 @@ function puzzlePlayer(item,ctx,nav){
     const uci=res.from+res.to+(res.promotion||'');
     const exp=item.moves[idx];
     const last=idx>=item.moves.length-1;
-    const ok=goalCheck?g.in_check():(uci===exp||(last&&g.in_checkmate()));
+    const ok=goalCheck?g.in_check():GOAL_OK[item.goal]?GOAL_OK[item.goal](res):(uci===exp||(last&&g.in_checkmate()));
     if(!ok){
       g.undo(); errors++; render();
       try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
@@ -342,7 +346,7 @@ function puzzlePlayer(item,ctx,nav){
       return;
     }
     lastMv=res; idx++;
-    if(goalCheck||idx>=item.moves.length||g.in_checkmate()){ finish(true); return; }
+    if(goalCheck||GOAL_OK[item.goal]||idx>=item.moves.length||g.in_checkmate()){ finish(true); return; }
     busy=true; render(); setStatus(t('Верно! Соперник отвечает…'));
     later(()=>{ const r=uciMove(g,item.moves[idx]); idx++; lastMv=r; busy=false; render();
       if(idx>=item.moves.length){ finish(true); return; }
@@ -392,7 +396,7 @@ function puzzlePlayer(item,ctx,nav){
 /* ============================== «Собери звёзды» ============================== */
 function starsPlayer(item,ctx,nav){
   const left=new Set(item.stars); let at=item.start, used=0, errors=0, done=false, view=S.settings.pzView, path=[item.start];
-  const tp=findTopic(ctx.sec,ctx.tid);
+  const tp=ctx.lesson?{title:ctx.lesson.title,desc:ctx.lesson.text}:findTopic(ctx.sec,ctx.tid);
   const pnm=()=>cap(pname(item.p));
   window.__vs.sp={item, done:()=>done};
   screen(`<div class="top"><button class="back" id="back">← ${t('Назад')}</button><div class="spacer"></div><span class="pill" id="si"></span></div>

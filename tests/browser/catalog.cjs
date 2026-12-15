@@ -26,7 +26,7 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
     await p.goto(base + '/');
     await p.click('#cat'); await p.waitForSelector('.tcard');
     ok(await p.locator('.tab').count() === 6, 'каталог: 6 разделов');
-    ok(await p.locator('.tcard').count() === 10, '«Шахматы с нуля»: 10 тем');
+    ok(await p.locator('.tcard').count() === 11, '«Шахматы с нуля»: 11 тем (с курсом)');
 
     // все задачи легальны, у каждой темы есть задачи
     const [total, bad] = await p.evaluate(async () => {
@@ -38,6 +38,7 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
           for (const it of items || []) {
             n++;
             if (it.gen === 'stars') { if (window.__vs.starsMinMoves(it.p, it.start, it.stars) !== it.limit) out.push(it.id); continue; }
+            if (it.gen === 'tap' || it.gen === 'quiz') continue;
             const g = new Chess(it.fen + ' 0 1'); let okm = true;
             for (const u of it.moves) if (!g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] })) { okm = false; break; }
             if (!okm) out.push(it.id);
@@ -51,7 +52,48 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
     const det = await p.evaluate(() => JSON.stringify(window.__vs.genStars('n', 5)) === JSON.stringify(window.__vs.genStars('n', 5)));
     ok(det, '«Собери звёзды»: задача N всегда одна и та же');
 
+    // курс «Правила шахмат»: каждое задание решаемо, ответы проверяются правилами
+    const cbad = await p.evaluate(async () => {
+      const tp = await window.__vs.loadSection('basics'); const out = []; let n = 0;
+      const ok = { escape: () => true, castle: m => /[kq]/.test(m.flags), ep: m => m.flags.includes('e'), promo: m => !!m.promotion, pawncap: m => m.piece === 'p' && !!m.captured };
+      for (const l of window.__vs.COURSE) {
+        const items = window.__vs.courseItems(l.id, tp); if (!items.length) out.push('пустой урок ' + l.id);
+        for (const it of items) {
+          n++;
+          if (it.gen === 'tap') { if (!/^[a-h][1-8]$/.test(it.target)) out.push(it.id); continue; }
+          if (it.gen === 'stars') continue;
+          const g = new Chess(it.fen + ' 0 1');
+          if (it.gen === 'quiz') { const got = g.in_checkmate() ? 'mate' : g.in_stalemate() ? 'stalemate' : 'play'; if (got !== it.answer) out.push(it.id); continue; }
+          if (it.pre) g.move({ from: it.moves[0].slice(0, 2), to: it.moves[0].slice(2, 4) });
+          const ms = g.moves({ verbose: true });
+          if (it.goal && ok[it.goal] && !ms.some(ok[it.goal])) out.push('нет решения ' + it.id);
+          if (it.goal === 'escape' && !g.in_check()) out.push('нет шаха ' + it.id);
+        }
+      }
+      return [n, out];
+    });
+    ok(cbad[0] >= 55 && cbad[1].length === 0, `курс: ${cbad[0]} заданий, все решаемы ${cbad[1].slice(0, 5).join(',')}`);
+    await p.click('.tcard[data-t="rules"]'); await p.waitForSelector('#cgo');
+    ok(await p.locator('#cl .step').count() === 16, 'курс: 16 уроков');
+    await p.click('#cgo'); await p.click('#lgo');
+    const tgt = await p.evaluate(() => document.querySelector('.disp').textContent.match(/[a-h][1-8]/)[0]);
+    await p.click(`#tb [data-sq="${tgt === 'a1' ? 'h8' : 'a1'}"]`);
+    ok(/Попробуй ещё/.test(await p.textContent('#status')), 'курс: неверное поле — подсказка с его названием');
+    await p.click(`#tb [data-sq="${tgt}"]`);
+    ok(/Верно/.test(await p.textContent('#status')), 'курс: поле ' + tgt + ' найдено касанием');
+    await p.click('#back'); await p.click('#back');
+    await p.click('#cl .step[data-l="12"]'); await p.click('#lgo'); await p.waitForFunction(() => window.__vs.pp && !window.__vs.pp.busy());
+    const cm = await p.evaluate(() => { const g = new Chess(window.__vs.pp.item.fen + ' 0 1'); const m = g.moves({ verbose: true }).find(x => /[kq]/.test(x.flags)); return m.from + m.to; });
+    await p.fill('#inp', cm.endsWith('g1') ? '0-0' : '0-0-0'); await p.click('#send');
+    ok(/Решено/.test(await p.textContent('#status')), 'курс: рокировка записью 0-0 засчитана');
+    await p.click('#bk2'); await p.click('#back');
+    await p.click('#cl .step[data-l="15"]'); await p.click('#lgo');
+    const ans = await p.evaluate(() => { const b = document.querySelectorAll('#qa button'); return b.length; });
+    for (let k = 0; k < ans; k++) { const done = await p.locator('#nx2').count(); if (done) break; const b = p.locator('#qa button').nth(k); if (!(await b.isDisabled())) await b.click(); }
+    ok(/Верно/.test(await p.textContent('#status')), 'курс: «мат, пат или игра» — верный ответ принят');
+
     // звёзды ладьёй: кратчайший путь касаниями
+    await p.goto(base + '/'); await p.click('#cat'); await p.waitForSelector('.tcard');
     await p.click('.tcard[data-t="st-r"]'); await p.waitForSelector('.tcell'); await p.click('.tcell[data-i="3"]');
     const route = await p.evaluate(() => {
       const it = window.__vs.sp.item; const steps = window.__vs.pieceSteps;
