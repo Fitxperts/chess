@@ -39,7 +39,7 @@ async function waitUp(url) {
     await page.goto(base + '/');
     await page.waitForTimeout(400);
     await shot('home');
-    ok(await page.locator('.step').count() === 9, 'главная: 9 ступеней пути');
+    ok(await page.locator('.step[data-run]').count() === 9, 'главная: 9 ступеней пути');
     ok(await page.locator('.hero').count() === 1, 'новый человек видит блок «с чего начать»');
     const heroBtn = await page.locator('#start1').boundingBox();
     ok(heroBtn && heroBtn.y + heroBtn.height < 844, 'главная кнопка видна без прокрутки');
@@ -220,7 +220,7 @@ async function waitUp(url) {
     await p2.waitForTimeout(500);
     await ctx2.setOffline(true);
     await p2.reload(); await p2.waitForTimeout(400);
-    ok(await p2.locator('.step').count() === 9, 'PWA: без сети открывается и работает');
+    ok(await p2.locator('.step[data-run]').count() === 9, 'PWA: без сети открывается и работает');
     // WASM не скачался — движок сам переходит на asm.js
     const ctx3 = await browser.newContext({ serviceWorkers: 'block' });
     await ctx3.route('**/stockfish.wasm', r => r.abort());
@@ -232,7 +232,7 @@ async function waitUp(url) {
     await ctx2.setOffline(false); await p2.reload(); await p2.waitForTimeout(300);
     const sfOn = await p2.evaluate(async () => { const E = window.__vs.Engine; E.init(); for (let i = 0; i < 100 && !E.ready && !E.failed; i++) await new Promise(r => setTimeout(r, 100)); return E.ready && !E.failed; });
     ok(sfOn, 'Stockfish: загрузился в чистом браузере');
-    const cached = await p2.evaluate(async () => { for (let i = 0; i < 100; i++) { const c = await caches.open('vslepuyu-v5'); if (await c.match('/stockfish/stockfish.wasm') && await c.match('/stockfish/stockfish.wasm.js')) return true; await new Promise(r => setTimeout(r, 100)); } return false; });
+    const cached = await p2.evaluate(async () => { for (let i = 0; i < 100; i++) { const c = await caches.open('vslepuyu-v6'); if (await c.match('/stockfish/stockfish.wasm') && await c.match('/stockfish/stockfish.wasm.js')) return true; await new Promise(r => setTimeout(r, 100)); } return false; });
     ok(cached, 'Stockfish: движок (wasm.js + wasm) в офлайн-кэше');
     await ctx2.setOffline(true); await p2.reload(); await p2.waitForTimeout(300);
     const sfOff = await p2.evaluate(async () => { const E = window.__vs.Engine; E.init(); for (let i = 0; i < 100 && !E.ready && !E.failed; i++) await new Promise(r => setTimeout(r, 100)); return E.ready && !E.failed && await E.best('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', 20, 200); });

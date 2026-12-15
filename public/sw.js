@@ -1,6 +1,6 @@
 /* Офлайн-режим «Вслепую»: страница — сначала сеть (чтобы обновления доходили сразу), без сети — из кэша.
-   Иконки и Stockfish (свой сервер, /stockfish/) — из кэша. Счётчики (/api/, /metrics, /health) не кэшируются. */
-const CACHE = 'vslepuyu-v5';
+   Иконки и Stockfish (свой сервер, /stockfish/) — из кэша. Задачи по темам (/puzzles/) — сначала сеть, без сети из кэша. Счётчики (/api/, /metrics, /health) не кэшируются. */
+const CACHE = 'vslepuyu-v6';
 const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/delete-data'];
 
 self.addEventListener('install', e => {
@@ -32,6 +32,14 @@ self.addEventListener('fetch', e => {
       return;
     }
     if (req.mode === 'navigate') return;
+    if (url.pathname.startsWith('/puzzles/')) {
+      // задачи по темам: сначала сеть (свежий набор), без сети — сохранённая копия раздела
+      e.respondWith(fetch(req).then(r => {
+        if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy))); return r; }
+        return caches.match(req).then(hit => hit || r);
+      }).catch(() => caches.match(req).then(hit => hit || Response.error())));
+      return;
+    }
     if (url.pathname.startsWith('/stockfish/')) {
       // движок кэшируется при первой партии — дальше сильные уровни работают и без сети
       e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {

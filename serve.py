@@ -49,10 +49,14 @@ STATIC = {
     '/stockfish/Copying.txt': ('public/stockfish/Copying.txt', 'text/plain; charset=utf-8', 'public, max-age=86400'),
     '/stockfish/SOURCE.txt': ('public/stockfish/SOURCE.txt', 'text/plain; charset=utf-8', 'public, max-age=86400'),
 }
+# Задачи по темам (база Lichess, CC0; сборка — tools/build_puzzles.py)
+PUZZLE_SECTIONS = ('basics', 'tactics', 'mate', 'endgame', 'openings', 'strategy')
+for _sec in PUZZLE_SECTIONS:
+    STATIC[f'/puzzles/{_sec}.json'] = (f'public/puzzles/{_sec}.json', 'application/json; charset=utf-8', 'public, max-age=3600')
 # Сжимаем текст больше 1 КБ (Stockfish asm.js: 1,5 МБ → ~300 КБ)
-GZIP_TYPES = ('text/', 'application/manifest+json', 'image/svg+xml', 'application/wasm')
+GZIP_TYPES = ('text/', 'application/manifest+json', 'application/json', 'image/svg+xml', 'application/wasm')
 
-EVENTS = frozenset({'open', 'color', 'diag', 'knight', 'attack', 'coords', 'memory', 'mental', 'puzzle', 'game'})
+EVENTS = frozenset({'open', 'color', 'diag', 'knight', 'attack', 'coords', 'memory', 'mental', 'puzzle', 'game', 'cat', 'storm'})
 DRILLS = EVENTS - {'open', 'game'}
 UID_RE = re.compile(r'[A-Za-z0-9_-]{8,40}')
 DAY_RE = re.compile(r'\d{4}-\d\d-\d\d')

@@ -171,6 +171,32 @@ button.card.step{width:100%;text-align:left;font:inherit;color:inherit}
   .gleft .board{max-width:560px}
   .kbdhint{display:block}
 }
+/* каталог задач */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 0 6px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:transparent;color:var(--muted);padding:9px 12px;border-radius:10px;font-weight:650;white-space:nowrap}
+.tab.on{background:var(--accent);color:#1b1404}
+.qrow{margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-weight:600;font-size:14px}
+.chip i{font-style:normal;color:var(--muted);font-size:12px;margin-left:4px}
+.chip.on{background:var(--accent);color:#1b1404;border-color:var(--accent)} .chip.on i{color:#4a3510}
+.cards{display:grid;grid-template-columns:1fr;gap:0 12px}
+button.card.tcard{width:100%;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px}
+.tcard .tt{font-weight:700;font-size:17px} .tcard .td{min-height:18px} .tcard .row{margin-top:auto;padding-top:6px}
+.col.catw{max-width:1000px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px}
+.tcell{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;text-align:left}
+.tcell b{font-size:17px}
+.tcell.ok{border-color:var(--ok)} .tcell.ok span:first-of-type{color:var(--ok)}
+.tcell.mid{border-color:var(--accent)} .tcell.mid span:first-of-type{color:var(--accent2)}
+.tcell.bad{border-color:var(--bad)} .tcell.bad span:first-of-type{color:var(--bad)}
+.coach{border-color:#3a4a6a;background:#1c2230;margin-top:0}
+.pznav{margin-top:6px}
+.lastmove.small{font-size:18px}
+.sq.star::before{content:"★";position:absolute;font-size:min(7vw,34px);color:#f2b01e;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.storm-hud{gap:10px;align-items:center} .storm-hud b{font-size:30px;color:var(--accent)}
+@media (min-width:900px){ .cards{grid-template-columns:1fr 1fr 1fr} .tabs{flex-wrap:wrap} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -2249,7 +2275,250 @@ en: {
 "Русская партия": "Petrov Defence",
 "Принятый ферзевый гамбит": "Queen's Gambit Accepted",
 "Защита Нимцовича": "Nimzo-Indian Defence",
-"Случайно": "Random"
+"Случайно": "Random",
+"1. d4 d5 и Лондонская система": "1. d4 d5 and the London System",
+"1. d4 Кf6 2. c4 g6": "1. d4 Nf6 2. c4 g6",
+"1. e4 e5 2. Кc3": "1. e4 e5 2. Nc3",
+"1. e4 e5 2. Кf3 d6": "1. e4 e5 2. Nf3 d6",
+"1. e4 e5 2. Кf3 Кc6 3. d4": "1. e4 e5 2. Nf3 Nc6 3. d4",
+"1. e4 e5 2. Кf3 Кc6 3. Сb5": "1. e4 e5 2. Nf3 Nc6 3. Bb5",
+"1. e4 e5 2. Кf3 Кc6 3. Сc4": "1. e4 e5 2. Nf3 Nc6 3. Bc4",
+"1. e4 e5 2. Кf3 Кf6": "1. e4 e5 2. Nf3 Nf6",
+"3 минуты": "3 minutes",
+"5 минут": "5 minutes",
+"{p} на {s}. Звёзд: {n}, ходов: {m}.": "{p} on {s}. Stars: {n}, moves: {m}.",
+"{p} на {s}. Звёзды отмечены — фигуру держи в голове.": "{p} on {s}. Stars are marked — keep the piece in your head.",
+"{p} на {s}. Осталось звёзд: {n}.": "{p} on {s}. Stars left: {n}.",
+"{p} с {a} на {b} так не ходит.": "The {p} can't move from {a} to {b}.",
+"Арабский мат": "Arabian mate",
+"Атака на королевском фланге": "Kingside attack",
+"Атака на короля после длинной рокировки.": "Attack the king after queenside castling.",
+"Атака на ферзевом фланге": "Queenside attack",
+"Без лимита": "No limit",
+"Без шаха и взятия, но сильнее всего.": "No check, no capture — yet the strongest move.",
+"Больше 5000 задач с уровнями Эло. Любую можно решать вслепую.": "Over 5000 puzzles with Elo levels. Any of them can be solved blindfold.",
+"Венская партия": "Vienna Game",
+"Верно! Задача решена.": "Correct! Puzzle solved.",
+"Верно! Соперник отвечает…": "Correct! The opponent replies…",
+"Видеть угрозы королю, слабости его укрытия и доводить атаку до мата.": "Spot threats to the king, weaknesses in its shelter, and carry the attack to mate.",
+"Вилка": "Fork",
+"Время": "Time",
+"Все звёзды собраны за {n} {w}!": "All stars collected in {n} {w}!",
+"Все звёзды собраны!": "All stars collected!",
+"Все уровни": "All levels",
+"Вскрытое нападение": "Discovered attack",
+"Встань между фигурой соперника и тем, что она защищает.": "Step between an enemy piece and what it defends.",
+"Гамбит Энглунда": "Englund Gambit",
+"Два слона на скрещённых диагоналях.": "Two bishops on crossing diagonals.",
+"Двойной шах": "Double check",
+"Дебюты": "Openings",
+"Длинная форсированная атака.": "A long forcing attack.",
+"Длинный вариант": "Long line",
+"Доведи пешку до последней горизонтали.": "Get the pawn to the last rank.",
+"Доска": "Board",
+"Доски нет — только список фигур. Расставь их в голове.": "No board — just the list of pieces. Set them up in your head.",
+"Жертва": "Sacrifice",
+"Забери фигуру, которая защищает главную цель.": "Take the piece that guards the main target.",
+"Завлечение": "Attraction",
+"Загружаю задачи…": "Loading puzzles…",
+"Задача": "Puzzle",
+"Задача дня": "Puzzle of the day",
+"Задачи по темам": "Puzzles by theme",
+"Задачи, где ты ошибся, возвращаются через 1, 3 и 7 дней. Решишь трижды подряд — задача уходит из списка.": "Puzzles you got wrong come back after 1, 3 and 7 days. Solve one three times in a row and it leaves the list.",
+"Заставь фигуру соперника встать на плохое поле.": "Force an enemy piece onto a bad square.",
+"Защита": "Defence",
+"Защита Пирца и Современная": "Pirc and Modern Defence",
+"Защита Филидора": "Philidor Defence",
+"Звезда!": "Star!",
+"Звёзды": "Stars",
+"Звёзды: ": "Stars: ",
+"Здесь учатся точно считать, активно играть королём и превращать перевес в победу.": "Learn to calculate precisely, use your king actively and turn an advantage into a win.",
+"Иногда нужен конь, а не ферзь.": "Sometimes you need a knight, not a queen.",
+"К списку": "To the list",
+"Как решать": "How to solve",
+"Как ходят фигуры, шах, первые взятия и маты. Начни здесь, если только учишься.": "How the pieces move, check, first captures and mates. Start here if you are new.",
+"Комментарий к ходу": "Coach's note",
+"Коневой эндшпиль": "Knight endgame",
+"Конь": "Knight",
+"Конь в окончании: прыжки и блокада.": "Knight in the endgame: jumps and blockades.",
+"Конь и ладья (или ферзь) у края доски.": "Knight and rook (or queen) at the edge of the board.",
+"Конь и ладья против короля в углу.": "Knight and rook against a king in the corner.",
+"Конь матует короля, окружённого своими фигурами.": "A knight mates a king boxed in by its own pieces.",
+"Конь ходит буквой «Г» и перепрыгивает фигуры.": "The knight moves in an L shape and jumps over pieces.",
+"Королевский гамбит": "King's Gambit",
+"Король": "King",
+"Король без прикрытия — атакуй его.": "The king has no cover — attack it.",
+"Король заперт своими пешками.": "The king is locked in by its own pawns.",
+"Король ходит на одно поле в любую сторону.": "The king moves one square in any direction.",
+"Ладейный эндшпиль": "Rook endgame",
+"Ладья": "Rook",
+"Ладья, конь и пешка вместе.": "Rook, knight and pawn together.",
+"Ловля фигуры": "Trapped piece",
+"Ломай укрытие короля после короткой рокировки.": "Break the king's shelter after kingside castling.",
+"Лучший ход": "Best move",
+"Мат «крючком»": "Hook mate",
+"Мат «ласточкин хвост»": "Dovetail mate",
+"Мат Анастасии": "Anastasia's mate",
+"Мат Бодена": "Boden's mate",
+"Мат в 3 хода": "Mate in 3",
+"Мат в 4–5 ходов": "Mate in 4–5",
+"Мат двумя слонами": "Double bishop mate",
+"Мат на последней горизонтали": "Back-rank mate",
+"Матовая атака": "Mating attack",
+"На {s} нет твоей фигуры.": "There is no piece of yours on {s}.",
+"На сегодня всё повторено. Следующие задачи вернутся позже.": "All done for today. The next puzzles will come back later.",
+"На этом уровне задач нет — выбери другой.": "No puzzles at this level — pick another.",
+"Назови поле, например d5": "Name a square, e.g. d5",
+"Найди единственный ход, который спасает.": "Find the only move that saves you.",
+"Найди лучший ход.": "Find the best move.",
+"Найди фигуру, которую соперник оставил без защиты, и забери её.": "Find the piece your opponent left undefended and take it.",
+"Найди ход, после которого нет защиты.": "Find the move that leaves no defence.",
+"Нападение на ценную фигуру, за которой стоит другая.": "Attack a valuable piece with another one behind it.",
+"Начать заново": "Restart",
+"Начать штурм": "Start the storm",
+"Не лучший ход": "Not the best move",
+"Не решена": "Not solved",
+"Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.": "Could not load puzzles. Check your connection and open the section again.",
+"Ничего не видно. Позиция звучит голосом, повторить — кнопкой.": "Nothing is shown. The position is read aloud; tap the button to repeat.",
+"Объяви шах королю соперника одним ходом.": "Give check to the enemy king in one move.",
+"Объяви шах одним ходом.": "Give check in one move.",
+"Обычное решение на доске.": "Regular solving on the board.",
+"Один точный ход решает задачу.": "One accurate move solves it.",
+"Одна фигура нападает сразу на две.": "One piece attacks two at once.",
+"Окончания с ферзями и ладьями.": "Endgames with queens and rooks.",
+"Оппозиция, правило квадрата, прорыв.": "Opposition, the rule of the square, breakthroughs.",
+"Освобождение линии": "Clearance",
+"Отвлечение": "Deflection",
+"Отдай материал ради атаки или большего выигрыша.": "Give up material for an attack or a bigger gain.",
+"Открытый король": "Exposed king",
+"Отсюда так не пойти. Выбери поле фигуры ещё раз.": "That move is not possible. Pick the piece's square again.",
+"Ошибка. Следующая задача.": "Mistake. Next puzzle.",
+"Ошибок пока нет. Решай задачи по темам — здесь появятся те, что не получились.": "No mistakes yet. Solve puzzles by theme — the ones you miss will appear here.",
+"Партии до 2000 рейтинга чаще всего решает тактика. Здесь — основные приёмы.": "Below 2000 rating, games are mostly decided by tactics. Here are the main motifs.",
+"Первый мат": "First mate",
+"Первый ход — и мат неизбежен.": "One first move, and mate is unstoppable.",
+"Перед ожидаемым ходом — сначала сильная угроза.": "Before the expected move, make a strong threat first.",
+"Перекрытие": "Interference",
+"Пешечный эндшпиль": "Pawn endgame",
+"Пешка": "Pawn",
+"Пешка идёт вперёд; с начального поля — на одно или два поля.": "A pawn moves forward; from its starting square, one or two squares.",
+"По темам": "By theme",
+"Повернуть доску": "Flip board",
+"Подсказка": "Hint",
+"Подсказка: ": "Hint: ",
+"Подсказка: {m}": "Hint: {m}",
+"Подсказка: ходит {p} с {s}.": "Hint: the {p} on {s} moves.",
+"Позиция — кнопкой «Прочитать позицию».": "Hear the position with “Read the position”.",
+"Поле": "Square",
+"Поле, например d5 или «дэ пять»": "Square, e.g. d5 or “dee five”",
+"Получить перевес": "Gain an advantage",
+"Последний ход: ": "Last move: ",
+"Последний ход: {m}": "Last move: {m}",
+"Поставь мат в один ход.": "Mate in one move.",
+"Посчитай вариант до конца.": "Calculate the line to the end.",
+"Превращение пешки": "Promotion",
+"Предыдущая задача": "Previous puzzle",
+"Продвинутая пешка решает исход.": "An advanced pawn decides the game.",
+"Промежуточный ход": "Intermezzo",
+"Пропустить (ошибка)": "Skip (counts as a mistake)",
+"Проходная пешка": "Passed pawn",
+"Работа над ошибками": "Mistake review",
+"Расчёт на 3 хода": "3-move calculation",
+"Рейтинг: {r}": "Rating: {r}",
+"Рентген": "X-ray",
+"Решай задачи на скорость. С каждой решённой задачи сложность растёт. До 5 ошибок — потом штурм заканчивается. 5 верных подряд — +5 секунд.": "Solve puzzles against the clock. Each solved puzzle makes the next one harder. Five mistakes end the storm. Five correct in a row add 5 seconds.",
+"Решать ({n})": "Solve ({n})",
+"Решающий удар": "Decisive blow",
+"Решена": "Solved",
+"Решение показано.": "Solution shown.",
+"Решено с первого раза!": "Solved on the first try!",
+"Решено.": "Solved.",
+"С ошибкой": "With a mistake",
+"Самый частый эндшпиль в партиях.": "The most common endgame in real games.",
+"Связка": "Pin",
+"Сетка без фигур: ходы делаешь касанием полей, позицию держишь в голове.": "Grid without pieces: tap squares to move and keep the position in your head.",
+"Сицилианская защита": "Sicilian Defence",
+"Сквозной удар": "Skewer",
+"Слабое превращение": "Underpromotion",
+"Слепой штурм: только список фигур": "Blind storm: piece list only",
+"Слон": "Bishop",
+"Слон ходит по диагоналям и не меняет цвет поля.": "The bishop moves diagonally and never changes square colour.",
+"Слоновый эндшпиль": "Bishop endgame",
+"Слоны рядом на соседних диагоналях.": "Bishops side by side on adjacent diagonals.",
+"Слоны, пешки и цвет полей.": "Bishops, pawns and square colours.",
+"Смотри ход соперника…": "Watch the opponent's move…",
+"Собери все звёзды за наименьшее число ходов.": "Collect all the stars in the fewest moves.",
+"Собери все звёзды ладьёй за наименьшее число ходов.": "Collect all the stars with the rook in the fewest moves.",
+"Соперник вынужден ходить себе во вред.": "The opponent has to make a move that hurts them.",
+"Соперник сыграл ": "Opponent played ",
+"Соперник сыграл {m}.": "Opponent played {m}.",
+"Соперник: {m}. Твой ход.": "Opponent: {m}. Your move.",
+"Список фигур": "Piece list",
+"Спёртый мат": "Smothered mate",
+"Стратегия и расчёт": "Strategy and calculation",
+"Съешь фигуру соперника": "Capture the enemy piece",
+"Так не ходит": "It can't move like that",
+"Тактика": "Tactics",
+"Тактика, которая встречается в популярных дебютах: ловушки и наказание за ошибки.": "Tactics from popular openings: traps and punishing mistakes.",
+"Твой путь": "Your path",
+"Твой рейтинг в задачах": "Your puzzle rating",
+"Тихие ходы, защита и длинный расчёт — то, что отличает сильного игрока.": "Quiet moves, defence and long calculation — what sets a strong player apart.",
+"Тихий ход": "Quiet move",
+"Ты хуже — найди путь к ничьей.": "You're worse — find a way to draw.",
+"Убери свою фигуру с дороги, чтобы сыграла другая.": "Move your own piece out of the way so another can act.",
+"Уведи защитника с важного поля.": "Lure the defender away from a key square.",
+"Удержать равенство": "Hold the balance",
+"Уничтожение защиты": "Capturing the defender",
+"Уровень Эло": "Elo level",
+"Уходит одна фигура — нападает другая.": "One piece moves away and another attacks.",
+"Ферзевые пешечные начала": "Queen's Pawn openings",
+"Ферзевый эндшпиль": "Queen endgame",
+"Ферзь": "Queen",
+"Ферзь вплотную к королю, отступление закрыто своими фигурами.": "The queen right next to the king; its own pieces block the escape.",
+"Ферзь и ладья": "Queen and rook",
+"Ферзь ходит как ладья и слон вместе.": "The queen moves like a rook and a bishop combined.",
+"Фигура действует сквозь другую.": "A piece acts through another.",
+"Фигура не может уйти: за ней стоит более ценная.": "The piece can't move: a more valuable one stands behind it.",
+"Фигуре соперника некуда уйти.": "The enemy piece has nowhere to go.",
+"Форсированная атака на три хода.": "A three-move forcing attack.",
+"Ход {m} не лучший. Попробуй ещё.": "{m} isn't the best move. Try again.",
+"Ход белых.": "White to move.",
+"Ход чёрных.": "Black to move.",
+"Ход, который даёт ощутимое преимущество.": "A move that gives a clear advantage.",
+"Ход, после которого позиция выиграна.": "A move after which the position is won.",
+"Ходов осталось: ": "Moves left: ",
+"Ходы закончились.": "Out of moves.",
+"Ходы закончились. Попробуй другой маршрут.": "Out of moves. Try another route.",
+"Цугцванг": "Zugzwang",
+"Четыре хода и больше — тренировка счёта.": "Four moves or more — calculation practice.",
+"Шах": "Check",
+"Шах сразу двумя фигурами: спасает только ход королём.": "Check from two pieces at once: only a king move helps.",
+"Шахи, вечный шах и проходная.": "Checks, perpetual check and passed pawns.",
+"Шахматы с нуля": "Chess from zero",
+"Шахматы с нуля, тактика, мат, эндшпиль, дебюты": "Chess from zero, tactics, mates, endgames, openings",
+"Штурм": "Storm",
+"Штурм в «Вслепую»: {n} задач за {m}.": "Storm in Vslepuyu: {n} puzzles in {m}.",
+"Штурм окончен": "Storm over",
+"Эло": "Elo",
+"Эндшпиль": "Endgame",
+"без лимита": "no limit",
+"всего в работе": "in review",
+"для новичков": "for beginners",
+"задач по темам": "themed puzzles",
+"задача {i} из {n}": "puzzle {i} of {n}",
+"задача решена|задачи решены|задач решено": "puzzle solved|puzzles solved",
+"задача|задачи|задач": "puzzle|puzzles",
+"лучшая серия": "best streak",
+"на сегодня": "due today",
+"осталось ходов: {n}": "moves left: {n}",
+"ошибок": "mistakes",
+"рейтинг": "rating",
+"рейтинг в задачах": "puzzle rating",
+"рекорд": "record",
+"рекорд штурма": "storm record",
+"решено": "solved",
+"сек": "sec",
+"ходят": "to move"
 },
 uz: {
 "Вслепую — тренажёр шахмат без доски": "Vslepuyu — taxtasiz shaxmat trenajyori",
@@ -2565,7 +2834,250 @@ uz: {
 "Русская партия": "Rus partiyasi",
 "Принятый ферзевый гамбит": "Qabul qilingan farzin gambiti",
 "Защита Нимцовича": "Nimsovich himoyasi",
-"Случайно": "Tasodifiy"
+"Случайно": "Tasodifiy",
+"1. d4 d5 и Лондонская система": "1. d4 d5 va London tizimi",
+"1. d4 Кf6 2. c4 g6": "1. d4 Nf6 2. c4 g6",
+"1. e4 e5 2. Кc3": "1. e4 e5 2. Nc3",
+"1. e4 e5 2. Кf3 d6": "1. e4 e5 2. Nf3 d6",
+"1. e4 e5 2. Кf3 Кc6 3. d4": "1. e4 e5 2. Nf3 Nc6 3. d4",
+"1. e4 e5 2. Кf3 Кc6 3. Сb5": "1. e4 e5 2. Nf3 Nc6 3. Bb5",
+"1. e4 e5 2. Кf3 Кc6 3. Сc4": "1. e4 e5 2. Nf3 Nc6 3. Bc4",
+"1. e4 e5 2. Кf3 Кf6": "1. e4 e5 2. Nf3 Nf6",
+"3 минуты": "3 daqiqa",
+"5 минут": "5 daqiqa",
+"{p} на {s}. Звёзд: {n}, ходов: {m}.": "{p} {s} da. Yulduzlar: {n}, yurishlar: {m}.",
+"{p} на {s}. Звёзды отмечены — фигуру держи в голове.": "{p} {s} da. Yulduzlar belgilangan — donani xayolda tut.",
+"{p} на {s}. Осталось звёзд: {n}.": "{p} {s} da. Qolgan yulduzlar: {n}.",
+"{p} с {a} на {b} так не ходит.": "{p} {a} dan {b} ga bunday yurmaydi.",
+"Арабский мат": "Arab mati",
+"Атака на королевском фланге": "Shoh qanotiga hujum",
+"Атака на короля после длинной рокировки.": "Uzun rokirovkadan keyin shohga hujum.",
+"Атака на ферзевом фланге": "Farzin qanotiga hujum",
+"Без лимита": "Cheklovsiz",
+"Без шаха и взятия, но сильнее всего.": "Kishsiz va olishsiz, lekin eng kuchli yurish.",
+"Больше 5000 задач с уровнями Эло. Любую можно решать вслепую.": "Elo darajali 5000 dan ortiq masala. Istalganini ko'r-ko'rona yechish mumkin.",
+"Венская партия": "Vena partiyasi",
+"Верно! Задача решена.": "To'g'ri! Masala yechildi.",
+"Верно! Соперник отвечает…": "To'g'ri! Raqib javob beryapti…",
+"Видеть угрозы королю, слабости его укрытия и доводить атаку до мата.": "Shohga tahdidni, uning panohidagi zaifliklarni ko'rish va hujumni matgacha yetkazish.",
+"Вилка": "Vilka",
+"Время": "Vaqt",
+"Все звёзды собраны за {n} {w}!": "Barcha yulduzlar {n} {w}da yig'ildi!",
+"Все звёзды собраны!": "Barcha yulduzlar yig'ildi!",
+"Все уровни": "Barcha darajalar",
+"Вскрытое нападение": "Ochiq hujum",
+"Встань между фигурой соперника и тем, что она защищает.": "Raqib donasi va u himoya qilayotgan narsa orasiga tur.",
+"Гамбит Энглунда": "Englund gambiti",
+"Два слона на скрещённых диагоналях.": "Kesishgan diagonallardagi ikki fil.",
+"Двойной шах": "Qo'sh kish",
+"Дебюты": "Debyutlar",
+"Длинная форсированная атака.": "Uzoq majburiy hujum.",
+"Длинный вариант": "Uzun variant",
+"Доведи пешку до последней горизонтали.": "Piyodani oxirgi qatorgacha yetkaz.",
+"Доска": "Taxta",
+"Доски нет — только список фигур. Расставь их в голове.": "Taxta yo'q — faqat donalar ro'yxati. Ularni xayolda joylashtir.",
+"Жертва": "Qurbon",
+"Забери фигуру, которая защищает главную цель.": "Asosiy nishonni himoya qilayotgan donani ol.",
+"Завлечение": "Jalb qilish",
+"Загружаю задачи…": "Masalalar yuklanmoqda…",
+"Задача": "Masala",
+"Задача дня": "Kun masalasi",
+"Задачи по темам": "Mavzular bo'yicha masalalar",
+"Задачи, где ты ошибся, возвращаются через 1, 3 и 7 дней. Решишь трижды подряд — задача уходит из списка.": "Xato qilgan masalalaring 1, 3 va 7 kundan keyin qaytadi. Ketma-ket uch marta yechsang, ro'yxatdan chiqadi.",
+"Заставь фигуру соперника встать на плохое поле.": "Raqib donasini yomon katakka turishga majbur qil.",
+"Защита": "Himoya",
+"Защита Пирца и Современная": "Pirts va Zamonaviy himoya",
+"Защита Филидора": "Filidor himoyasi",
+"Звезда!": "Yulduz!",
+"Звёзды": "Yulduzlar",
+"Звёзды: ": "Yulduzlar: ",
+"Здесь учатся точно считать, активно играть королём и превращать перевес в победу.": "Bu yerda aniq hisoblash, shoh bilan faol o'ynash va ustunlikni g'alabaga aylantirish o'rganiladi.",
+"Иногда нужен конь, а не ферзь.": "Ba'zan farzin emas, ot kerak.",
+"К списку": "Ro'yxatga",
+"Как решать": "Qanday yechish",
+"Как ходят фигуры, шах, первые взятия и маты. Начни здесь, если только учишься.": "Donalar qanday yuradi, kish, birinchi olishlar va matlar. Endi o'rganayotgan bo'lsang, shu yerdan boshla.",
+"Комментарий к ходу": "Murabbiy izohi",
+"Коневой эндшпиль": "Ot endshpili",
+"Конь": "Ot",
+"Конь в окончании: прыжки и блокада.": "Endshpildagi ot: sakrashlar va blokada.",
+"Конь и ладья (или ферзь) у края доски.": "Taxta chetidagi ot va ruh (yoki farzin).",
+"Конь и ладья против короля в углу.": "Burchakdagi shohga qarshi ot va ruh.",
+"Конь матует короля, окружённого своими фигурами.": "Ot o'z donalari bilan o'ralgan shohni mat qiladi.",
+"Конь ходит буквой «Г» и перепрыгивает фигуры.": "Ot «G» harfi shaklida yuradi va donalardan sakraydi.",
+"Королевский гамбит": "Shoh gambiti",
+"Король": "Shoh",
+"Король без прикрытия — атакуй его.": "Shoh himoyasiz — unga hujum qil.",
+"Король заперт своими пешками.": "Shoh o'z piyodalari bilan qamalgan.",
+"Король ходит на одно поле в любую сторону.": "Shoh istalgan tomonga bir katak yuradi.",
+"Ладейный эндшпиль": "Ruh endshpili",
+"Ладья": "Ruh",
+"Ладья, конь и пешка вместе.": "Ruh, ot va piyoda birga.",
+"Ловля фигуры": "Donani tutish",
+"Ломай укрытие короля после короткой рокировки.": "Qisqa rokirovkadan keyin shoh panohini buz.",
+"Лучший ход": "Eng yaxshi yurish",
+"Мат «крючком»": "«Ilmoq» mati",
+"Мат «ласточкин хвост»": "«Qaldirg'och dumi» mati",
+"Мат Анастасии": "Anastasiya mati",
+"Мат Бодена": "Boden mati",
+"Мат в 3 хода": "3 yurishda mat",
+"Мат в 4–5 ходов": "4–5 yurishda mat",
+"Мат двумя слонами": "Ikki fil bilan mat",
+"Мат на последней горизонтали": "Oxirgi qatordagi mat",
+"Матовая атака": "Mat hujumi",
+"На {s} нет твоей фигуры.": "{s} da sening donang yo'q.",
+"На сегодня всё повторено. Следующие задачи вернутся позже.": "Bugungi takrorlash tugadi. Keyingi masalalar keyinroq qaytadi.",
+"На этом уровне задач нет — выбери другой.": "Bu darajada masala yo'q — boshqasini tanla.",
+"Назови поле, например d5": "Katakni ayt, masalan d5",
+"Найди единственный ход, который спасает.": "Qutqaradigan yagona yurishni top.",
+"Найди лучший ход.": "Eng yaxshi yurishni top.",
+"Найди фигуру, которую соперник оставил без защиты, и забери её.": "Raqib himoyasiz qoldirgan donani top va uni ol.",
+"Найди ход, после которого нет защиты.": "Himoyasi yo'q yurishni top.",
+"Нападение на ценную фигуру, за которой стоит другая.": "Orqasida boshqa dona turgan qimmatli donaga hujum.",
+"Начать заново": "Qaytadan boshlash",
+"Начать штурм": "Shturmni boshlash",
+"Не лучший ход": "Eng yaxshi yurish emas",
+"Не решена": "Yechilmagan",
+"Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.": "Masalalarni yuklab bo'lmadi. Internetni tekshir va bo'limni qayta och.",
+"Ничего не видно. Позиция звучит голосом, повторить — кнопкой.": "Hech narsa ko'rinmaydi. Pozitsiya ovozda o'qiladi, takrorlash — tugma bilan.",
+"Объяви шах королю соперника одним ходом.": "Raqib shohiga bir yurishda kish e'lon qil.",
+"Объяви шах одним ходом.": "Bir yurishda kish e'lon qil.",
+"Обычное решение на доске.": "Taxtada oddiy yechish.",
+"Один точный ход решает задачу.": "Bitta aniq yurish masalani yechadi.",
+"Одна фигура нападает сразу на две.": "Bitta dona birdaniga ikkitasiga hujum qiladi.",
+"Окончания с ферзями и ладьями.": "Farzin va ruhli endshpillar.",
+"Оппозиция, правило квадрата, прорыв.": "Oppozitsiya, kvadrat qoidasi, yorib o'tish.",
+"Освобождение линии": "Chiziqni bo'shatish",
+"Отвлечение": "Chalg'itish",
+"Отдай материал ради атаки или большего выигрыша.": "Hujum yoki kattaroq yutuq uchun material ber.",
+"Открытый король": "Ochiq shoh",
+"Отсюда так не пойти. Выбери поле фигуры ещё раз.": "Bu yerdan bunday yurib bo'lmaydi. Dona katagini qayta tanla.",
+"Ошибка. Следующая задача.": "Xato. Keyingi masala.",
+"Ошибок пока нет. Решай задачи по темам — здесь появятся те, что не получились.": "Hozircha xato yo'q. Mavzular bo'yicha masala yech — chiqmaganlari shu yerda paydo bo'ladi.",
+"Партии до 2000 рейтинга чаще всего решает тактика. Здесь — основные приёмы.": "2000 reytinggacha partiyalarni ko'pincha taktika hal qiladi. Bu yerda asosiy usullar.",
+"Первый мат": "Birinchi mat",
+"Первый ход — и мат неизбежен.": "Birinchi yurish — va mat muqarrar.",
+"Перед ожидаемым ходом — сначала сильная угроза.": "Kutilgan yurishdan oldin — kuchli tahdid.",
+"Перекрытие": "To'sish",
+"Пешечный эндшпиль": "Piyoda endshpili",
+"Пешка": "Piyoda",
+"Пешка идёт вперёд; с начального поля — на одно или два поля.": "Piyoda oldinga yuradi; boshlang'ich katakdan — bir yoki ikki katak.",
+"По темам": "Mavzular bo'yicha",
+"Повернуть доску": "Taxtani aylantirish",
+"Подсказка": "Maslahat",
+"Подсказка: ": "Maslahat: ",
+"Подсказка: {m}": "Maslahat: {m}",
+"Подсказка: ходит {p} с {s}.": "Maslahat: {s} dagi {p} yuradi.",
+"Позиция — кнопкой «Прочитать позицию».": "Pozitsiya — «Pozitsiyani o'qish» tugmasi bilan.",
+"Поле": "Katak",
+"Поле, например d5 или «дэ пять»": "Katak, masalan d5 yoki «de besh»",
+"Получить перевес": "Ustunlikka erishish",
+"Последний ход: ": "Oxirgi yurish: ",
+"Последний ход: {m}": "Oxirgi yurish: {m}",
+"Поставь мат в один ход.": "Bir yurishda mat qil.",
+"Посчитай вариант до конца.": "Variantni oxirigacha hisobla.",
+"Превращение пешки": "Piyodaning aylanishi",
+"Предыдущая задача": "Oldingi masala",
+"Продвинутая пешка решает исход.": "Ilgarilagan piyoda natijani hal qiladi.",
+"Промежуточный ход": "Oraliq yurish",
+"Пропустить (ошибка)": "O'tkazib yuborish (xato)",
+"Проходная пешка": "O'tar piyoda",
+"Работа над ошибками": "Xatolar ustida ishlash",
+"Расчёт на 3 хода": "3 yurishlik hisob",
+"Рейтинг: {r}": "Reyting: {r}",
+"Рентген": "Rentgen",
+"Решай задачи на скорость. С каждой решённой задачи сложность растёт. До 5 ошибок — потом штурм заканчивается. 5 верных подряд — +5 секунд.": "Masalalarni tezlikda yech. Har bir yechilgan masaladan keyin qiyinlik oshadi. 5 ta xatodan keyin shturm tugaydi. Ketma-ket 5 ta to'g'ri — +5 soniya.",
+"Решать ({n})": "Yechish ({n})",
+"Решающий удар": "Hal qiluvchi zarba",
+"Решена": "Yechildi",
+"Решение показано.": "Yechim ko'rsatildi.",
+"Решено с первого раза!": "Birinchi urinishda yechildi!",
+"Решено.": "Yechildi.",
+"С ошибкой": "Xato bilan",
+"Самый частый эндшпиль в партиях.": "Partiyalardagi eng ko'p uchraydigan endshpil.",
+"Связка": "Bog'lash",
+"Сетка без фигур: ходы делаешь касанием полей, позицию держишь в голове.": "Donasiz to'r: kataklarga bosib yurasan, pozitsiyani xayolda tutasan.",
+"Сицилианская защита": "Sitsiliya himoyasi",
+"Сквозной удар": "Teshib o'tuvchi zarba",
+"Слабое превращение": "Kuchsiz aylanish",
+"Слепой штурм: только список фигур": "Ko'r shturm: faqat donalar ro'yxati",
+"Слон": "Fil",
+"Слон ходит по диагоналям и не меняет цвет поля.": "Fil diagonal bo'ylab yuradi va katak rangini o'zgartirmaydi.",
+"Слоновый эндшпиль": "Fil endshpili",
+"Слоны рядом на соседних диагоналях.": "Qo'shni diagonallarda yonma-yon fillar.",
+"Слоны, пешки и цвет полей.": "Fillar, piyodalar va kataklar rangi.",
+"Смотри ход соперника…": "Raqib yurishini kuzat…",
+"Собери все звёзды за наименьшее число ходов.": "Barcha yulduzlarni eng kam yurishda yig'.",
+"Собери все звёзды ладьёй за наименьшее число ходов.": "Barcha yulduzlarni ruh bilan eng kam yurishda yig'.",
+"Соперник вынужден ходить себе во вред.": "Raqib o'ziga zarar yurishga majbur.",
+"Соперник сыграл ": "Raqib yurdi: ",
+"Соперник сыграл {m}.": "Raqib {m} yurdi.",
+"Соперник: {m}. Твой ход.": "Raqib: {m}. Sening yurishing.",
+"Список фигур": "Donalar ro'yxati",
+"Спёртый мат": "Bo'g'ma mat",
+"Стратегия и расчёт": "Strategiya va hisob",
+"Съешь фигуру соперника": "Raqib donasini ol",
+"Так не ходит": "Bunday yurmaydi",
+"Тактика": "Taktika",
+"Тактика, которая встречается в популярных дебютах: ловушки и наказание за ошибки.": "Mashhur debyutlarda uchraydigan taktika: tuzoqlar va xatolar uchun jazo.",
+"Твой путь": "Sening yo'ling",
+"Твой рейтинг в задачах": "Masalalardagi reytinging",
+"Тихие ходы, защита и длинный расчёт — то, что отличает сильного игрока.": "Jim yurishlar, himoya va uzoq hisob — kuchli o'yinchini ajratib turadigan narsa.",
+"Тихий ход": "Jim yurish",
+"Ты хуже — найди путь к ничьей.": "Holating yomonroq — durangga yo'l top.",
+"Убери свою фигуру с дороги, чтобы сыграла другая.": "Boshqasi o'ynashi uchun o'z donangni yo'ldan ol.",
+"Уведи защитника с важного поля.": "Himoyachini muhim katakdan chalg'it.",
+"Удержать равенство": "Tenglikni saqlash",
+"Уничтожение защиты": "Himoyani yo'q qilish",
+"Уровень Эло": "Elo darajasi",
+"Уходит одна фигура — нападает другая.": "Bir dona ketadi — boshqasi hujum qiladi.",
+"Ферзевые пешечные начала": "Farzin piyodasi boshlanmalari",
+"Ферзевый эндшпиль": "Farzin endshpili",
+"Ферзь": "Farzin",
+"Ферзь вплотную к королю, отступление закрыто своими фигурами.": "Farzin shohga yopishgan, chekinish yo'lini o'z donalari to'sgan.",
+"Ферзь и ладья": "Farzin va ruh",
+"Ферзь ходит как ладья и слон вместе.": "Farzin ruh va fil kabi birga yuradi.",
+"Фигура действует сквозь другую.": "Dona boshqa dona orqali ta'sir qiladi.",
+"Фигура не может уйти: за ней стоит более ценная.": "Dona keta olmaydi: orqasida qimmatroq dona turibdi.",
+"Фигуре соперника некуда уйти.": "Raqib donasining boradigan joyi yo'q.",
+"Форсированная атака на три хода.": "Uch yurishlik majburiy hujum.",
+"Ход {m} не лучший. Попробуй ещё.": "{m} eng yaxshi yurish emas. Yana urinib ko'r.",
+"Ход белых.": "Oqlar yurishi.",
+"Ход чёрных.": "Qoralar yurishi.",
+"Ход, который даёт ощутимое преимущество.": "Sezilarli ustunlik beradigan yurish.",
+"Ход, после которого позиция выиграна.": "Undan keyin pozitsiya yutilgan yurish.",
+"Ходов осталось: ": "Qolgan yurishlar: ",
+"Ходы закончились.": "Yurishlar tugadi.",
+"Ходы закончились. Попробуй другой маршрут.": "Yurishlar tugadi. Boshqa yo'nalishni sinab ko'r.",
+"Цугцванг": "Sugsvang",
+"Четыре хода и больше — тренировка счёта.": "To'rt va undan ko'p yurish — hisob mashqi.",
+"Шах": "Kish",
+"Шах сразу двумя фигурами: спасает только ход королём.": "Ikki dona bilan birdaniga kish: faqat shoh yurishi qutqaradi.",
+"Шахи, вечный шах и проходная.": "Kishlar, abadiy kish va o'tar piyoda.",
+"Шахматы с нуля": "Shaxmat noldan",
+"Шахматы с нуля, тактика, мат, эндшпиль, дебюты": "Shaxmat noldan, taktika, mat, endshpil, debyutlar",
+"Штурм": "Shturm",
+"Штурм в «Вслепую»: {n} задач за {m}.": "Vslepuyu shturmi: {m} ichida {n} ta masala.",
+"Штурм окончен": "Shturm tugadi",
+"Эло": "Elo",
+"Эндшпиль": "Endshpil",
+"без лимита": "cheklovsiz",
+"всего в работе": "jami ishda",
+"для новичков": "yangi boshlovchilar uchun",
+"задач по темам": "mavzuli masalalar",
+"задача {i} из {n}": "{n} tadan {i}-masala",
+"задача решена|задачи решены|задач решено": "masala yechildi",
+"задача|задачи|задач": "masala",
+"лучшая серия": "eng yaxshi seriya",
+"на сегодня": "bugunga",
+"осталось ходов: {n}": "qolgan yurishlar: {n}",
+"ошибок": "xato",
+"рейтинг": "reyting",
+"рейтинг в задачах": "masalalar reytingi",
+"рекорд": "rekord",
+"рекорд штурма": "shturm rekordi",
+"решено": "yechildi",
+"сек": "son",
+"ходят": "yuradi"
 }
 };
 
@@ -3010,6 +3522,558 @@ const MATE2=[["8/5B2/8/8/2K5/8/k7/5Q2","Kc3+",1],
 ["6R1/2K5/6R1/2p5/k2B4/8/2p5/8","Rb6",8],
 ["2n1k3/8/3Pp1p1/6B1/3Q4/1N6/8/4K3","Qg7",8],
 ["3k2r1/8/2Kpp3/8/8/4R3/5Q2/8","Qf7",8]];
+/* ============================== задачи по темам (каталог) ==============================
+   Разделы и темы — как в школах на сайтах задач: «Шахматы с нуля», «Тактика», «Матовая атака»,
+   «Эндшпиль», «Дебюты», «Стратегия». Задачи — открытая база Lichess (CC0), public/puzzles/<раздел>.json,
+   сборка — tools/build_puzzles.py. «Собери звёзды» и «Шах» строятся здесь же, детерминированно.
+   Каждую задачу можно решать в четырёх видах: доска, пустая доска, список фигур, полностью вслепую. */
+
+const CATALOG = [
+  {id:'basics', title:'Шахматы с нуля', desc:'Как ходят фигуры, шах, первые взятия и маты. Начни здесь, если только учишься.', topics:[
+    {id:'st-r', gen:'stars', p:'r', title:'Ладья', desc:'Собери все звёзды ладьёй за наименьшее число ходов.'},
+    {id:'st-b', gen:'stars', p:'b', title:'Слон', desc:'Слон ходит по диагоналям и не меняет цвет поля.'},
+    {id:'st-q', gen:'stars', p:'q', title:'Ферзь', desc:'Ферзь ходит как ладья и слон вместе.'},
+    {id:'st-k', gen:'stars', p:'k', title:'Король', desc:'Король ходит на одно поле в любую сторону.'},
+    {id:'st-n', gen:'stars', p:'n', title:'Конь', desc:'Конь ходит буквой «Г» и перепрыгивает фигуры.'},
+    {id:'st-p', gen:'stars', p:'p', title:'Пешка', desc:'Пешка идёт вперёд; с начального поля — на одно или два поля.'},
+    {id:'check', gen:'check', title:'Шах', desc:'Объяви шах королю соперника одним ходом.'},
+    {id:'hanging', title:'Съешь фигуру соперника', desc:'Найди фигуру, которую соперник оставил без защиты, и забери её.'},
+    {id:'firstmate', title:'Первый мат', desc:'Поставь мат в один ход.'},
+    {id:'onemove', title:'Лучший ход', desc:'Один точный ход решает задачу.'},
+  ]},
+  {id:'tactics', title:'Тактика', desc:'Партии до 2000 рейтинга чаще всего решает тактика. Здесь — основные приёмы.', topics:[
+    {id:'fork', title:'Вилка', desc:'Одна фигура нападает сразу на две.'},
+    {id:'pin', title:'Связка', desc:'Фигура не может уйти: за ней стоит более ценная.'},
+    {id:'skewer', title:'Сквозной удар', desc:'Нападение на ценную фигуру, за которой стоит другая.'},
+    {id:'discovered', title:'Вскрытое нападение', desc:'Уходит одна фигура — нападает другая.'},
+    {id:'doublecheck', title:'Двойной шах', desc:'Шах сразу двумя фигурами: спасает только ход королём.'},
+    {id:'deflection', title:'Отвлечение', desc:'Уведи защитника с важного поля.'},
+    {id:'attraction', title:'Завлечение', desc:'Заставь фигуру соперника встать на плохое поле.'},
+    {id:'interference', title:'Перекрытие', desc:'Встань между фигурой соперника и тем, что она защищает.'},
+    {id:'clearance', title:'Освобождение линии', desc:'Убери свою фигуру с дороги, чтобы сыграла другая.'},
+    {id:'capdef', title:'Уничтожение защиты', desc:'Забери фигуру, которая защищает главную цель.'},
+    {id:'trapped', title:'Ловля фигуры', desc:'Фигуре соперника некуда уйти.'},
+    {id:'xray', title:'Рентген', desc:'Фигура действует сквозь другую.'},
+    {id:'intermezzo', title:'Промежуточный ход', desc:'Перед ожидаемым ходом — сначала сильная угроза.'},
+    {id:'sacrifice', title:'Жертва', desc:'Отдай материал ради атаки или большего выигрыша.'},
+    {id:'exposedking', title:'Открытый король', desc:'Король без прикрытия — атакуй его.'},
+  ]},
+  {id:'mate', title:'Матовая атака', desc:'Видеть угрозы королю, слабости его укрытия и доводить атаку до мата.', topics:[
+    {id:'m1', title:'Мат в 1 ход', desc:'Найди ход, после которого нет защиты.'},
+    {id:'m2', title:'Мат в 2 хода', desc:'Первый ход — и мат неизбежен.'},
+    {id:'m3', title:'Мат в 3 хода', desc:'Форсированная атака на три хода.'},
+    {id:'m4', title:'Мат в 4–5 ходов', desc:'Длинная форсированная атака.'},
+    {id:'backrank', title:'Мат на последней горизонтали', desc:'Король заперт своими пешками.'},
+    {id:'smothered', title:'Спёртый мат', desc:'Конь матует короля, окружённого своими фигурами.'},
+    {id:'anastasia', title:'Мат Анастасии', desc:'Конь и ладья (или ферзь) у края доски.'},
+    {id:'arabian', title:'Арабский мат', desc:'Конь и ладья против короля в углу.'},
+    {id:'hook', title:'Мат «крючком»', desc:'Ладья, конь и пешка вместе.'},
+    {id:'boden', title:'Мат Бодена', desc:'Два слона на скрещённых диагоналях.'},
+    {id:'doublebishop', title:'Мат двумя слонами', desc:'Слоны рядом на соседних диагоналях.'},
+    {id:'dovetail', title:'Мат «ласточкин хвост»', desc:'Ферзь вплотную к королю, отступление закрыто своими фигурами.'},
+    {id:'kingside', title:'Атака на королевском фланге', desc:'Ломай укрытие короля после короткой рокировки.'},
+    {id:'queenside', title:'Атака на ферзевом фланге', desc:'Атака на короля после длинной рокировки.'},
+  ]},
+  {id:'endgame', title:'Эндшпиль', desc:'Здесь учатся точно считать, активно играть королём и превращать перевес в победу.', topics:[
+    {id:'pawn', title:'Пешечный эндшпиль', desc:'Оппозиция, правило квадрата, прорыв.'},
+    {id:'rook', title:'Ладейный эндшпиль', desc:'Самый частый эндшпиль в партиях.'},
+    {id:'bishop', title:'Слоновый эндшпиль', desc:'Слоны, пешки и цвет полей.'},
+    {id:'knight', title:'Коневой эндшпиль', desc:'Конь в окончании: прыжки и блокада.'},
+    {id:'queen', title:'Ферзевый эндшпиль', desc:'Шахи, вечный шах и проходная.'},
+    {id:'queenrook', title:'Ферзь и ладья', desc:'Окончания с ферзями и ладьями.'},
+    {id:'promotion', title:'Превращение пешки', desc:'Доведи пешку до последней горизонтали.'},
+    {id:'advanced', title:'Проходная пешка', desc:'Продвинутая пешка решает исход.'},
+    {id:'under', title:'Слабое превращение', desc:'Иногда нужен конь, а не ферзь.'},
+    {id:'zugzwang', title:'Цугцванг', desc:'Соперник вынужден ходить себе во вред.'},
+  ]},
+  {id:'openings', title:'Дебюты', desc:'Тактика, которая встречается в популярных дебютах: ловушки и наказание за ошибки.', topics:[
+    {id:'italian', title:'Итальянская партия', desc:'1. e4 e5 2. Кf3 Кc6 3. Сc4'},
+    {id:'ruylopez', title:'Испанская партия', desc:'1. e4 e5 2. Кf3 Кc6 3. Сb5'},
+    {id:'scotch', title:'Шотландская партия', desc:'1. e4 e5 2. Кf3 Кc6 3. d4'},
+    {id:'kingsgambit', title:'Королевский гамбит', desc:'1. e4 e5 2. f4'},
+    {id:'vienna', title:'Венская партия', desc:'1. e4 e5 2. Кc3'},
+    {id:'petrov', title:'Русская партия', desc:'1. e4 e5 2. Кf3 Кf6'},
+    {id:'philidor', title:'Защита Филидора', desc:'1. e4 e5 2. Кf3 d6'},
+    {id:'sicilian', title:'Сицилианская защита', desc:'1. e4 c5'},
+    {id:'french', title:'Французская защита', desc:'1. e4 e6'},
+    {id:'carokann', title:'Защита Каро-Канн', desc:'1. e4 c6'},
+    {id:'scandinavian', title:'Скандинавская защита', desc:'1. e4 d5'},
+    {id:'pirc', title:'Защита Пирца и Современная', desc:'1. e4 d6 / 1. e4 g6'},
+    {id:'qgambit', title:'Ферзевый гамбит', desc:'1. d4 d5 2. c4'},
+    {id:'slav', title:'Славянская защита', desc:'1. d4 d5 2. c4 c6'},
+    {id:'kingsindian', title:'Староиндийская защита', desc:'1. d4 Кf6 2. c4 g6'},
+    {id:'london', title:'Ферзевые пешечные начала', desc:'1. d4 d5 и Лондонская система'},
+    {id:'english', title:'Английское начало', desc:'1. c4'},
+    {id:'englund', title:'Гамбит Энглунда', desc:'1. d4 e5'},
+  ]},
+  {id:'strategy', title:'Стратегия и расчёт', desc:'Тихие ходы, защита и длинный расчёт — то, что отличает сильного игрока.', topics:[
+    {id:'quiet', title:'Тихий ход', desc:'Без шаха и взятия, но сильнее всего.'},
+    {id:'defensive', title:'Защита', desc:'Найди единственный ход, который спасает.'},
+    {id:'equality', title:'Удержать равенство', desc:'Ты хуже — найди путь к ничьей.'},
+    {id:'advantage', title:'Получить перевес', desc:'Ход, который даёт ощутимое преимущество.'},
+    {id:'crushing', title:'Решающий удар', desc:'Ход, после которого позиция выиграна.'},
+    {id:'long', title:'Расчёт на 3 хода', desc:'Посчитай вариант до конца.'},
+    {id:'verylong', title:'Длинный вариант', desc:'Четыре хода и больше — тренировка счёта.'},
+  ]},
+];
+const PZ_VIEWS=[['full','Доска'],['empty','Пустая доска'],['list','Список фигур'],['blind','Вслепую']];
+const PZ_VIEW_HINTS={full:'Обычное решение на доске.',empty:'Сетка без фигур: ходы делаешь касанием полей, позицию держишь в голове.',list:'Доски нет — только список фигур. Расставь их в голове.',blind:'Ничего не видно. Позиция звучит голосом, повторить — кнопкой.'};
+const ELO=[[0,600],[600,800],[800,1000],[1000,1200],[1200,1400],[1400,1600],[1600,1800],[1800,2000],[2000,2300],[2300,9999]];
+const eloLabel = i => ELO[i][1]>=9999?ELO[i][0]+'+':`${ELO[i][0]}–${ELO[i][1]}`;
+const eloOf = r => { for(let i=0;i<ELO.length;i++) if(r>=ELO[i][0]&&r<ELO[i][1]) return i; return ELO.length-1; };
+const PZ_ID = /^[A-Za-z0-9_-]{1,20}$/;
+const GEN_COUNT = {stars:8, check:12};
+const STORM_MODES=[[3,'3 минуты'],[5,'5 минут'],[0,'Без лимита']];
+
+/* ---------- детерминированный случай: задача N темы всегда одна и та же ---------- */
+function seeded(str){
+  let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; }
+  let a=h>>>0;
+  return ()=>{ a=a+0x6D2B79F5|0; let x=Math.imul(a^a>>>15,1|a); x=x+Math.imul(x^x>>>7,61|x)^x; return ((x^x>>>14)>>>0)/4294967296; };
+}
+const sPick = (r,a) => a[Math.floor(r()*a.length)];
+
+/* ---------- «Собери звёзды» ---------- */
+function pieceSteps(p,s){
+  const f=fOf(s), r=rOf(s), out=[];
+  if(p==='n'){ for(const [df,dr] of KN){ const x=sqAt(f+df,r+dr); if(x) out.push(x); } return out; }
+  if(p==='k'){ for(const [df,dr] of KG){ const x=sqAt(f+df,r+dr); if(x) out.push(x); } return out; }
+  if(p==='p'){ const a=sqAt(f,r+1); if(a) out.push(a); if(r===1) out.push(sqAt(f,3)); return out; }
+  const dirs=p==='r'?DIRS.r:p==='b'?DIRS.b:DIRS.r.concat(DIRS.b);
+  for(const [df,dr] of dirs){ for(let k=1;k<8;k++){ const x=sqAt(f+df*k,r+dr*k); if(!x) break; out.push(x); } }
+  return out;
+}
+function pieceDist(p,a){
+  const d=Object.create(null); d[a]=0; const q=[a];
+  while(q.length){ const s=q.shift(); for(const x of pieceSteps(p,s)) if(!(x in d)){ d[x]=d[s]+1; q.push(x); } }
+  return d;
+}
+/* наименьшее число ходов, чтобы обойти все звёзды (динамика по подмножествам, звёзд ≤ 8) */
+function starsMinMoves(p,start,stars){
+  const pts=[start].concat(stars), n=stars.length, D=pts.map(a=>pieceDist(p,a));
+  const INF=1e9, full=(1<<n)-1, dp=Array.from({length:1<<n},()=>new Array(n).fill(INF));
+  for(let j=0;j<n;j++){ const v=D[0][stars[j]]; if(v!==undefined) dp[1<<j][j]=v; }
+  for(let m=1;m<=full;m++) for(let j=0;j<n;j++){ const c=dp[m][j]; if(c>=INF||!(m&(1<<j))) continue;
+    for(let k=0;k<n;k++){ if(m&(1<<k)) continue; const v=D[j+1][stars[k]]; if(v===undefined) continue; const nm=m|(1<<k); if(c+v<dp[nm][k]) dp[nm][k]=c+v; } }
+  const best=Math.min(...dp[full]); return best>=INF?null:best;
+}
+function genStars(p,i){
+  const r=seeded('stars-'+p+'-'+i); const nStars=Math.min(7,1+Math.floor(i*0.9)+ (i>4?1:0));
+  for(let tries=0;tries<400;tries++){
+    let start, pool;
+    if(p==='p'){ const f=FILES[Math.floor(r()*8)]; start=f+'2'; pool=['3','4','5','6','7','8'].map(x=>f+x); }
+    else { start=sPick(r,ALL_SQ); const d=pieceDist(p,start); pool=ALL_SQ.filter(s=>s!==start&&d[s]!==undefined); }
+    const stars=[]; const want=p==='p'?Math.min(nStars,4):nStars;
+    while(stars.length<want&&pool.length){ const k=Math.floor(r()*pool.length); stars.push(pool.splice(k,1)[0]); }
+    if(stars.length<want) continue;
+    const min=starsMinMoves(p,start,stars);
+    if(min===null||min<Math.max(1,Math.ceil(i/2))) continue;
+    return {id:`g-st-${p}-${i}`, gen:'stars', p, start, stars:stars.sort(), limit:min, rating:200+i*40};
+  }
+  return null;
+}
+/* ---------- «Шах в один ход» ---------- */
+function genCheck(i){
+  const r=seeded('check-'+i);
+  for(let tries=0;tries<1500;tries++){
+    const g=new Chess(); g.clear(); const used=new Set();
+    const put=(type,color)=>{ for(let k=0;k<40;k++){ const s=sPick(r,ALL_SQ); if(used.has(s)) continue; if(type==='p'&&(s[1]==='1'||s[1]==='8')) continue; if(g.put({type,color},s)){ used.add(s); return s; } } return null; };
+    const bk=put('k','b'); const wkSq=ALL_SQ.filter(s=>kdist(s,bk)>=2); const wk=sPick(r,wkSq); g.put({type:'k',color:'w'},wk); used.add(wk);
+    const wn=1+Math.floor(r()*Math.min(3,1+i/4)); for(let k=0;k<wn;k++) put(sPick(r,['q','r','b','n','r','b','n','p']),'w');
+    const bn=Math.floor(r()*Math.min(4,i/3+1)); for(let k=0;k<bn;k++) put(sPick(r,['p','p','n','b','r']),'b');
+    const fen=g.fen().split(' ')[0]+' w - -';
+    const gb=new Chess(fen.replace(' w ',' b ')+' 0 1'); if(gb.in_check()) continue;
+    const gw=new Chess(fen+' 0 1'); if(gw.in_check()||gw.game_over()) continue;
+    const checks=gw.moves({verbose:true}).filter(m=>{ gw.move(m); const c=gw.in_check()&&!gw.in_checkmate(); gw.undo(); return c; });
+    if(checks.length<1||checks.length>3) continue;
+    return {id:'g-ch-'+i, gen:'check', fen, moves:[checks[0].from+checks[0].to+(checks[0].promotion||'')], rating:250+i*30, pre:false};
+  }
+  return null;
+}
+const genCache=new Map();
+function genTopicItems(tp){
+  if(genCache.has(tp.id)) return genCache.get(tp.id);
+  const out=[];
+  for(let i=1;i<=GEN_COUNT[tp.gen];i++){ const x=tp.gen==='stars'?genStars(tp.p,i):genCheck(i); if(x) out.push(x); }
+  genCache.set(tp.id,out); return out;
+}
+
+/* ---------- загрузка задач раздела ---------- */
+const secCache=new Map();
+function loadSection(sec){
+  const s=CATALOG.find(x=>x.id===sec);
+  if(secCache.has(sec)) return secCache.get(sec);
+  const p=fetch('/puzzles/'+sec+'.json').then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.json(); }).then(js=>{
+    const topics=Object.create(null);
+    for(const tp of s.topics){
+      if(tp.gen){ topics[tp.id]=genTopicItems(tp); continue; }
+      const raw=(js&&js.topics&&Array.isArray(js.topics[tp.id]))?js.topics[tp.id]:[];
+      topics[tp.id]=raw.filter(x=>Array.isArray(x)&&PZ_ID.test(x[0])&&typeof x[1]==='string'&&typeof x[2]==='string'&&Number.isInteger(x[3]))
+        .map(x=>({id:x[0], fen:x[1], moves:x[2].split(' '), rating:x[3], pre:true}));
+    }
+    return topics;
+  }).catch(e=>{ secCache.delete(sec); throw e; });
+  secCache.set(sec,p); return p;
+}
+function findTopic(sec,tid){ const s=CATALOG.find(x=>x.id===sec); return s&&s.topics.find(x=>x.id===tid); }
+
+/* ---------- рейтинг ученика (упрощённое Эло) и работа над ошибками ---------- */
+const REVIEW_DAYS=[1,3,7];
+function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return dayKey(d); }
+function pzStatus(id){ return own(S.pz,id)?S.pz[id]:0; }
+function rateResult(pzRating,clean){
+  const n=S.pzCount; const K=n<20?40:n<100?28:20;
+  const e=1/(1+Math.pow(10,(pzRating-S.prating)/400));
+  S.prating=Math.round(Math.min(3200,Math.max(100,S.prating+K*((clean?1:0)-e)))); S.pzCount++;
+}
+/* итог задачи: 1 — решена с первого раза, 2 — с ошибкой или подсказкой, 3 — не решена */
+function recordPuzzle(item,sec,tid,status){
+  const first=!pzStatus(item.id);
+  if(first&&!item.gen) rateResult(item.rating,status===1);
+  const prev=pzStatus(item.id);
+  S.pz[item.id]=!prev?status:prev===1?1:prev===2?2:(status===3?3:2);
+  const keys=Object.keys(S.pz); if(keys.length>6000) delete S.pz[keys[0]];
+  const rv=S.review.find(x=>x.id===item.id);
+  if(status===1){ if(rv){ rv.step++; if(rv.step>=REVIEW_DAYS.length) S.review=S.review.filter(x=>x!==rv); else rv.due=addDays(REVIEW_DAYS[rv.step]); } }
+  else if(!item.gen&&sec){ if(rv){ rv.step=0; rv.due=addDays(1); } else { S.review.push({id:item.id, s:sec, tp:tid, due:addDays(1), step:0}); if(S.review.length>300) S.review.shift(); } }
+  recAcc('cat',status===1); logDone('cat');
+}
+const reviewDue = () => S.review.filter(x=>x.due<=today());
+
+/* ---------- описание позиции словами ---------- */
+function sideName(c){ return c==='w'?t('Белые'):t('Чёрные'); }
+function uciMove(g,u){ return g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||undefined}); }
+function viewSeg(id,cur){ return `<div class="seg" id="${id}">${PZ_VIEWS.map(([k,x])=>`<button data-v="${k}" class="${cur===k?'on':''}">${t(x)}</button>`).join('')}</div>`; }
+
+/* ============================== экран каталога ============================== */
+let catSec='basics', catElo=-1;
+function catalogScreen(sec){
+  if(sec) catSec=sec;
+  const s=CATALOG.find(x=>x.id===catSec)||CATALOG[0];
+  const due=reviewDue().length;
+  screen(`<div class="col catw">${topBar(t('Задачи по темам'),`<span class="pill" title="${t('Твой рейтинг в задачах')}">★ ${S.prating}</span>`)}
+    <div class="tabs" role="tablist">${CATALOG.map(x=>`<button role="tab" aria-selected="${x.id===s.id}" class="tab${x.id===s.id?' on':''}" data-s="${x.id}">${t(x.title)}</button>`).join('')}</div>
+    <div class="row wrap qrow"><button class="btn sm" id="storm">⚡ ${t('Штурм')}</button><button class="btn sm" id="daily">📅 ${t('Задача дня')}</button><button class="btn sm${due?' primary':''}" id="rev">🔁 ${t('Работа над ошибками')}${due?` · ${due}`:''}</button></div>
+    <div class="card"><div class="fl">${t('Как решать')}</div>${viewSeg('pv',S.settings.pzView)}<p class="muted small" id="pvh">${t(PZ_VIEW_HINTS[S.settings.pzView])}</p></div>
+    <h2 style="margin-top:14px">${t(s.title)}</h2><p class="muted">${t(s.desc)}</p>
+    <div class="muted small">${t('Уровень Эло')}</div><div class="chips" id="elo"></div>
+    <div id="cards" class="cards"><div class="card empty">${t('Загружаю задачи…')}</div></div></div>`,'wide');
+  bindBack();
+  $$('.tab').forEach(b=>{ b.onclick=()=>{ catElo=-1; catalogScreen(b.dataset.s); }; });
+  $$('#pv button').forEach(b=>{ b.onclick=()=>{ S.settings.pzView=b.dataset.v; save(); $$('#pv button').forEach(x=>x.classList.toggle('on',x===b)); $('#pvh').textContent=t(PZ_VIEW_HINTS[S.settings.pzView]); }; });
+  on('storm','click',stormSetup); on('daily','click',dailyPuzzle); on('rev','click',reviewScreen);
+  loadSection(s.id).then(topics=>{
+    if(!$('#cards')||catSec!==s.id) return;
+    const counts=ELO.map((_,i)=>s.topics.filter(tp=>topics[tp.id].some(x=>eloOf(x.rating)===i)).length);
+    const myB=eloOf(S.prating);
+    $('#elo').innerHTML=`<button class="chip${catElo<0?' on':''}" data-e="-1">${t('Все уровни')}</button>`+ELO.map((_,i)=>counts[i]?`<button class="chip${catElo===i?' on':''}" data-e="${i}">${eloLabel(i)}${i===myB?' ★':''} <i>${counts[i]}</i></button>`:'').join('');
+    $$('#elo .chip').forEach(b=>{ b.onclick=()=>{ catElo=+b.dataset.e; catalogScreen(); }; });
+    const cards=s.topics.map(tp=>{
+      let items=topics[tp.id]; if(catElo>=0) items=items.filter(x=>eloOf(x.rating)===catElo);
+      if(!items.length) return '';
+      const done=items.filter(x=>pzStatus(x.id)===1||pzStatus(x.id)===2).length, pct=Math.round(done*100/items.length);
+      const lo=eloOf(items[0].rating), hi=eloOf(items[items.length-1].rating);
+      const range=tp.gen?t('для новичков'):lo===hi?eloLabel(lo):`${ELO[lo][0]}–${ELO[hi][1]>=9999?ELO[hi][0]+'+':ELO[hi][1]}`;
+      return `<button class="card tcard" data-t="${tp.id}"><div class="tt">${t(tp.title)}</div><div class="muted small">${items.length} ${pl(items.length,'задача|задачи|задач')} · ${range}</div><div class="muted small td">${t(tp.desc)}</div>
+        <div class="row"><div class="pbar" style="flex:1"><i style="width:${pct}%"></i></div><span class="small">${pct}%</span></div></button>`;
+    }).join('');
+    $('#cards').innerHTML=cards||`<div class="card empty">${t('На этом уровне задач нет — выбери другой.')}</div>`;
+    $$('.tcard').forEach(b=>{ b.onclick=()=>topicScreen(s.id,b.dataset.t); });
+  }).catch(()=>{ if($('#cards')) $('#cards').innerHTML=`<div class="card empty">${t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')}<button class="btn primary wide" id="retry" style="margin-top:10px">${t('Ещё раз')}</button></div>`; on('retry','click',()=>catalogScreen()); });
+}
+
+function topicScreen(sec,tid){
+  const tp=findTopic(sec,tid); if(!tp){ catalogScreen(); return; }
+  screen(`<div class="col catw">${topBar(t(tp.title))}<p class="muted">${t(tp.desc)}</p><div id="tl"><div class="card empty">${t('Загружаю задачи…')}</div></div></div>`,'wide');
+  bindBack(()=>catalogScreen(sec));
+  loadSection(sec).then(topics=>{
+    let items=topics[tid]; if(catElo>=0&&!tp.gen) items=items.filter(x=>eloOf(x.rating)===catElo);
+    const done=items.filter(x=>pzStatus(x.id)===1||pzStatus(x.id)===2).length;
+    const firstOpen=Math.max(0,items.findIndex(x=>pzStatus(x.id)!==1&&pzStatus(x.id)!==2));
+    const mark=id=>{ const st=pzStatus(id); return st===1?['ok','✓ '+t('Решена')]:st===2?['mid','✓ '+t('С ошибкой')]:st===3?['bad','✗ '+t('Не решена')]:['','—']; };
+    $('#tl').innerHTML=`<div class="row wrap"><span class="pill">${catElo>=0&&!tp.gen?t('Эло')+' '+eloLabel(catElo)+' · ':''}${done}/${items.length}</span><div class="spacer"></div><button class="btn primary" id="go">${done?t('Продолжить'):t('Начать')}</button></div>
+      <div class="tgrid">${items.map((x,i)=>{ const [c,l]=mark(x.id); return `<button class="tcell ${c}" data-i="${i}"><b>${i+1}</b><span>${l}</span>${x.gen?'':`<span class="muted">${x.rating}</span>`}</button>`; }).join('')}</div>`;
+    on('go','click',()=>playList(items,firstOpen,{sec,tid}));
+    $$('.tcell').forEach(b=>{ b.onclick=()=>playList(items,+b.dataset.i,{sec,tid}); });
+  }).catch(()=>{ $('#tl').innerHTML=`<div class="card empty">${t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')}</div>`; });
+}
+
+/* проигрывание набора: задача i из списка, стрелки «предыдущая/следующая» */
+function playList(items,i,ctx){
+  const it=items[i]; if(!it){ ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid); return; }
+  const nav={i, n:items.length, prev:i>0?()=>playList(items,i-1,ctx):null, next:()=>playList(items,i+1,ctx), back:()=>ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid)};
+  if(it.gen==='stars') starsPlayer(it,ctx,nav); else puzzlePlayer(it,ctx,nav);
+}
+
+/* ============================== решатель задачи ============================== */
+function puzzlePlayer(item,ctx,nav){
+  const tp=ctx.sec?findTopic(ctx.sec,ctx.tid):null;
+  const g=new Chess(item.fen+' 0 1');
+  let view=ctx.view||S.settings.pzView, idx=0, me='w', flip=false, errors=0, hints=0, peeks=0, done=false, sel=null, busy=true, lastMv=null;
+  const goalCheck=item.gen==='check';
+  window.__vs.pp={item, idx:()=>idx, busy:()=>busy, done:()=>done};
+  const title=tp?t(tp.title):ctx.title||t('Задача');
+  screen(`<div class="top"><button class="back" id="back">← ${t('Назад')}</button><div class="spacer"></div><span class="pill" id="pzinfo"></span></div>
+    <div class="gwrap"><div class="gleft"><div id="pv0"></div>
+      <div class="row pznav">${nav.prev?`<button class="btn sm" id="prv" aria-label="${t('Предыдущая задача')}">←</button>`:''}<span class="muted small">${title} · ${t('задача {i} из {n}',{i:nav.i+1,n:nav.n})}</span><div class="spacer"></div><button class="btn sm" id="flip" title="${t('Повернуть доску')}" aria-label="${t('Повернуть доску')}">⇅</button><button class="btn sm" id="nxt" aria-label="${t('Следующая задача')}">→</button></div></div>
+    <div class="gright">
+      <div class="card coach"><div class="muted small">${t('Комментарий к ходу')}</div><div id="coach"></div></div>
+      ${viewSeg('pvs',view)}
+      <div class="status" id="status" aria-live="polite"></div>
+      <div id="mi">${moveInputHTML()}</div>
+      <div class="tools"><button class="btn sm" id="hint">💡 ${t('Подсказка')}</button><button class="btn sm" id="rep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm" id="peek">👁 ${t('Подсмотреть (3 с)')}</button><button class="btn sm" id="rst">↺ ${t('Начать заново')}</button><button class="btn sm ghost" id="sol" style="grid-column:span 2">${t('Показать решение')}</button></div>
+      <div id="after"></div></div></div>`,'wide');
+  on('back','click',nav.back); on('nxt','click',nav.next); if(nav.prev) on('prv','click',nav.prev);
+  const setStatus=x=>{ $('#status').textContent=x; };
+  const coach=x=>{ $('#coach').textContent=x; };
+  function info(){ $('#pzinfo').textContent=`${item.gen?'':'★ '+item.rating+' · '}✗ ${errors}${hints?' · 💡 '+hints:''}${view!=='full'&&peeks?' · 👁 '+peeks:''}`; }
+  function lastText(){ return lastMv?t('Последний ход: {m}',{m:(lastMv.color==='w'?'':'… ')+nota(lastMv.san)}):''; }
+  function render(){
+    const hl={}; if(lastMv){ hl[lastMv.from]='last'; hl[lastMv.to]='last'; }
+    if(sel){ hl[sel]='hl'; if(view==='full') g.moves({square:sel,verbose:true}).forEach(m=>{ hl[m.to]=(hl[m.to]?hl[m.to]+' ':'')+'dot'; }); }
+    let v='';
+    if(view==='full'||view==='empty') v=boardHTML({get:getterFromGame(g),pieces:view==='full',flip,hl,click:!done,id:'pzb'});
+    else if(view==='list') v=`<div class="card plist"><div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div></div>`;
+    else v=`<div class="hidden-board slim">${t('Доска спрятана.')}<br>${t('Позиция — кнопкой «Прочитать позицию».')}</div>`;
+    if(view!=='full') v+=`<div class="lastmove small" aria-live="polite">${esc(lastText())}</div>`;
+    $('#pv0').innerHTML=v; info();
+    const b=$('#pzb'); if(b&&!done) b.querySelectorAll('.sq').forEach(el=>{ el.onclick=()=>tap(el.dataset.sq); });
+  }
+  function readOut(){ speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+(lastMv?tv('Последний ход: ')+sanSpeechIn(VL,lastMv.san)+'. ':'')+(me==='w'?tv('Ход белых.'):tv('Ход чёрных.')),true); }
+  function task(){ return goalCheck?t('Объяви шах одним ходом.'):tp?t(tp.desc):t('Найди лучший ход.'); }
+  function tap(s){
+    if(done||busy) return;
+    const p=g.get(s);
+    if(sel&&sel!==s){
+      const cands=g.moves({verbose:true}).filter(m=>m.from===sel&&m.to===s);
+      if(cands.length){ const exp=item.moves[idx]||''; const pr=cands.length>1?((exp.slice(0,4)===sel+s&&exp[4])||'q'):cands[0].promotion; try_({from:sel,to:s,promotion:pr}); return; }
+      if(p&&p.color===me){ sel=s; render(); return; }
+      sel=null; render(); if(view==='empty') setStatus(t('Отсюда так не пойти. Выбери поле фигуры ещё раз.')); return;
+    }
+    if(p&&p.color===me){ sel=s; render(); }
+    else if(view==='empty'&&!p){ setStatus(t('На {s} нет твоей фигуры.',{s})); }
+  }
+  function try_(mv){
+    if(done||busy) return;
+    sel=null;
+    const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
+    if(!res){ errors++; setStatus(t('Такого хода нет')); render(); return; }
+    const uci=res.from+res.to+(res.promotion||'');
+    const exp=item.moves[idx];
+    const last=idx>=item.moves.length-1;
+    const ok=goalCheck?g.in_check():(uci===exp||(last&&g.in_checkmate()));
+    if(!ok){
+      g.undo(); errors++; render();
+      try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
+      setStatus(t('Ход {m} не лучший. Попробуй ещё.',{m:nota(res.san)})); speak(tv('Не лучший ход'));
+      return;
+    }
+    lastMv=res; idx++;
+    if(goalCheck||idx>=item.moves.length||g.in_checkmate()){ finish(true); return; }
+    busy=true; render(); setStatus(t('Верно! Соперник отвечает…'));
+    later(()=>{ const r=uciMove(g,item.moves[idx]); idx++; lastMv=r; busy=false; render();
+      if(idx>=item.moves.length){ finish(true); return; }
+      setStatus(t('Соперник: {m}. Твой ход.',{m:nota(r.san)})); speak(sanSpeechIn(VL,r.san)); },550);
+  }
+  function finish(solved){
+    done=true; busy=true; sel=null;
+    const status=!solved?3:(errors||hints)?2:1;
+    recordPuzzle(item,ctx.sec,ctx.tid,status);
+    if(!solved){ while(idx<item.moves.length){ const r=uciMove(g,item.moves[idx]); if(!r) break; lastMv=r; idx++; } }
+    if(view!=='full'){ view='full'; $$('#pvs button').forEach(x=>x.classList.toggle('on',x.dataset.v==='full')); }
+    render();
+    const sol=lineFrom(item);
+    setStatus(solved?(status===1?t('Решено с первого раза!'):t('Решено.'))+(item.gen?'':' '+t('Рейтинг: {r}',{r:S.prating})):t('Решение: {m}',{m:sol}));
+    speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.'));
+    $('#mi').style.display='none'; $('.tools').style.display='none';
+    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>`;
+    on('nx2','click',nav.next); on('bk2','click',nav.back);
+  }
+  function lineFrom(it){ const gg=new Chess(it.fen+' 0 1'); const out=[]; it.moves.forEach((u,k)=>{ const r=uciMove(gg,u); if(r&&!(it.pre&&k===0)) out.push(nota(r.san)); }); return out.join(' '); }
+  bindMoveInput({ g:()=>g, canMove:()=>!done&&!busy, setStatus, onError:x=>{ errors++; info(); setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет')); }, onMove:mv=>try_(mv) });
+  $$('#pvs button').forEach(b=>{ b.onclick=()=>{ if(done) return; view=b.dataset.v; S.settings.pzView=view; save(); $$('#pvs button').forEach(x=>x.classList.toggle('on',x===b)); render(); if(view==='blind') readOut(); }; });
+  on('flip','click',()=>{ flip=!flip; render(); });
+  on('rep','click',readOut);
+  on('peek','click',()=>{ if(done) return; peeks++; info(); const ov=overlay(`<div class="muted">${t('Подсмотр')} · ${peeks}</div>${boardHTML({get:getterFromGame(g),flip})}<div class="muted small">${t('Запоминай, через 3 секунды скроется')}</div>`); setTimeout(()=>ov.remove(),3000); ov.onclick=()=>ov.remove(); });
+  on('hint','click',()=>{
+    if(done||busy) return; hints++; info();
+    const u=item.moves[idx]; const p=g.get(u.slice(0,2));
+    if(goalCheck||hints===1){ const nm=p?cap(pname(p.type)):''; setStatus(t('Подсказка: ходит {p} с {s}.',{p:nm,s:u.slice(0,2)})); speak(tv('Подсказка: ')+(p?PNAME[VL][p.type]:'')+' '+sqSpeech(u.slice(0,2))); if(view==='full'){ sel=u.slice(0,2); render(); } }
+    else { const gg=new Chess(g.fen()); const r=uciMove(gg,u); setStatus(t('Подсказка: {m}',{m:r?nota(r.san):u})); }
+  });
+  on('rst','click',()=>puzzlePlayer(item,ctx,nav));
+  on('sol','click',()=>{ if(!done) finish(false); });
+  if(item.pre){
+    me=g.turn()==='w'?'b':'w'; flip=me==='b';
+    render(); coach(task()); setStatus(t('Смотри ход соперника…'));
+    later(()=>{ const r=uciMove(g,item.moves[0]); idx=1; lastMv=r; busy=false; render();
+      setStatus(`${sideName(me)} ${t('ходят')}. ${r?t('Соперник сыграл {m}.',{m:nota(r.san)}):''}`);
+      if(view==='blind'||view==='list'){ if(view==='blind') readOut(); else if(S.settings.voice) speak(tv('Соперник сыграл ')+sanSpeechIn(VL,r.san)); } },view==='full'?700:250);
+  } else {
+    me=g.turn(); flip=me==='b'; busy=false; render(); coach(task()); setStatus(`${sideName(me)} ${t('ходят')}.`);
+    if(view==='blind') later(readOut,250);
+  }
+}
+
+/* ============================== «Собери звёзды» ============================== */
+function starsPlayer(item,ctx,nav){
+  const left=new Set(item.stars); let at=item.start, used=0, errors=0, done=false, view=S.settings.pzView, path=[item.start];
+  const tp=findTopic(ctx.sec,ctx.tid);
+  const pnm=()=>cap(pname(item.p));
+  window.__vs.sp={item, done:()=>done};
+  screen(`<div class="top"><button class="back" id="back">← ${t('Назад')}</button><div class="spacer"></div><span class="pill" id="si"></span></div>
+    <div class="gwrap"><div class="gleft"><div id="sv"></div>
+      <div class="row pznav">${nav.prev?`<button class="btn sm" id="prv" aria-label="${t('Предыдущая задача')}">←</button>`:''}<span class="muted small">${t(tp.title)} · ${t('задача {i} из {n}',{i:nav.i+1,n:nav.n})}</span><div class="spacer"></div><button class="btn sm" id="nxt" aria-label="${t('Следующая задача')}">→</button></div></div>
+    <div class="gright">
+      <div class="card coach"><div class="muted small">${t('Комментарий к ходу')}</div><div>${item.p==='r'?t(tp.desc):t('Собери все звёзды за наименьшее число ходов.')+' '+t(tp.desc)}</div></div>
+      ${viewSeg('svs',view)}
+      <div class="status" id="status" aria-live="polite"></div>
+      <div id="sqin" class="inputrow"><input id="sinp" placeholder="${t('Поле, например d5 или «дэ пять»')}" aria-label="${t('Поле')}" autocomplete="off" maxlength="30"><button class="btn primary" id="sgo">${t('Ход')}</button></div>
+      <div class="tools"><button class="btn sm" id="srep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm" id="srst">↺ ${t('Начать заново')}</button></div>
+      <div id="after"></div></div></div>`,'wide');
+  on('back','click',nav.back); on('nxt','click',nav.next); if(nav.prev) on('prv','click',nav.prev);
+  const setStatus=x=>{ $('#status').textContent=x; };
+  function info(){ $('#si').textContent=`★ ${item.stars.length-left.size}/${item.stars.length} · ${t('осталось ходов: {n}',{n:item.limit-used})}`; }
+  function say(){ speak(`${PNAME[VL][item.p]} ${sqSpeech(at)}. `+tv('Звёзды: ')+[...left].map(sqSpeech).join(', ')+'. '+tv('Ходов осталось: ')+(item.limit-used),true); }
+  function render(){
+    let v='';
+    if(view==='full'||view==='empty'){
+      const hl={}; for(const s of left) hl[s]='star'; if(view==='full') hl[at]=(hl[at]?hl[at]+' ':'')+'hl';
+      v=boardHTML({get:s=>view==='full'&&s===at?{type:item.p,color:'w'}:null,pieces:true,hl,click:!done,id:'sb'});
+    } else if(view==='list') v=`<div class="card plist"><div><span class="muted">${pnm()}:</span> <b>${at}</b></div><div><span class="muted">${t('Звёзды')}:</span> <b>${[...left].join(', ')||'—'}</b></div></div>`;
+    else v=`<div class="hidden-board slim">${t('Доска спрятана.')}<br>${t('Позиция — кнопкой «Прочитать позицию».')}</div>`;
+    if(view==='empty') v+=`<p class="muted small center">${t('{p} на {s}. Звёзды отмечены — фигуру держи в голове.',{p:pnm(),s:at})}</p>`;
+    $('#sv').innerHTML=v; info();
+    const b=$('#sb'); if(b&&!done) b.querySelectorAll('.sq').forEach(el=>{ el.onclick=()=>step(el.dataset.sq); });
+  }
+  function step(s){
+    if(done) return;
+    if(s===at) return;
+    if(!pieceSteps(item.p,at).includes(s)){ errors++; setStatus(t('{p} с {a} на {b} так не ходит.',{p:pnm(),a:at,b:s})); speak(tv('Так не ходит')); info(); return; }
+    at=s; used++; path.push(s);
+    if(left.delete(s)) speak(tv('Звезда!'));
+    if(!left.size){ finish(true); return; }
+    if(used>=item.limit){ finish(false); return; }
+    setStatus(t('{p} на {s}. Осталось звёзд: {n}.',{p:pnm(),s,n:left.size})); render();
+    if(view==='blind') say();
+  }
+  function finish(ok){
+    done=true; recordPuzzle(item,ctx.sec,ctx.tid,ok?(errors?2:1):3); render();
+    setStatus(ok?t('Все звёзды собраны за {n} {w}!',{n:used,w:pl(used,'ход|хода|ходов')}):t('Ходы закончились. Попробуй другой маршрут.'));
+    speak(ok?tv('Все звёзды собраны!'):tv('Ходы закончились.'));
+    $('#sqin').style.display='none';
+    $('#after').innerHTML=`<p class="muted small">${t('Твой путь')}: ${path.join(' → ')}</p><div class="row" style="margin-top:10px">${ok?`<button class="btn primary wide" id="nx2">${t('Следующая задача')}</button>`:`<button class="btn primary wide" id="rt2">${t('Ещё раз')}</button>`}<button class="btn wide" id="bk2">${t('К списку')}</button></div>`;
+    on('nx2','click',nav.next); on('rt2','click',()=>starsPlayer(item,ctx,nav)); on('bk2','click',nav.back);
+  }
+  const submit=raw=>{ const x=(parseSpoken(raw)||normalizeTyped(raw)||'').match(/[a-h][1-8]/g); $('#sinp').value=''; if(!x){ setStatus(t('Назови поле, например d5')); return; } step(x[x.length-1]); };
+  on('sgo','click',()=>submit($('#sinp').value)); $('#sinp').addEventListener('keydown',e=>{ if(e.key==='Enter') submit(e.target.value); });
+  $$('#svs button').forEach(b=>{ b.onclick=()=>{ view=b.dataset.v; S.settings.pzView=view; save(); $$('#svs button').forEach(x=>x.classList.toggle('on',x===b)); render(); if(view==='blind') say(); }; });
+  on('srep','click',say); on('srst','click',()=>starsPlayer(item,ctx,nav));
+  render(); setStatus(t('{p} на {s}. Звёзд: {n}, ходов: {m}.',{p:pnm(),s:at,n:left.size,m:item.limit}));
+  if(view==='blind'||view==='list') later(say,250);
+}
+
+/* ============================== задача дня и работа над ошибками ============================== */
+function dailyPuzzle(){
+  loadSection('tactics').then(topics=>{
+    const all=[].concat(...Object.values(topics)); const b=eloOf(S.prating);
+    const pool=all.filter(x=>Math.abs(eloOf(x.rating)-b)<=1).sort((a,c)=>a.id<c.id?-1:1);
+    const r=seeded('day-'+today()+'-'+b); const it=sPick(r,pool.length?pool:all);
+    playList([it],0,{sec:'tactics',tid:Object.keys(topics).find(k=>topics[k].includes(it)),title:t('Задача дня'),back:()=>catalogScreen()});
+  }).catch(()=>toast(t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')));
+}
+function reviewScreen(){
+  const due=reviewDue();
+  screen(`<div class="col">${topBar(t('Работа над ошибками'))}<p class="muted">${t('Задачи, где ты ошибся, возвращаются через 1, 3 и 7 дней. Решишь трижды подряд — задача уходит из списка.')}</p>
+    <div class="stats"><div class="stat"><b>${due.length}</b><span>${t('на сегодня')}</span></div><div class="stat"><b>${S.review.length}</b><span>${t('всего в работе')}</span></div><div class="stat"><b>${S.prating}</b><span>${t('рейтинг')}</span></div></div>
+    <div id="rl">${due.length?`<button class="btn primary wide" id="rgo">${t('Решать ({n})',{n:due.length})}</button>`:`<div class="card empty">${S.review.length?t('На сегодня всё повторено. Следующие задачи вернутся позже.'):t('Ошибок пока нет. Решай задачи по темам — здесь появятся те, что не получились.')}</div>`}</div></div>`);
+  bindBack(()=>catalogScreen());
+  on('rgo','click',()=>{
+    const secs=[...new Set(due.map(x=>x.s))];
+    Promise.all(secs.map(s=>loadSection(s).then(tp=>[s,tp]))).then(list=>{
+      const m=new Map(list); const items=[];
+      for(const r of due){ const tps=m.get(r.s); const it=tps&&tps[r.tp]&&tps[r.tp].find(x=>x.id===r.id); if(it) items.push([it,r]); else S.review=S.review.filter(x=>x!==r); }
+      save();
+      const play=i=>{ if(i>=items.length){ reviewScreen(); return; } const [it,r]=items[i];
+        puzzlePlayer(it,{sec:r.s,tid:r.tp,review:true},{i,n:items.length,prev:i>0?()=>play(i-1):null,next:()=>play(i+1),back:reviewScreen}); };
+      play(0);
+    }).catch(()=>toast(t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')));
+  });
+}
+
+/* ============================== штурм: задачи на скорость ============================== */
+function stormSetup(){
+  const st=S.settings;
+  screen(`<div class="col">${topBar(t('Штурм'))}<p class="muted">${t('Решай задачи на скорость. С каждой решённой задачи сложность растёт. До 5 ошибок — потом штурм заканчивается. 5 верных подряд — +5 секунд.')}</p>
+    <h3>${t('Время')}</h3><div class="seg" id="sm">${STORM_MODES.map(([k,x])=>`<button data-k="${k}" class="${st.stormMin===k?'on':''}">${t(x)}</button>`).join('')}</div>
+    <label class="sw" style="margin-top:8px">${t('Слепой штурм: только список фигур')}<input type="checkbox" id="sbl" ${st.stormBlind?'checked':''}></label>
+    <div class="stats">${STORM_MODES.map(([k,x])=>`<div class="stat"><b>${S.storm['b'+k]||0}</b><span>${t('рекорд')} · ${t(x)}</span></div>`).join('')}</div>
+    <button class="btn primary wide" id="sgo">⚡ ${t('Начать штурм')}</button></div>`);
+  bindBack(()=>catalogScreen());
+  $$('#sm button').forEach(b=>{ b.onclick=()=>{ st.stormMin=+b.dataset.k; save(); $$('#sm button').forEach(x=>x.classList.toggle('on',x===b)); }; });
+  on('sbl','change',e=>{ st.stormBlind=e.target.checked; save(); });
+  on('sgo','click',()=>{ $('#sgo').disabled=true; Promise.all([loadSection('tactics'),loadSection('mate')]).then(([a,b])=>{
+    const pool=[].concat(...Object.values(a),...Object.values(b)).filter(x=>x.pre&&x.moves.length<=6);
+    stormRun(pool); }).catch(()=>{ toast(t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')); stormSetup(); }); });
+}
+function stormRun(pool){
+  const mins=S.settings.stormMin, blind=S.settings.stormBlind;
+  let target=Math.max(500,S.prating-350), score=0, errors=0, combo=0, bestCombo=0, timeLeft=mins*60, over=false, g=null, item=null, idx=0, me='w', busy=false, sel=null, lastMv=null;
+  const seen=new Set();
+  screen(`<div class="top"><button class="back" id="back">← ${t('Выйти')}</button><div class="spacer"></div><span class="pill" id="stt"></span></div>
+    <div class="gwrap"><div class="gleft"><div class="row storm-hud"><b id="ssc">0</b><span class="muted small">${t('решено')}</span><div class="spacer"></div><span id="scb" class="pill"></span><span id="sev" class="pill"></span></div><div id="sv"></div></div>
+    <div class="gright"><div class="status" id="status" aria-live="polite"></div>${moveInputHTML()}<div class="tools"><button class="btn sm" id="rep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm ghost" id="skp">${t('Пропустить (ошибка)')}</button></div></div></div>`,'wide');
+  on('back','click',()=>{ if(!over&&score) end(); else stormSetup(); });
+  const setStatus=x=>{ $('#status').textContent=x; };
+  function hud(){ $('#ssc').textContent=score; $('#scb').textContent=`🔥 ${combo}`; $('#sev').textContent='✗ '+errors+'/5';
+    $('#stt').textContent=mins?`${Math.floor(Math.max(0,timeLeft)/60)}:${String(Math.max(0,timeLeft)%60).padStart(2,'0')}`:t('без лимита'); }
+  function render(){
+    let v='';
+    if(blind) v=`<div class="card plist"><div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div></div><div class="lastmove small">${lastMv?esc(t('Последний ход: {m}',{m:nota(lastMv.san)})):''}</div>`;
+    else { const hl={}; if(lastMv){ hl[lastMv.from]='last'; hl[lastMv.to]='last'; } if(sel){ hl[sel]='hl'; g.moves({square:sel,verbose:true}).forEach(m=>{ hl[m.to]=(hl[m.to]?hl[m.to]+' ':'')+'dot'; }); }
+      v=boardHTML({get:getterFromGame(g),flip:me==='b',hl,click:true,id:'stb'}); }
+    $('#sv').innerHTML=v; hud();
+    const b=$('#stb'); if(b) b.querySelectorAll('.sq').forEach(el=>{ el.onclick=()=>tap(el.dataset.sq); });
+  }
+  function next(){
+    if(over) return;
+    let cand=pool.filter(x=>!seen.has(x.id)&&Math.abs(x.rating-target)<=120);
+    if(!cand.length) cand=pool.filter(x=>!seen.has(x.id));
+    if(!cand.length){ end(); return; }
+    item=pick(cand); seen.add(item.id); g=new Chess(item.fen+' 0 1'); lastMv=uciMove(g,item.moves[0]); idx=1; me=g.turn(); sel=null; busy=false;
+    window.__vs.storm={item,idx:()=>idx};
+    render(); setStatus(`${sideName(me)} ${t('ходят')}.`);
+    if(blind) speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Последний ход: ')+sanSpeechIn(VL,lastMv.san),true);
+  }
+  function miss(){ errors++; combo=0; hud(); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
+  function tap(s){ if(busy||over) return; const p=g.get(s);
+    if(sel&&sel!==s){ const c=g.moves({verbose:true}).filter(m=>m.from===sel&&m.to===s); if(c.length){ const e=item.moves[idx]; try_({from:sel,to:s,promotion:c.length>1?((e.slice(0,4)===sel+s&&e[4])||'q'):c[0].promotion}); return; } }
+    sel=p&&p.color===me?s:null; render(); }
+  function try_(mv){
+    if(busy||over) return; sel=null;
+    const r=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'}); if(!r){ setStatus(t('Такого хода нет')); return; }
+    const u=r.from+r.to+(r.promotion||''); const e=item.moves[idx]; const last=idx>=item.moves.length-1;
+    if(!(u===e||(last&&g.in_checkmate()))){ g.undo(); miss(); return; }
+    lastMv=r; idx++;
+    if(idx>=item.moves.length||g.in_checkmate()){ score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
+    busy=true; render(); later(()=>{ lastMv=uciMove(g,item.moves[idx]); idx++; busy=false; render(); if(blind) speak(sanSpeechIn(VL,lastMv.san)); },300);
+  }
+  function end(){
+    if(over) return; over=true;
+    const k='b'+mins; const rec=score>(S.storm[k]||0); if(rec) S.storm[k]=score;
+    recAcc('storm',score>0); logDone('storm'); save();
+    screen(`<div class="col">${topBar(t('Штурм окончен'))}<div class="big">${score}</div><p class="center">${pl(score,'задача решена|задачи решены|задач решено')}${rec?' · 🏆 '+t('новый рекорд!'):''}</p>
+      <div class="stats"><div class="stat"><b>${bestCombo}</b><span>${t('лучшая серия')}</span></div><div class="stat"><b>${errors}</b><span>${t('ошибок')}</span></div><div class="stat"><b>${S.storm[k]||0}</b><span>${t('рекорд')}</span></div></div>
+      <div class="row"><button class="btn primary wide" id="again">${t('Ещё раз')}</button><button class="btn wide" id="sh">${t('Поделиться')}</button></div></div>`);
+    bindBack(()=>catalogScreen()); on('again','click',stormSetup);
+    on('sh','click',()=>share(t('Штурм в «Вслепую»: {n} задач за {m}.',{n:score,m:t(STORM_MODES.find(x=>x[0]===mins)[1])})));
+  }
+  bindMoveInput({ g:()=>g, canMove:()=>!busy&&!over, setStatus, onError:()=>setStatus(t('Такого хода нет')), onMove:mv=>try_(mv) });
+  on('rep','click',()=>speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'.',true));
+  on('skp','click',()=>{ if(!busy&&!over) miss(); });
+  if(mins) every(()=>{ if(over) return; timeLeft--; hud(); if(timeLeft<=0) end(); },1000);
+  next();
+}
 'use strict';
 /* ============================== базовое ============================== */
 const FILES = 'abcdefgh';
@@ -3033,11 +4097,12 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 
 /* ============================== состояние ============================== */
-const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle'];
+const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle','cat','storm'];
 const DEFAULTS = {
-  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1},
+  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false},
   best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
-  acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false
+  acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false,
+  prating:800, pzCount:0, pz:{}, review:[], storm:{}
 };
 const isObj = o => o && typeof o==='object' && !Array.isArray(o);
 const isCount = v => Number.isInteger(v) && v>=0 && v<1e9;
@@ -3055,6 +4120,13 @@ function sanitizeState(s){
   if(![0,2000,3000,4000,6000].includes(st.settings.pace)) st.settings.pace=3000;
   if(![0.8,1,1.2,1.4].includes(st.settings.rate)) st.settings.rate=1;
   if(![1,2].includes(st.settings.pzKind)) st.settings.pzKind=1;
+  if(!['full','empty','list','blind'].includes(st.settings.pzView)) st.settings.pzView='full';
+  if(![0,3,5].includes(st.settings.stormMin)) st.settings.stormMin=3;
+  if(Number.isInteger(s.prating)&&s.prating>=100&&s.prating<=3200) st.prating=s.prating;
+  if(isCount(s.pzCount)) st.pzCount=s.pzCount;
+  if(isObj(s.pz)) for(const [k,v] of Object.entries(s.pz).slice(-6000)) if(/^[A-Za-z0-9_-]{1,20}$/.test(k)&&[1,2,3].includes(v)) st.pz[k]=v;
+  if(Array.isArray(s.review)) st.review=s.review.filter(r=>isObj(r)&&typeof r.id==='string'&&/^[A-Za-z0-9_-]{1,20}$/.test(r.id)&&typeof r.s==='string'&&/^[a-z]{1,12}$/.test(r.s)&&typeof r.tp==='string'&&/^[a-z0-9-]{1,16}$/.test(r.tp)&&typeof r.due==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.due)&&[0,1,2].includes(r.step)).map(r=>({id:r.id,s:r.s,tp:r.tp,due:r.due,step:r.step})).slice(-300);
+  if(isObj(s.storm)) for(const k of ['b0','b3','b5']) if(isCount(s.storm[k])) st.storm[k]=s.storm[k];
   if(isObj(s.best)) for(const k of DRILL_KEYS) if(isCount(s.best[k])) st.best[k]=s.best[k];
   if(isObj(s.levels)){
     if(isCount(s.levels.memory)) st.levels.memory=Math.min(20,Math.max(2,s.levels.memory));
@@ -3841,9 +4913,9 @@ function startPuzzle(){
   const kind=S.settings.pzKind===2?2:1;
   const lvlKey=kind===2?'puzzle2':'puzzle'; const lvl=S.levels[lvlKey];
   const pz=kind===2?pickMate2(lvl):genMate(lvl);
-  const kindSeg=`<div class="seg" id="pk" style="margin-bottom:10px">${[[1,'Мат в 1 ход'],[2,'Мат в 2 хода']].map(([k,x])=>`<button data-k="${k}" class="${kind===k?'on':''}">${t(x)}</button>`).join('')}</div>`;
+  const kindSeg=`<div class="seg" id="pk" style="margin-bottom:10px">${[[1,'Мат в 1 ход'],[2,'Мат в 2 хода'],[3,'По темам']].map(([k,x])=>`<button data-k="${k}" class="${kind===k?'on':''}">${t(x)}</button>`).join('')}</div>`;
   let abandon=()=>{};
-  const bindKind=()=>$$('#pk button').forEach(b=>{ b.onclick=()=>{ if(+b.dataset.k===kind) return; abandon(); S.settings.pzKind=+b.dataset.k; save(); startPuzzle(); }; });
+  const bindKind=()=>$$('#pk button').forEach(b=>{ b.onclick=()=>{ if(+b.dataset.k===kind) return; abandon(); if(+b.dataset.k===3){ if(S.settings.pzView==='full'||S.settings.pzView==='empty') S.settings.pzView='list'; save(); catalogScreen('tactics'); return; } S.settings.pzKind=+b.dataset.k; save(); startPuzzle(); }; });
   if(!pz){ screen(`<div class="col">${topBar(t('Слепые задачи'))}${kindSeg}<p>${t('Не получилось подобрать задачу. Попробуй ещё раз.')}</p><button class="btn primary wide" id="again">${t('Ещё раз')}</button></div>`); bindBack(); bindKind(); on('again','click',startPuzzle); return; }
   const g=new Chess(pz.fen); let peeks=0, tries=0, done=false, phase=1; const line=[];
   // ушёл в другой вид задач после попыток или подсмотра — задача считается нерешённой (иначе пропуск бесплатный)
@@ -4069,7 +5141,7 @@ const STEPS=[
   {k:'game', t:'Партия вслепую', d:'Игра с движком без доски, голосом.', run:gameSetup, best:()=>S.games.played?t('{w}/{p} побед',{w:S.games.won,p:S.games.played}):''},
 ];
 function progressScreen(){
-  const rows=STEPS.filter(s=>s.k!=='game').map(s=>{ const a=S.acc[s.k]; const n=a?a[0]+a[1]:0; const pct=n?Math.round(a[0]*100/n):null;
+  const rows=STEPS.filter(s=>s.k!=='game').concat([{k:'cat',t:'Задачи по темам'},{k:'storm',t:'Штурм'}]).map(s=>{ const a=S.acc[s.k]; const n=a?a[0]+a[1]:0; const pct=n?Math.round(a[0]*100/n):null;
     return `<div class="prow"><span>${t(s.t)}</span><div class="pbar" role="img" aria-label="${pct===null?'—':pct+'%'}"><i style="width:${pct||0}%"></i></div><b>${pct===null?'—':pct+'%'}</b><span class="muted small">${n?n:''}</span></div>`; }).join('');
   const days=[]; const d=new Date(); d.setDate(d.getDate()-13);
   for(let i=0;i<14;i++){ const k=dayKey(d); days.push([k,Object.values(S.log[k]||{}).reduce((a,b)=>a+b,0)]); d.setDate(d.getDate()+1); }
@@ -4080,6 +5152,7 @@ function progressScreen(){
   const weak=ALL_SQ.filter(s=>S.sq[s]&&S.sq[s][1]>0).sort((a,b)=>(S.sq[b][1]/(S.sq[b][0]+S.sq[b][1]))-(S.sq[a][1]/(S.sq[a][0]+S.sq[a][1]))).slice(0,6);
   screen(`<div class="col">${topBar(t('Прогресс'))}
     <div class="stats"><div class="stat"><b>${streak()}</b><span>${pl(streak(),'день|дня|дней')} ${t('подряд')}</span></div><div class="stat"><b>${S.puzzles.solved}</b><span>${t('задач решено')}</span></div><div class="stat"><b>${S.games.won}/${S.games.played}</b><span>${t('побед в партиях')}</span></div></div>
+    <div class="stats"><div class="stat"><b>★ ${S.prating}</b><span>${t('рейтинг в задачах')}</span></div><div class="stat"><b>${Object.values(S.pz).filter(v=>v!==3).length}</b><span>${t('задач по темам')}</span></div><div class="stat"><b>${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}</b><span>${t('рекорд штурма')}</span></div></div>
     <h3>${t('Точность по упражнениям')}</h3><div class="card">${rows}</div>
     <h3>${t('Последние 14 дней')}</h3><div class="card"><div class="days">${bars}</div></div>
     <h3>${t('Карта слабых полей')}</h3>
@@ -4161,6 +5234,8 @@ function home(){
     <div class="card"><div class="row"><b>${t('План на сегодня')}</b><div class="spacer"></div><span class="pill">${doneN}/${plan.length}</span></div>
       <p class="muted small">${t('10–15 минут. Отмечается само, когда проходишь упражнение.')}</p>
       <div class="row wrap" style="margin-top:8px">${plan.map(k=>{const s=STEPS.find(x=>x.k===k);return `<button class="btn sm${doneToday(k)?' ok':''}" data-run="${k}">${doneToday(k)?'✓ ':''}${t(s.t)}</button>`;}).join('')}</div></div>
+    <button class="card step" id="cat"><div class="num">📚</div><div class="body"><div class="t">${t('Шахматы с нуля, тактика, мат, эндшпиль, дебюты')}</div><div class="d">${t('Больше 5000 задач с уровнями Эло. Любую можно решать вслепую.')}</div></div><div class="best">★ ${S.prating}</div></button>
+    <div class="row"><button class="btn wide" id="storm">⚡ ${t('Штурм')}</button><button class="btn wide" id="rev">🔁 ${t('Работа над ошибками')}${reviewDue().length?' · '+reviewDue().length:''}</button></div>
     <details class="card"><summary>${t('Как тренироваться')}</summary>
       <ol>
         <li><b>${t('Каждый день понемногу.')}</b> ${t('10–15 минут ежедневно лучше двух часов раз в неделю.')}</li>
@@ -4180,12 +5255,13 @@ function home(){
   $$('[data-run]').forEach(el=>{ el.onclick=()=>STEPS.find(s=>s.k===el.dataset.run).run(); });
   on('lang','change',e=>{ S.settings.lang=e.target.value; save(); applyLang(); home(); });
   on('prog','click',progressScreen); on('set','click',settingsScreen);
+  on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen);
   on('start1','click',startCoords); on('startg','click',gameSetup);
   on('resume','click',()=>startGame(S.cur));
 }
 
 /* экспорт для тестов */
-window.__vs={MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={CATALOG,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 applyLang();
 home();
 hit('open');

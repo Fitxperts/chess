@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = (ROOT / 'src' / 'app.js').read_text(encoding='utf-8')
+APP = (ROOT / 'src' / 'app.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'catalog.js').read_text(encoding='utf-8')
 I18N = (ROOT / 'src' / 'i18n.js').read_text(encoding='utf-8')
 CYR = re.compile('[А-Яа-яЁё]')
 
@@ -16,6 +16,9 @@ def ui_keys() -> set[str]:
         keys |= set(m.groups())
     keys |= set(re.findall(r"title:'([^']*)'", APP))
     keys |= set(re.findall(r"name:'([^']*)'", APP))
+    keys |= set(re.findall(r"desc:'([^']*)'", APP))
+    keys |= set(re.findall(r"\[(?:'(?:full|empty|list|blind)'|\d),'([^']*)'\]", APP))
+    keys |= {m.group(2) for m in re.finditer(r"(full|empty|list|blind):'([^']*)'", APP)}
     keys |= set(re.findall(r"\['(?:full|empty|list|blind)','([^']*)'\]", APP))
     keys |= {m.group(2) for m in re.finditer(r"(full|empty|list|blind):'([^']*)'", APP)}
     keys |= set(re.findall(r"\['([^']*)','(?:e4|d4|c4) ", APP))

@@ -21,11 +21,12 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 
 /* ============================== состояние ============================== */
-const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle'];
+const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle','cat','storm'];
 const DEFAULTS = {
-  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1},
+  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false},
   best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
-  acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false
+  acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false,
+  prating:800, pzCount:0, pz:{}, review:[], storm:{}
 };
 const isObj = o => o && typeof o==='object' && !Array.isArray(o);
 const isCount = v => Number.isInteger(v) && v>=0 && v<1e9;
@@ -43,6 +44,13 @@ function sanitizeState(s){
   if(![0,2000,3000,4000,6000].includes(st.settings.pace)) st.settings.pace=3000;
   if(![0.8,1,1.2,1.4].includes(st.settings.rate)) st.settings.rate=1;
   if(![1,2].includes(st.settings.pzKind)) st.settings.pzKind=1;
+  if(!['full','empty','list','blind'].includes(st.settings.pzView)) st.settings.pzView='full';
+  if(![0,3,5].includes(st.settings.stormMin)) st.settings.stormMin=3;
+  if(Number.isInteger(s.prating)&&s.prating>=100&&s.prating<=3200) st.prating=s.prating;
+  if(isCount(s.pzCount)) st.pzCount=s.pzCount;
+  if(isObj(s.pz)) for(const [k,v] of Object.entries(s.pz).slice(-6000)) if(/^[A-Za-z0-9_-]{1,20}$/.test(k)&&[1,2,3].includes(v)) st.pz[k]=v;
+  if(Array.isArray(s.review)) st.review=s.review.filter(r=>isObj(r)&&typeof r.id==='string'&&/^[A-Za-z0-9_-]{1,20}$/.test(r.id)&&typeof r.s==='string'&&/^[a-z]{1,12}$/.test(r.s)&&typeof r.tp==='string'&&/^[a-z0-9-]{1,16}$/.test(r.tp)&&typeof r.due==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.due)&&[0,1,2].includes(r.step)).map(r=>({id:r.id,s:r.s,tp:r.tp,due:r.due,step:r.step})).slice(-300);
+  if(isObj(s.storm)) for(const k of ['b0','b3','b5']) if(isCount(s.storm[k])) st.storm[k]=s.storm[k];
   if(isObj(s.best)) for(const k of DRILL_KEYS) if(isCount(s.best[k])) st.best[k]=s.best[k];
   if(isObj(s.levels)){
     if(isCount(s.levels.memory)) st.levels.memory=Math.min(20,Math.max(2,s.levels.memory));
@@ -829,9 +837,9 @@ function startPuzzle(){
   const kind=S.settings.pzKind===2?2:1;
   const lvlKey=kind===2?'puzzle2':'puzzle'; const lvl=S.levels[lvlKey];
   const pz=kind===2?pickMate2(lvl):genMate(lvl);
-  const kindSeg=`<div class="seg" id="pk" style="margin-bottom:10px">${[[1,'Мат в 1 ход'],[2,'Мат в 2 хода']].map(([k,x])=>`<button data-k="${k}" class="${kind===k?'on':''}">${t(x)}</button>`).join('')}</div>`;
+  const kindSeg=`<div class="seg" id="pk" style="margin-bottom:10px">${[[1,'Мат в 1 ход'],[2,'Мат в 2 хода'],[3,'По темам']].map(([k,x])=>`<button data-k="${k}" class="${kind===k?'on':''}">${t(x)}</button>`).join('')}</div>`;
   let abandon=()=>{};
-  const bindKind=()=>$$('#pk button').forEach(b=>{ b.onclick=()=>{ if(+b.dataset.k===kind) return; abandon(); S.settings.pzKind=+b.dataset.k; save(); startPuzzle(); }; });
+  const bindKind=()=>$$('#pk button').forEach(b=>{ b.onclick=()=>{ if(+b.dataset.k===kind) return; abandon(); if(+b.dataset.k===3){ if(S.settings.pzView==='full'||S.settings.pzView==='empty') S.settings.pzView='list'; save(); catalogScreen('tactics'); return; } S.settings.pzKind=+b.dataset.k; save(); startPuzzle(); }; });
   if(!pz){ screen(`<div class="col">${topBar(t('Слепые задачи'))}${kindSeg}<p>${t('Не получилось подобрать задачу. Попробуй ещё раз.')}</p><button class="btn primary wide" id="again">${t('Ещё раз')}</button></div>`); bindBack(); bindKind(); on('again','click',startPuzzle); return; }
   const g=new Chess(pz.fen); let peeks=0, tries=0, done=false, phase=1; const line=[];
   // ушёл в другой вид задач после попыток или подсмотра — задача считается нерешённой (иначе пропуск бесплатный)
@@ -1057,7 +1065,7 @@ const STEPS=[
   {k:'game', t:'Партия вслепую', d:'Игра с движком без доски, голосом.', run:gameSetup, best:()=>S.games.played?t('{w}/{p} побед',{w:S.games.won,p:S.games.played}):''},
 ];
 function progressScreen(){
-  const rows=STEPS.filter(s=>s.k!=='game').map(s=>{ const a=S.acc[s.k]; const n=a?a[0]+a[1]:0; const pct=n?Math.round(a[0]*100/n):null;
+  const rows=STEPS.filter(s=>s.k!=='game').concat([{k:'cat',t:'Задачи по темам'},{k:'storm',t:'Штурм'}]).map(s=>{ const a=S.acc[s.k]; const n=a?a[0]+a[1]:0; const pct=n?Math.round(a[0]*100/n):null;
     return `<div class="prow"><span>${t(s.t)}</span><div class="pbar" role="img" aria-label="${pct===null?'—':pct+'%'}"><i style="width:${pct||0}%"></i></div><b>${pct===null?'—':pct+'%'}</b><span class="muted small">${n?n:''}</span></div>`; }).join('');
   const days=[]; const d=new Date(); d.setDate(d.getDate()-13);
   for(let i=0;i<14;i++){ const k=dayKey(d); days.push([k,Object.values(S.log[k]||{}).reduce((a,b)=>a+b,0)]); d.setDate(d.getDate()+1); }
@@ -1068,6 +1076,7 @@ function progressScreen(){
   const weak=ALL_SQ.filter(s=>S.sq[s]&&S.sq[s][1]>0).sort((a,b)=>(S.sq[b][1]/(S.sq[b][0]+S.sq[b][1]))-(S.sq[a][1]/(S.sq[a][0]+S.sq[a][1]))).slice(0,6);
   screen(`<div class="col">${topBar(t('Прогресс'))}
     <div class="stats"><div class="stat"><b>${streak()}</b><span>${pl(streak(),'день|дня|дней')} ${t('подряд')}</span></div><div class="stat"><b>${S.puzzles.solved}</b><span>${t('задач решено')}</span></div><div class="stat"><b>${S.games.won}/${S.games.played}</b><span>${t('побед в партиях')}</span></div></div>
+    <div class="stats"><div class="stat"><b>★ ${S.prating}</b><span>${t('рейтинг в задачах')}</span></div><div class="stat"><b>${Object.values(S.pz).filter(v=>v!==3).length}</b><span>${t('задач по темам')}</span></div><div class="stat"><b>${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}</b><span>${t('рекорд штурма')}</span></div></div>
     <h3>${t('Точность по упражнениям')}</h3><div class="card">${rows}</div>
     <h3>${t('Последние 14 дней')}</h3><div class="card"><div class="days">${bars}</div></div>
     <h3>${t('Карта слабых полей')}</h3>
@@ -1149,6 +1158,8 @@ function home(){
     <div class="card"><div class="row"><b>${t('План на сегодня')}</b><div class="spacer"></div><span class="pill">${doneN}/${plan.length}</span></div>
       <p class="muted small">${t('10–15 минут. Отмечается само, когда проходишь упражнение.')}</p>
       <div class="row wrap" style="margin-top:8px">${plan.map(k=>{const s=STEPS.find(x=>x.k===k);return `<button class="btn sm${doneToday(k)?' ok':''}" data-run="${k}">${doneToday(k)?'✓ ':''}${t(s.t)}</button>`;}).join('')}</div></div>
+    <button class="card step" id="cat"><div class="num">📚</div><div class="body"><div class="t">${t('Шахматы с нуля, тактика, мат, эндшпиль, дебюты')}</div><div class="d">${t('Больше 5000 задач с уровнями Эло. Любую можно решать вслепую.')}</div></div><div class="best">★ ${S.prating}</div></button>
+    <div class="row"><button class="btn wide" id="storm">⚡ ${t('Штурм')}</button><button class="btn wide" id="rev">🔁 ${t('Работа над ошибками')}${reviewDue().length?' · '+reviewDue().length:''}</button></div>
     <details class="card"><summary>${t('Как тренироваться')}</summary>
       <ol>
         <li><b>${t('Каждый день понемногу.')}</b> ${t('10–15 минут ежедневно лучше двух часов раз в неделю.')}</li>
@@ -1168,12 +1179,13 @@ function home(){
   $$('[data-run]').forEach(el=>{ el.onclick=()=>STEPS.find(s=>s.k===el.dataset.run).run(); });
   on('lang','change',e=>{ S.settings.lang=e.target.value; save(); applyLang(); home(); });
   on('prog','click',progressScreen); on('set','click',settingsScreen);
+  on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen);
   on('start1','click',startCoords); on('startg','click',gameSetup);
   on('resume','click',()=>startGame(S.cur));
 }
 
 /* экспорт для тестов */
-window.__vs={MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={CATALOG,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 applyLang();
 home();
 hit('open');
