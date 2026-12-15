@@ -31,6 +31,8 @@ TEXT = {
         'daily': 'Задача дня', 'find': 'найди лучший ход. Попробуй решить в уме, не глядя на доску.', 'answer': 'Ответ',
         'menu': 'Тренажёр', 'short': 'Тренажёр шахмат вслепую: координаты, задачи, партия с движком голосом.',
         'c_start': 'Открыть тренажёр', 'c_daily': 'Задача дня', 'c_storm': 'Штурм на скорость',
+        'name': 'Вслепую — шахматы без доски',
+        'desc': 'Учись играть в шахматы, не глядя на доску.\n\n♟ 9 шагов: от цвета поля до партии вслепую\n🧩 5000+ задач по темам: тактика, маты, эндшпиль, дебюты\n⚡ Штурм на скорость\n🎙 Ходы голосом или текстом\n\nБесплатно, без регистрации. Жми «Тренажёр» внизу.',
     },
     'en': {
         'start': 'Chess without a board — in your head.\n\nCoordinates, position memory, 5000+ themed puzzles and a blindfold game against an engine. Moves by voice or text.\n\n/daily — puzzle of the day right here',
@@ -39,6 +41,8 @@ TEXT = {
         'daily': 'Puzzle of the day', 'find': 'find the best move. Try to solve it in your head without a board.', 'answer': 'Answer',
         'menu': 'Trainer', 'short': 'Blindfold chess trainer: coordinates, puzzles, a voice game against an engine.',
         'c_start': 'Open the trainer', 'c_daily': 'Puzzle of the day', 'c_storm': 'Speed storm',
+        'name': 'Vslepuyu — blindfold chess',
+        'desc': 'Learn to play chess without looking at the board.\n\n♟ 9 steps: from square colours to a full blindfold game\n🧩 5000+ themed puzzles: tactics, mates, endgames, openings\n⚡ Speed storm\n🎙 Moves by voice or text\n\nFree, no sign-up. Tap “Trainer” below.',
     },
     'uz': {
         'start': "Taxtasiz shaxmat — xayolda.\n\nKoordinatalar, pozitsiyani eslab qolish, 5000+ mavzuli masala va dvigatel bilan ko'r-ko'rona partiya. Yurishlar ovoz yoki matn bilan.\n\n/daily — kun masalasi shu yerda",
@@ -47,6 +51,8 @@ TEXT = {
         'daily': 'Kun masalasi', 'find': "eng yaxshi yurishni top. Taxtaga qaramay, xayolda yechishga urin.", 'answer': 'Javob',
         'menu': 'Trenajyor', 'short': "Ko'r-ko'rona shaxmat trenajyori: koordinatalar, masalalar, dvigatel bilan ovozli partiya.",
         'c_start': 'Trenajyorni ochish', 'c_daily': 'Kun masalasi', 'c_storm': 'Tezlik shturmi',
+        'name': "Vslepuyu — taxtasiz shaxmat",
+        'desc': "Taxtaga qaramay shaxmat o'ynashni o'rgan.\n\n♟ 9 qadam: katak rangidan ko'r-ko'rona partiyagacha\n🧩 5000+ mavzuli masala: taktika, matlar, endshpil, debyutlar\n⚡ Tezlik shturmi\n🎙 Yurishlar ovoz yoki matn bilan\n\nBepul, ro'yxatdan o'tmasdan. Pastdagi «Trenajyor» tugmasini bos.",
     },
 }
 
@@ -159,12 +165,18 @@ class Bot:
 
     def setup(self) -> None:
         self.call('setChatMenuButton', {'menu_button': {'type': 'web_app', 'text': TEXT['ru']['menu'], 'web_app': {'url': self.link + '/'}}})
+        # права по умолчанию не нужны: бот только отвечает в личке
         for lang in ('ru', 'en', 'uz'):
             T, code = TEXT[lang], ({} if lang == 'en' else {'language_code': lang})
             self.call('setMyCommands', {'commands': [{'command': 'start', 'description': T['c_start']},
                                                      {'command': 'daily', 'description': T['c_daily']},
                                                      {'command': 'storm', 'description': T['c_storm']}], **code})
             self.call('setMyShortDescription', {'short_description': T['short'], **code})
+            self.call('setMyDescription', {'description': T['desc'], **code})
+            try:   # имя меняется редко и с лимитом Telegram — ошибка не мешает остальному
+                self.call('setMyName', {'name': T['name'], **code})
+            except (OSError, RuntimeError, urllib.error.URLError) as e:
+                log.info('бот: имя не обновлено (%s): %s', lang, e)
 
     def handle(self, upd: dict) -> None:
         msg = upd.get('message') or {}

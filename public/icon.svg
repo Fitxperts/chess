@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c76e"/><stop offset="1" stop-color="#c8902f"/></linearGradient></defs>
-  <rect width="100" height="100" rx="22" fill="url(#g)"/>
-  <path fill="#1b1404" d="M28 82h46v-8h-5c-2-10 0-19 6-26 4-5 6-10 4-16-2-7-9-12-17-13l-4-7-5 8c-11 3-19 11-23 21l-4 9c-1 4 2 7 6 5l9-5 4 2c-6 6-10 13-10 18h-7z"/>
-  <path d="M30 41c11-4 25-6 41-3" stroke="#e3605a" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <defs>
+    <radialGradient id="bg" cx=".8" cy=".1" r="1.1"><stop offset="0" stop-color="#26355F"/><stop offset=".6" stop-color="#121A30"/><stop offset="1" stop-color="#0C1222"/></radialGradient>
+    <filter id="glow" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="url(#bg)"/>
+  <g stroke="#C9D2EA" stroke-opacity=".09" stroke-width=".8">
+    <path d="M12.5 0v100M25 0v100M37.5 0v100M50 0v100M62.5 0v100M75 0v100M87.5 0v100M0 12.5h100M0 25h100M0 37.5h100M0 50h100M0 62.5h100M0 75h100M0 87.5h100"/>
+  </g>
+  <path fill="#EDE6D6" d="M28 82h46v-8h-5c-2-10 0-19 6-26 4-5 6-10 4-16-2-7-9-12-17-13l-4-7-5 8c-11 3-19 11-23 21l-4 9c-1 4 2 7 6 5l9-5 4 2c-6 6-10 13-10 18h-7z"/>
+  <path d="M30 41c11-4 25-6 41-3" stroke="#9DB0FF" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#glow)"/>
 </svg>
