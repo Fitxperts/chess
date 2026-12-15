@@ -171,6 +171,32 @@ button.card.step{width:100%;text-align:left;font:inherit;color:inherit}
   .gleft .board{max-width:560px}
   .kbdhint{display:block}
 }
+/* каталог задач */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 0 6px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:transparent;color:var(--muted);padding:9px 12px;border-radius:10px;font-weight:650;white-space:nowrap}
+.tab.on{background:var(--accent);color:#1b1404}
+.qrow{margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-weight:600;font-size:14px}
+.chip i{font-style:normal;color:var(--muted);font-size:12px;margin-left:4px}
+.chip.on{background:var(--accent);color:#1b1404;border-color:var(--accent)} .chip.on i{color:#4a3510}
+.cards{display:grid;grid-template-columns:1fr;gap:0 12px}
+button.card.tcard{width:100%;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px}
+.tcard .tt{font-weight:700;font-size:17px} .tcard .td{min-height:18px} .tcard .row{margin-top:auto;padding-top:6px}
+.col.catw{max-width:1000px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px}
+.tcell{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;text-align:left}
+.tcell b{font-size:17px}
+.tcell.ok{border-color:var(--ok)} .tcell.ok span:first-of-type{color:var(--ok)}
+.tcell.mid{border-color:var(--accent)} .tcell.mid span:first-of-type{color:var(--accent2)}
+.tcell.bad{border-color:var(--bad)} .tcell.bad span:first-of-type{color:var(--bad)}
+.coach{border-color:#3a4a6a;background:#1c2230;margin-top:0}
+.pznav{margin-top:6px}
+.lastmove.small{font-size:18px}
+.sq.star::before{content:"★";position:absolute;font-size:min(7vw,34px);color:#f2b01e;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.storm-hud{gap:10px;align-items:center} .storm-hud b{font-size:30px;color:var(--accent)}
+@media (min-width:900px){ .cards{grid-template-columns:1fr 1fr 1fr} .tabs{flex-wrap:wrap} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>

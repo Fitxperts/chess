@@ -6,10 +6,11 @@
 
 ## Устройство
 
-- `src/app.html` — весь интерфейс (HTML, CSS, JS без фреймворков). `lib/chess.js` — правила (BSD-2), встраивается сборкой.
+- `src/app.html` — весь интерфейс (HTML, CSS, JS без фреймворков); логика — `src/app.js`, задачи по темам и штурм — `src/catalog.js`. `lib/chess.js` — правила (BSD-2), встраивается сборкой.
 - `python3 build.py` → `index.html`. **index.html коммитится**: `checks/build.sh` в verify.sh падает, если он устарел.
 - `serve.py` — отдаёт страницу со строгим CSP (хеши встроенных скриптов считаются при старте), `/health`, `/metrics`, `POST /api/hit`, статику из `public/`.
 - Stockfish 10 (GPL-3) — `public/stockfish/`, свой сервер, Web Worker (WASM или asm.js); без него играет встроенный движок.
+- Задачи по темам — `public/puzzles/<раздел>.json` из базы Lichess (CC0): `python3 -I tools/build_puzzles.py lichess_db_puzzle.csv.zst`. Темы в `CATALOG` (src/catalog.js) и `SECTIONS` (tools/build_puzzles.py) должны совпадать — `tests/test_puzzles.py`.
 - `docs/PRODUCT.md` — сценарии и сравнение с рынком, `docs/QA.md` — что проверено, `docs/ROADMAP.md` — что дальше.
 
 ## Проверка

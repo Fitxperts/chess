@@ -7,3 +7,4 @@ if ! node -e "require('playwright')" 2>/dev/null; then
   echo "  нет playwright: npm ci && npx playwright install chromium"; exit 1
 fi
 timeout 300 node tests/browser/e2e.cjs
+timeout 300 node tests/browser/catalog.cjs
