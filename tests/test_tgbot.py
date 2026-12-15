@@ -60,6 +60,17 @@ def test_setup_sets_menu_button():
     menu = next(p for m, p in calls if m == 'setChatMenuButton')
     assert menu['menu_button']['web_app']['url'] == 'https://x.test/'
     assert sum(1 for m, _ in calls if m == 'setMyCommands') == 3
+    descs = [p for m, p in calls if m == 'setMyDescription']
+    assert len(descs) == 3 and all(len(p['description']) <= 512 for p in descs)
+    assert all(len(p['name']) <= 64 for m, p in calls if m == 'setMyName')
+    assert all(len(p['short_description']) <= 120 for m, p in calls if m == 'setMyShortDescription')
+
+
+def test_setup_survives_name_rate_limit():
+    def call(m, p):
+        if m == 'setMyName':
+            raise RuntimeError('Too Many Requests')
+    tgbot.Bot('T', 'https://x.test', PZ, call=call).setup()
 
 
 def test_poll_survives_bad_update():

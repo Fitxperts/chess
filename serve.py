@@ -39,6 +39,7 @@ STATIC = {
     '/icon.svg': ('public/icon.svg', 'image/svg+xml', 'public, max-age=86400'),
     '/icon-192.png': ('public/icon-192.png', 'image/png', 'public, max-age=86400'),
     '/icon-512.png': ('public/icon-512.png', 'image/png', 'public, max-age=86400'),
+    '/icon-maskable.png': ('public/icon-maskable.png', 'image/png', 'public, max-age=86400'),
     '/og.png': ('public/og.png', 'image/png', 'public, max-age=86400'),
     '/robots.txt': ('public/robots.txt', 'text/plain; charset=utf-8', 'public, max-age=3600'),
     '/delete-data': ('public/delete-data.html', 'text/html; charset=utf-8', 'no-cache'),

@@ -1,6 +1,6 @@
 /* Офлайн-режим «Вслепую»: страница — сначала сеть (чтобы обновления доходили сразу), без сети — из кэша.
    Иконки и Stockfish (свой сервер, /stockfish/) — из кэша. Задачи по темам (/puzzles/) — сначала сеть, без сети из кэша. Счётчики (/api/, /metrics, /health) не кэшируются. */
-const CACHE = 'vslepuyu-v7';
+const CACHE = 'vslepuyu-v8';
 const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/delete-data'];
 
 self.addEventListener('install', e => {
