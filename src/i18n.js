@@ -558,7 +558,19 @@ en: {
 "рекорд штурма": "storm record",
 "решено": "solved",
 "сек": "sec",
-"ходят": "to move"
+"ходят": "to move",
+"5000+ задач · твой рейтинг {r}": "5000+ puzzles · your rating {r}",
+"{n} на сегодня": "{n} due today",
+"Девять шагов от поля до партии вслепую. Голосом, бесплатно.": "Nine steps from a single square to a full blindfold game. By voice, for free.",
+"Задачи": "Puzzles",
+"Начать с координат": "Start with coordinates",
+"Ошибки": "Mistakes",
+"План на сегодня выполнен": "Today's plan is done",
+"Продолжить партию": "Resume the game",
+"Сегодня {d} из {n}": "Today {d} of {n}",
+"Шахматы без доски — в голове": "Chess without a board — in your head",
+"на скорость": "against the clock",
+"пока пусто": "nothing yet"
 },
 uz: {
 "Вслепую — тренажёр шахмат без доски": "Vslepuyu — taxtasiz shaxmat trenajyori",
@@ -1117,6 +1129,18 @@ uz: {
 "рекорд штурма": "shturm rekordi",
 "решено": "yechildi",
 "сек": "son",
-"ходят": "yuradi"
+"ходят": "yuradi",
+"5000+ задач · твой рейтинг {r}": "5000+ masala · reytinging {r}",
+"{n} на сегодня": "bugunga {n}",
+"Девять шагов от поля до партии вслепую. Голосом, бесплатно.": "Katakdan ko'r-ko'rona partiyagacha to'qqiz qadam. Ovoz bilan, bepul.",
+"Задачи": "Masalalar",
+"Начать с координат": "Koordinatalardan boshlash",
+"Ошибки": "Xatolar",
+"План на сегодня выполнен": "Bugungi reja bajarildi",
+"Продолжить партию": "Partiyani davom ettirish",
+"Сегодня {d} из {n}": "Bugun {n} tadan {d}",
+"Шахматы без доски — в голове": "Taxtasiz shaxmat — xayolda",
+"на скорость": "tezlikka",
+"пока пусто": "hozircha bo'sh"
 }
 };

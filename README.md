@@ -59,6 +59,8 @@ npm install          # playwright 1.63.0 для браузерного прог�
 
 ## Лицензии
 
+Шрифты Onest и Unbounded — SIL Open Font License 1.1 (`public/fonts/OFL-*.txt`).
+
 Задачи по темам — база задач Lichess, CC0. chess.js — BSD-2 (`lib/LICENSE-chess.js.txt`). Stockfish — GPL-3 (`public/stockfish/Copying.txt`), неизменённая копия stockfish.js 10.0.2, ссылка на исходник — `public/stockfish/SOURCE.txt` (открыта по адресу `/stockfish/SOURCE.txt`). Движок работает отдельным Web Worker и общается со страницей текстом UCI.
 
 Автор — [Fitxperts](https://fitxperts.online).

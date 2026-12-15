@@ -49,6 +49,11 @@ STATIC = {
     '/stockfish/Copying.txt': ('public/stockfish/Copying.txt', 'text/plain; charset=utf-8', 'public, max-age=86400'),
     '/stockfish/SOURCE.txt': ('public/stockfish/SOURCE.txt', 'text/plain; charset=utf-8', 'public, max-age=86400'),
 }
+# Шрифты Onest и Unbounded (SIL OFL 1.1, public/fonts/OFL-*.txt)
+for _f in ('onest-cyrillic', 'onest-latin', 'onest-latin-ext', 'unbounded-cyrillic', 'unbounded-latin'):
+    STATIC[f'/fonts/{_f}-wght-normal.woff2'] = (f'public/fonts/{_f}-wght-normal.woff2', 'font/woff2', 'public, max-age=2592000')
+for _f in ('OFL-Onest.txt', 'OFL-Unbounded.txt'):
+    STATIC[f'/fonts/{_f}'] = (f'public/fonts/{_f}', 'text/plain; charset=utf-8', 'public, max-age=86400')
 # Задачи по темам (база Lichess, CC0; сборка — tools/build_puzzles.py)
 PUZZLE_SECTIONS = ('basics', 'tactics', 'mate', 'endgame', 'openings', 'strategy')
 for _sec in PUZZLE_SECTIONS:

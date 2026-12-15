@@ -74,7 +74,7 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
 
     // тактика: решение касаниями, рейтинг растёт
     await p.click('#back'); await p.click('#back'); await p.click('.tab[data-s="tactics"]'); await p.waitForSelector('.tcard[data-t="fork"]');
-    await p.click('#pv [data-v="full"]');
+    await p.evaluate(() => { window.__vs.state().settings.pzView = 'full'; });
     await p.click('.tcard[data-t="fork"]'); await p.waitForSelector('.tcell'); await p.click('#go');
     const r0 = await p.evaluate(() => window.__vs.state().prating);
     const mv = await p.evaluate(() => window.__vs.pp.item.moves);

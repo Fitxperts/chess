@@ -1140,45 +1140,74 @@ function dailyPlan(){
   const day=new Date().getDate();
   return [day%2?'coords':'color', day%2?'knight':'diag', day%3?'attack':'memory', day%2?'mental':'puzzle', 'game'];
 }
+/* иконки: тонкая линия 1.8, цвет — currentColor */
+const ICONS={
+  chart:'<path d="M4 19h16M7 16v-5M12 16V6M17 16v-8"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2"/><circle cx="12" cy="12" r="7.2"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6M12 16.8v.2"/>',
+  book:'<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
+  bolt:'<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+  loop:'<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.7 5.6L4 15.4M4 20v-4.6h4.6"/>',
+  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  ear:'<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.2 2"/><path d="M10 10a2 2 0 0 1 4 0"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  reset:'<path d="M4 5v5h5"/><path d="M5.2 15a7.5 7.5 0 1 0 1.3-8.1L4 10"/>',
+  flip:'<path d="M8 4v16M8 4 4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5"/>',
+  cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  chev:'<path d="m9.5 6 6 6-6 6"/>',
+};
+function ico(n){ return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`; }
+function helpScreen(){
+  screen(`<div class="col">${topBar(t('Как тренироваться'))}<ol class="how" style="color:var(--text)">
+    <li><b>${t('Каждый день понемногу.')}</b> ${t('10–15 минут ежедневно лучше двух часов раз в неделю.')}</li>
+    <li><b>${t('Сначала геометрия.')}</b> ${t('Пока «координаты» и «цвет поля» не дают 90%+ точности, слепая партия будет разваливаться.')}</li>
+    <li><b>${t('Проговаривай вслух.')}</b> ${t('«Конь эф три» — голос закрепляет картинку. Включи озвучку заданий в настройках.')}</li>
+    <li><b>${t('Смотри со стороны белых.')}</b> ${t('Держи в голове одну и ту же ориентацию доски.')}</li>
+    <li><b>${t('Сбился — прокрути заново.')}</b> ${t('Метод Колтановского: восстанавливай позицию, проигрывая ходы с начала.')}</li>
+    <li><b>${t('Постепенно убирай доску:')}</b> ${t('«Доска видна» → «Пустая доска» → «Только ходы» → «Полностью вслепую».')}</li>
+    <li><b>${t('Цель партии')}</b> — ${t('0 подсмотров и 0 невозможных ходов. Потом повышай силу соперника.')}</li></ol></div>`);
+  bindBack();
+}
+/* воображаемая доска за героем: светится поле следующего шага */
+function ghostBoard(glow){ let h='<div class="gboard" aria-hidden="true">'; for(let r=7;r>=0;r--) for(let f=0;f<8;f++){ const s=FILES[f]+(r+1); h+=`<i class="${(f+r)%2?'lt':''}${s===glow?' glow':''}"></i>`; } return h+'</div>'; }
 function home(){
   const plan=dailyPlan(); const doneN=plan.filter(k=>doneToday(k)).length;
-  const todayTotal=Object.values(S.log[today()]||{}).reduce((a,b)=>a+b,0);
   const st=streak(); const fresh=!S.days.length&&!S.games.played;
-  const stepCard=(s,i)=>`<button class="card step" data-run="${s.k}"><div class="num${doneToday(s.k)?' done':''}">${i+1}</div><div class="body"><div class="t">${t(s.t)}</div><div class="d">${t(s.d)}</div></div><div class="best">${s.best()}</div></button>`;
-  screen(`<header class="hdr"><img class="logo" src="/icon.svg" alt="" width="42" height="42"><div class="brand"><h1>${t('Вслепую')}</h1><div class="muted small">${t('Тренажёр шахмат без доски')}</div></div><div class="spacer"></div>
+  const nextK=plan.find(k=>!doneToday(k)); const nextS=nextK&&STEPS.find(x=>x.k===nextK);
+  const due=reviewDue().length;
+  const glow=ALL_SQ[(new Date().getDate()*7)%64];
+  const stepRow=(s,i)=>`<button class="step" data-run="${s.k}"><div class="num${doneToday(s.k)?' done':''}">${i+1}</div><div class="body"><div class="t">${t(s.t)}</div></div><div class="best">${s.best()}</div><span class="chev">${ico('chev')}</span></button>`;
+  let hero;
+  if(fresh) hero=`<section class="night hero">${ghostBoard('e4')}<h2>${t('Шахматы без доски — в голове')}</h2>
+      <div class="meta">${t('Девять шагов от поля до партии вслепую. Голосом, бесплатно.')}</div>
+      <div class="row wrap"><button class="btn primary" id="start1">${t('Начать с координат')}</button><button class="btn ghostbtn" id="startg">${t('Сразу к партии')}</button></div></section>`;
+  else if(S.cur) hero=`<section class="night">${ghostBoard(glow)}<h2>${t('Незаконченная партия')}</h2>
+      <div class="meta">${Math.ceil(S.cur.sans.length/2)} ${pl(Math.ceil(S.cur.sans.length/2),'ход|хода|ходов')} · ${t('уровень {n}',{n:S.cur.lvl})}</div>
+      <button class="btn primary" id="resume">${t('Продолжить партию')}</button></section>`;
+  else hero=`<section class="night">${ghostBoard(glow)}<h2>${nextS?t(nextS.t):t('План на сегодня выполнен')}</h2>
+      <div class="meta">${t('Сегодня {d} из {n}',{d:doneN,n:plan.length})} · ${st} ${pl(st,'день|дня|дней')} ${t('подряд')}</div>
+      <button class="btn primary" id="next" ${nextS?`data-run="${nextS.k}"`:''}>${nextS?t('Продолжить'):t('Партия вслепую')}</button>
+      <div class="today" aria-label="${t('План на сегодня')}">${plan.map(k=>`<span class="dot7${doneToday(k)?' on':''}" title="${t(STEPS.find(x=>x.k===k).t)}"></span>`).join('')}</div></section>`;
+  screen(`<header class="hdr"><img class="logo" src="/icon.svg" alt="" width="40" height="40"><div class="brand"><h1 class="wm">${t('Вслепую')}</h1><div class="wm-sub">${t('Тренажёр шахмат без доски')}</div></div><div class="spacer"></div>
       <select id="lang" class="langsel" aria-label="${t('Язык интерфейса')}">${LANGS.map(([k,x])=>`<option value="${k}" ${k===LANG?'selected':''}>${k.toUpperCase()}</option>`).join('')}</select>
-      <button class="icon" id="prog" aria-label="${t('Прогресс')}" title="${t('Прогресс')}">📈</button><button class="icon" id="set" aria-label="${t('Настройки')}" title="${t('Настройки')}">⚙︎</button></header>
+      <button class="icon" id="help" aria-label="${t('Как тренироваться')}" title="${t('Как тренироваться')}">${ico('help')}</button><button class="icon" id="prog" aria-label="${t('Прогресс')}" title="${t('Прогресс')}">${ico('chart')}</button><button class="icon" id="set" aria-label="${t('Настройки')}" title="${t('Настройки')}">${ico('gear')}</button></header>
     <div class="homegrid"><div class="hcol">
-    ${fresh?`<section class="hero card"><h2>${t('Научись играть в шахматы без доски')}</h2>
-      <p>${t('Девять ступеней от названия поля до целой партии вслепую. Ходы звучат в наушниках, отвечаешь голосом или кнопками. Бесплатно, без регистрации и рекламы.')}</p>
-      <ol class="how"><li>${t('Разминка 1–2 минуты: координаты и цвет полей.')}</li><li>${t('Упражнения на память: позиция и ходы дебюта в голове.')}</li><li>${t('Партия с движком без доски — 8 уровней силы.')}</li></ol>
-      <div class="row wrap"><button class="btn primary" id="start1">${t('Начать с первой ступени')}</button><button class="btn" id="startg">${t('Сразу к партии')}</button></div></section>`:
-    `<div class="stats"><div class="stat"><b>${st}</b><span>${pl(st,'день|дня|дней')} ${t('подряд')}</span></div><div class="stat"><b>${todayTotal}</b><span>${pl(todayTotal,'подход|подхода|подходов')} ${t('сегодня')}</span></div><div class="stat"><b>${S.games.won}</b><span>${pl(S.games.won,'слепая победа|слепые победы|слепых побед')}</span></div></div>`}
-    ${S.cur?`<div class="card resume"><div><b>${t('Незаконченная партия')}</b><div class="muted small">${`${Math.ceil(S.cur.sans.length/2)} ${pl(Math.ceil(S.cur.sans.length/2),'ход|хода|ходов')} · ${t('уровень {n}',{n:S.cur.lvl})}`}</div></div><button class="btn primary" id="resume">${t('Продолжить')}</button></div>`:''}
-    <div class="card"><div class="row"><b>${t('План на сегодня')}</b><div class="spacer"></div><span class="pill">${doneN}/${plan.length}</span></div>
-      <p class="muted small">${t('10–15 минут. Отмечается само, когда проходишь упражнение.')}</p>
-      <div class="row wrap" style="margin-top:8px">${plan.map(k=>{const s=STEPS.find(x=>x.k===k);return `<button class="btn sm${doneToday(k)?' ok':''}" data-run="${k}">${doneToday(k)?'✓ ':''}${t(s.t)}</button>`;}).join('')}</div></div>
-    <button class="card step" id="cat"><div class="num">📚</div><div class="body"><div class="t">${t('Шахматы с нуля, тактика, мат, эндшпиль, дебюты')}</div><div class="d">${t('Больше 5000 задач с уровнями Эло. Любую можно решать вслепую.')}</div></div><div class="best">★ ${S.prating}</div></button>
-    <div class="row"><button class="btn wide" id="storm">⚡ ${t('Штурм')}</button><button class="btn wide" id="rev">🔁 ${t('Работа над ошибками')}${reviewDue().length?' · '+reviewDue().length:''}</button></div>
-    <details class="card"><summary>${t('Как тренироваться')}</summary>
-      <ol>
-        <li><b>${t('Каждый день понемногу.')}</b> ${t('10–15 минут ежедневно лучше двух часов раз в неделю.')}</li>
-        <li><b>${t('Сначала геометрия.')}</b> ${t('Пока «координаты» и «цвет поля» не дают 90%+ точности, слепая партия будет разваливаться.')}</li>
-        <li><b>${t('Проговаривай вслух.')}</b> ${t('«Конь эф три» — голос закрепляет картинку. Включи озвучку заданий в настройках.')}</li>
-        <li><b>${t('Смотри со стороны белых.')}</b> ${t('Держи в голове одну и ту же ориентацию доски.')}</li>
-        <li><b>${t('Сбился — прокрути заново.')}</b> ${t('Метод Колтановского: восстанавливай позицию, проигрывая ходы с начала.')}</li>
-        <li><b>${t('Постепенно убирай доску:')}</b> ${t('«Доска видна» → «Пустая доска» → «Только ходы» → «Полностью вслепую».')}</li>
-        <li><b>${t('Цель партии')}</b> — ${t('0 подсмотров и 0 невозможных ходов. Потом повышай силу соперника.')}</li>
-      </ol>
-    </details>
+    ${hero}
+    <h3>${t('Задачи')}</h3>
+    <div class="tiles">
+      <button class="tile wide" id="cat">${ico('book')}<span class="tt">${t('Задачи по темам')}</span><span class="ts">${t('5000+ задач · твой рейтинг {r}',{r:S.prating})}</span></button>
+      <button class="tile gold" id="storm">${ico('bolt')}<span class="tt">${t('Штурм')}</span><span class="ts">${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)?t('рекорд {n}',{n:Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}):t('на скорость')}</span></button>
+      <button class="tile" id="rev">${ico('loop')}<span class="tt">${t('Ошибки')}</span><span class="ts">${due?t('{n} на сегодня',{n:due}):t('пока пусто')}</span></button>
+    </div>
     </div><div class="hcol">
     <h3>${t('Путь к слепой игре')}</h3>
-    ${STEPS.map(stepCard).join('')}
+    <div class="path">${STEPS.map(stepRow).join('')}</div>
     </div></div>
     <footer class="muted small center foot">${t('Прогресс хранится в этом браузере.')} ${t('Сделано')} <a href="https://fitxperts.online" rel="noopener">Fitxperts</a>.</footer>`,'wide');
   $$('[data-run]').forEach(el=>{ el.onclick=()=>STEPS.find(s=>s.k===el.dataset.run).run(); });
+  if(!nextS) on('next','click',gameSetup);
   on('lang','change',e=>{ S.settings.lang=e.target.value; save(); applyLang(); home(); });
-  on('prog','click',progressScreen); on('set','click',settingsScreen);
+  on('prog','click',progressScreen); on('set','click',settingsScreen); on('help','click',helpScreen);
   on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen);
   on('start1','click',startCoords); on('startg','click',gameSetup);
   on('resume','click',()=>startGame(S.cur));
