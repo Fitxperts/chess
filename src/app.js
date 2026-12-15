@@ -1084,7 +1084,7 @@ function progressScreen(){
   const weak=ALL_SQ.filter(s=>S.sq[s]&&S.sq[s][1]>0).sort((a,b)=>(S.sq[b][1]/(S.sq[b][0]+S.sq[b][1]))-(S.sq[a][1]/(S.sq[a][0]+S.sq[a][1]))).slice(0,6);
   screen(`<div class="col">${topBar(t('Прогресс'))}
     <div class="stats"><div class="stat"><b>${streak()}</b><span>${pl(streak(),'день|дня|дней')} ${t('подряд')}</span></div><div class="stat"><b>${S.puzzles.solved}</b><span>${t('задач решено')}</span></div><div class="stat"><b>${S.games.won}/${S.games.played}</b><span>${t('побед в партиях')}</span></div></div>
-    <div class="stats"><div class="stat"><b>★ ${S.prating}</b><span>${t('рейтинг в задачах')}</span></div><div class="stat"><b>${Object.values(S.pz).filter(v=>v!==3).length}</b><span>${t('задач по темам')}</span></div><div class="stat"><b>${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}</b><span>${t('рекорд штурма')}</span></div></div>
+    <div class="stats"><div class="stat"><b>★ ${S.prating}</b><span>${t('рейтинг в задачах')}</span></div><div class="stat"><b>${Object.entries(S.pz).filter(([k,v])=>v!==3&&!k.startsWith('c-')).length}</b><span>${t('задач по темам')}</span></div><div class="stat"><b>${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}</b><span>${t('рекорд штурма')}</span></div></div>
     <h3>${t('Точность по упражнениям')}</h3><div class="card">${rows}</div>
     <h3>${t('Последние 14 дней')}</h3><div class="card"><div class="days">${bars}</div></div>
     <h3>${t('Карта слабых полей')}</h3>

@@ -627,7 +627,8 @@ en: {
 "Ходят чёрные. Что на доске?": "Black to move. What is it?",
 "Шах — нападение на короля. Найди ход, после которого фигура атакует короля соперника.": "Check is an attack on the king. Find a move after which a piece attacks the enemy king.",
 "Шаха нет, но ходов у чёрных тоже нет — пат, ничья.": "No check, but Black has no moves — stalemate, a draw.",
-"Это {s}. Попробуй ещё.": "That's {s}. Try again."
+"Это {s}. Попробуй ещё.": "That's {s}. Try again.",
+"Назови поле голосом или напиши его.": "Say the square aloud or type it."
 },
 uz: {
 "Вслепую — тренажёр шахмат без доски": "Vslepuyu — taxtasiz shaxmat trenajyori",
@@ -1255,6 +1256,7 @@ uz: {
 "Ходят чёрные. Что на доске?": "Qoralar yuradi. Taxtada nima?",
 "Шах — нападение на короля. Найди ход, после которого фигура атакует короля соперника.": "Kish — shohga hujum. Raqib shohiga dona hujum qiladigan yurishni top.",
 "Шаха нет, но ходов у чёрных тоже нет — пат, ничья.": "Kish yo'q, lekin qoralarning yurishi ham yo'q — pat, durang.",
-"Это {s}. Попробуй ещё.": "Bu {s}. Yana urinib ko'r."
+"Это {s}. Попробуй ещё.": "Bu {s}. Yana urinib ko'r.",
+"Назови поле голосом или напиши его.": "Katakni ovoz bilan ayt yoki yoz."
 }
 };

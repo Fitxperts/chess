@@ -214,7 +214,7 @@ function recordPuzzle(item,sec,tid,status){
   const rv=S.review.find(x=>x.id===item.id);
   if(status===1){ if(rv){ rv.step++; if(rv.step>=REVIEW_DAYS.length) S.review=S.review.filter(x=>x!==rv); else rv.due=addDays(REVIEW_DAYS[rv.step]); } }
   else if(!item.gen&&sec){ if(rv){ rv.step=0; rv.due=addDays(1); } else { S.review.push({id:item.id, s:sec, tp:tid, due:addDays(1), step:0}); if(S.review.length>300) S.review.shift(); } }
-  recAcc('cat',status===1); logDone('cat');
+  if(item.gen!=='tap'&&item.gen!=='quiz'){ recAcc('cat',status===1); logDone('cat'); }   // «найди поле» и «мат/пат» — не задачи
 }
 const reviewDue = () => S.review.filter(x=>x.due<=today());
 
@@ -274,7 +274,7 @@ function topicScreen(sec,tid){
 
 /* проигрывание набора: задача i из списка, стрелки «предыдущая/следующая» */
 function playList(items,i,ctx){
-  const it=items[i]; if(!it){ ctx.done?ctx.done():ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid); return; }
+  const it=items[i]; if(!it){ (ctx.allDone&&!ctx.allDone())?ctx.back():ctx.done?ctx.done():ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid); return; }
   const nav={i, n:items.length, prev:i>0?()=>playList(items,i-1,ctx):null, next:()=>playList(items,i+1,ctx), back:()=>ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid)};
   if(it.gen==='stars') starsPlayer(it,ctx,nav); else if(it.gen==='tap') tapPlayer(it,ctx,nav); else if(it.gen==='quiz') quizPlayer(it,ctx,nav); else puzzlePlayer(it,ctx,nav);
 }
@@ -403,7 +403,7 @@ function starsPlayer(item,ctx,nav){
     <div class="gwrap"><div class="gleft"><div id="sv"></div>
       <div class="row pznav">${nav.prev?`<button class="btn sm" id="prv" aria-label="${t('Предыдущая задача')}">←</button>`:''}<span class="muted small">${t(tp.title)} · ${t('задача {i} из {n}',{i:nav.i+1,n:nav.n})}</span><div class="spacer"></div><button class="btn sm" id="nxt" aria-label="${t('Следующая задача')}">→</button></div></div>
     <div class="gright">
-      <div class="card coach"><div class="muted small">${t('Комментарий к ходу')}</div><div>${item.p==='r'?t(tp.desc):t('Собери все звёзды за наименьшее число ходов.')+' '+t(tp.desc)}</div></div>
+      <div class="card coach"><div class="muted small">${t('Комментарий к ходу')}</div><div>${item.p==='r'&&!ctx.lesson?t(tp.desc):t('Собери все звёзды за наименьшее число ходов.')+' '+t(tp.desc)}</div></div>
       ${viewSeg('svs',view)}
       <div class="status" id="status" aria-live="polite"></div>
       <div id="sqin" class="inputrow"><input id="sinp" placeholder="${t('Поле, например d5 или «дэ пять»')}" aria-label="${t('Поле')}" autocomplete="off" maxlength="30"><button class="btn primary" id="sgo">${t('Ход')}</button></div>

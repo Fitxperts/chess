@@ -62,6 +62,7 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
           n++;
           if (it.gen === 'tap') { if (!/^[a-h][1-8]$/.test(it.target)) out.push(it.id); continue; }
           if (it.gen === 'stars') continue;
+          if (/(^|\/)[^/]*[pP][^/]*(\/|$)/.test(it.fen.split(' ')[0].split('/').filter((_, k) => k === 0 || k === 7).join('/'))) out.push('пешка на краю ' + it.id);
           const g = new Chess(it.fen + ' 0 1');
           if (it.gen === 'quiz') { const got = g.in_checkmate() ? 'mate' : g.in_stalemate() ? 'stalemate' : 'play'; if (got !== it.answer) out.push(it.id); continue; }
           if (it.pre) g.move({ from: it.moves[0].slice(0, 2), to: it.moves[0].slice(2, 4) });
