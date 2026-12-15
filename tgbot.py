@@ -164,6 +164,9 @@ class Bot:
         return body.get('result')
 
     def setup(self) -> None:
+        me = self.call('getMe', {}) or {}
+        if isinstance(me, dict) and me.get('username'):
+            log.info('бот: @%s', me['username'])   # ник — не секрет; по нему агенты проверяют бота
         self.call('setChatMenuButton', {'menu_button': {'type': 'web_app', 'text': TEXT['ru']['menu'], 'web_app': {'url': self.link + '/'}}})
         # права по умолчанию не нужны: бот только отвечает в личке
         for lang in ('ru', 'en', 'uz'):
