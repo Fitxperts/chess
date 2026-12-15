@@ -11,6 +11,7 @@
 - `serve.py` — отдаёт страницу со строгим CSP (хеши встроенных скриптов считаются при старте), `/health`, `/metrics`, `POST /api/hit`, статику из `public/`.
 - Stockfish 10 (GPL-3) — `public/stockfish/`, свой сервер, Web Worker (WASM или asm.js); без него играет встроенный движок.
 - Задачи по темам — `public/puzzles/<раздел>.json` из базы Lichess (CC0): `python3 -I tools/build_puzzles.py lichess_db_puzzle.csv.zst`. Темы в `CATALOG` (src/catalog.js) и `SECTIONS` (tools/build_puzzles.py) должны совпадать — `tests/test_puzzles.py`.
+- Telegram: `src/tg.js` — мост Mini App и ссылки `?open=…`; `tgbot.py` — бот (запускается из serve.py, если есть `BOT_TOKEN`).
 - `docs/PRODUCT.md` — сценарии и сравнение с рынком, `docs/QA.md` — что проверено, `docs/ROADMAP.md` — что дальше.
 
 ## Проверка

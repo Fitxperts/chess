@@ -219,7 +219,7 @@ const reviewDue = () => S.review.filter(x=>x.due<=today());
 /* ---------- описание позиции словами ---------- */
 function sideName(c){ return c==='w'?t('Белые'):t('Чёрные'); }
 function uciMove(g,u){ return g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||undefined}); }
-function viewSeg(id,cur){ return `<div class="seg" id="${id}">${PZ_VIEWS.map(([k,x])=>`<button data-v="${k}" class="${cur===k?'on':''}">${t(x)}</button>`).join('')}</div>`; }
+function viewSeg(id,cur){ return `<div class="seg" id="${id}">${PZ_VIEWS.map(([k,x])=>`<button data-v="${k}" title="${t(PZ_VIEW_HINTS[k])}" class="${cur===k?'on':''}">${t(x)}</button>`).join('')}</div>`; }
 
 /* ============================== экран каталога ============================== */
 let catSec='basics', catElo=-1;
@@ -229,14 +229,11 @@ function catalogScreen(sec){
   const due=reviewDue().length;
   screen(`<div class="col catw">${topBar(t('Задачи по темам'),`<span class="pill" title="${t('Твой рейтинг в задачах')}">★ ${S.prating}</span>`)}
     <div class="tabs" role="tablist">${CATALOG.map(x=>`<button role="tab" aria-selected="${x.id===s.id}" class="tab${x.id===s.id?' on':''}" data-s="${x.id}">${t(x.title)}</button>`).join('')}</div>
-    <div class="row wrap qrow"><button class="btn sm" id="storm">⚡ ${t('Штурм')}</button><button class="btn sm" id="daily">📅 ${t('Задача дня')}</button><button class="btn sm${due?' primary':''}" id="rev">🔁 ${t('Работа над ошибками')}${due?` · ${due}`:''}</button></div>
-    <div class="card"><div class="fl">${t('Как решать')}</div>${viewSeg('pv',S.settings.pzView)}<p class="muted small" id="pvh">${t(PZ_VIEW_HINTS[S.settings.pzView])}</p></div>
-    <h2 style="margin-top:14px">${t(s.title)}</h2><p class="muted">${t(s.desc)}</p>
-    <div class="muted small">${t('Уровень Эло')}</div><div class="chips" id="elo"></div>
+    <div class="row wrap qrow"><button class="btn sm" id="storm">${ico('bolt')} ${t('Штурм')}</button><button class="btn sm" id="daily">${ico('cal')} ${t('Задача дня')}</button><button class="btn sm${due?' primary':''}" id="rev">${ico('loop')} ${t('Ошибки')}${due?` · ${due}`:''}</button></div>
+    <div class="chips" id="elo"></div>
     <div id="cards" class="cards"><div class="card empty">${t('Загружаю задачи…')}</div></div></div>`,'wide');
   bindBack();
   $$('.tab').forEach(b=>{ b.onclick=()=>{ catElo=-1; catalogScreen(b.dataset.s); }; });
-  $$('#pv button').forEach(b=>{ b.onclick=()=>{ S.settings.pzView=b.dataset.v; save(); $$('#pv button').forEach(x=>x.classList.toggle('on',x===b)); $('#pvh').textContent=t(PZ_VIEW_HINTS[S.settings.pzView]); }; });
   on('storm','click',stormSetup); on('daily','click',dailyPuzzle); on('rev','click',reviewScreen);
   loadSection(s.id).then(topics=>{
     if(!$('#cards')||catSec!==s.id) return;
@@ -250,8 +247,7 @@ function catalogScreen(sec){
       const done=items.filter(x=>pzStatus(x.id)===1||pzStatus(x.id)===2).length, pct=Math.round(done*100/items.length);
       const lo=eloOf(items[0].rating), hi=eloOf(items[items.length-1].rating);
       const range=tp.gen?t('для новичков'):lo===hi?eloLabel(lo):`${ELO[lo][0]}–${ELO[hi][1]>=9999?ELO[hi][0]+'+':ELO[hi][1]}`;
-      return `<button class="card tcard" data-t="${tp.id}"><div class="tt">${t(tp.title)}</div><div class="muted small">${items.length} ${pl(items.length,'задача|задачи|задач')} · ${range}</div><div class="muted small td">${t(tp.desc)}</div>
-        <div class="row"><div class="pbar" style="flex:1"><i style="width:${pct}%"></i></div><span class="small">${pct}%</span></div></button>`;
+      return `<button class="card tcard" data-t="${tp.id}"><div class="tt">${t(tp.title)}</div><div class="meta"><span>${items.length} ${pl(items.length,'задача|задачи|задач')} · ${range}</span><div class="spacer"></div><div class="pbar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div></button>`;
     }).join('');
     $('#cards').innerHTML=cards||`<div class="card empty">${t('На этом уровне задач нет — выбери другой.')}</div>`;
     $$('.tcard').forEach(b=>{ b.onclick=()=>topicScreen(s.id,b.dataset.t); });
@@ -291,13 +287,14 @@ function puzzlePlayer(item,ctx,nav){
   const title=tp?t(tp.title):ctx.title||t('Задача');
   screen(`<div class="top"><button class="back" id="back">← ${t('Назад')}</button><div class="spacer"></div><span class="pill" id="pzinfo"></span></div>
     <div class="gwrap"><div class="gleft"><div id="pv0"></div>
-      <div class="row pznav">${nav.prev?`<button class="btn sm" id="prv" aria-label="${t('Предыдущая задача')}">←</button>`:''}<span class="muted small">${title} · ${t('задача {i} из {n}',{i:nav.i+1,n:nav.n})}</span><div class="spacer"></div><button class="btn sm" id="flip" title="${t('Повернуть доску')}" aria-label="${t('Повернуть доску')}">⇅</button><button class="btn sm" id="nxt" aria-label="${t('Следующая задача')}">→</button></div></div>
+      <div class="row pznav">${nav.prev?`<button class="btn sm" id="prv" aria-label="${t('Предыдущая задача')}">←</button>`:''}<span class="muted small">${title} · ${t('задача {i} из {n}',{i:nav.i+1,n:nav.n})}</span><div class="spacer"></div><button class="btn sm" id="flip" title="${t('Повернуть доску')}" aria-label="${t('Повернуть доску')}">${ico('flip')}</button><button class="btn sm" id="nxt" aria-label="${t('Следующая задача')}">→</button></div></div>
     <div class="gright">
       <div class="card coach"><div class="muted small">${t('Комментарий к ходу')}</div><div id="coach"></div></div>
       ${viewSeg('pvs',view)}
       <div class="status" id="status" aria-live="polite"></div>
       <div id="mi">${moveInputHTML()}</div>
-      <div class="tools"><button class="btn sm" id="hint">💡 ${t('Подсказка')}</button><button class="btn sm" id="rep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm" id="peek">👁 ${t('Подсмотреть (3 с)')}</button><button class="btn sm" id="rst">↺ ${t('Начать заново')}</button><button class="btn sm ghost" id="sol" style="grid-column:span 2">${t('Показать решение')}</button></div>
+      <div class="iconbar tools"><button class="btn" id="hint" title="${t('Подсказка')}" aria-label="${t('Подсказка')}">${ico('bulb')}</button><button class="btn" id="rep" title="${t('Прочитать позицию')}" aria-label="${t('Прочитать позицию')}">${ico('ear')}</button><button class="btn" id="peek" title="${t('Подсмотреть (3 с)')}" aria-label="${t('Подсмотреть (3 с)')}">${ico('eye')}</button><button class="btn" id="rst" title="${t('Начать заново')}" aria-label="${t('Начать заново')}">${ico('reset')}</button></div>
+      <button class="linkbtn" id="sol">${t('Показать решение')}</button>
       <div id="after"></div></div></div>`,'wide');
   on('back','click',nav.back); on('nxt','click',nav.next); if(nav.prev) on('prv','click',nav.prev);
   const setStatus=x=>{ $('#status').textContent=x; };
@@ -312,7 +309,7 @@ function puzzlePlayer(item,ctx,nav){
     else if(view==='list') v=`<div class="card plist"><div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div></div>`;
     else v=`<div class="hidden-board slim">${t('Доска спрятана.')}<br>${t('Позиция — кнопкой «Прочитать позицию».')}</div>`;
     if(view!=='full') v+=`<div class="lastmove small" aria-live="polite">${esc(lastText())}</div>`;
-    $('#pv0').innerHTML=v; info();
+    $('#pv0').innerHTML=v; info(); const mi=$('#mi'); if(mi) mi.classList.toggle('nokp',view==='full');
     const b=$('#pzb'); if(b&&!done) b.querySelectorAll('.sq').forEach(el=>{ el.onclick=()=>tap(el.dataset.sq); });
   }
   function readOut(){ speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+(lastMv?tv('Последний ход: ')+sanSpeechIn(VL,lastMv.san)+'. ':'')+(me==='w'?tv('Ход белых.'):tv('Ход чёрных.')),true); }
@@ -360,10 +357,11 @@ function puzzlePlayer(item,ctx,nav){
     render();
     const sol=lineFrom(item);
     setStatus(solved?(status===1?t('Решено с первого раза!'):t('Решено.'))+(item.gen?'':' '+t('Рейтинг: {r}',{r:S.prating})):t('Решение: {m}',{m:sol}));
-    speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.'));
-    $('#mi').style.display='none'; $('.tools').style.display='none';
-    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>`;
+    speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.')); tgHaptic(solved?'ok':'bad');
+    $('#mi').style.display='none'; $('.tools').style.display='none'; $('#sol').style.display='none';
+    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>${ctx.sec&&!item.gen?`<button class="linkbtn" id="shz">${t('Отправить задачу другу')}</button>`:''}`;
     on('nx2','click',nav.next); on('bk2','click',nav.back);
+    on('shz','click',()=>shareLink(t('Реши задачу вслепую — сможешь?'),'?open=pz.'+ctx.sec+'.'+ctx.tid+'.'+item.id));
   }
   function lineFrom(it){ const gg=new Chess(it.fen+' 0 1'); const out=[]; it.moves.forEach((u,k)=>{ const r=uciMove(gg,u); if(r&&!(it.pre&&k===0)) out.push(nota(r.san)); }); return out.join(' '); }
   bindMoveInput({ g:()=>g, canMove:()=>!done&&!busy, setStatus, onError:x=>{ errors++; info(); setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет')); }, onMove:mv=>try_(mv) });
@@ -405,7 +403,7 @@ function starsPlayer(item,ctx,nav){
       ${viewSeg('svs',view)}
       <div class="status" id="status" aria-live="polite"></div>
       <div id="sqin" class="inputrow"><input id="sinp" placeholder="${t('Поле, например d5 или «дэ пять»')}" aria-label="${t('Поле')}" autocomplete="off" maxlength="30"><button class="btn primary" id="sgo">${t('Ход')}</button></div>
-      <div class="tools"><button class="btn sm" id="srep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm" id="srst">↺ ${t('Начать заново')}</button></div>
+      <div class="iconbar"><button class="btn" id="srep" title="${t('Прочитать позицию')}" aria-label="${t('Прочитать позицию')}">${ico('ear')}</button><button class="btn" id="srst" title="${t('Начать заново')}" aria-label="${t('Начать заново')}">${ico('reset')}</button></div>
       <div id="after"></div></div></div>`,'wide');
   on('back','click',nav.back); on('nxt','click',nav.next); if(nav.prev) on('prv','click',nav.prev);
   const setStatus=x=>{ $('#status').textContent=x; };
@@ -484,7 +482,7 @@ function stormSetup(){
     <h3>${t('Время')}</h3><div class="seg" id="sm">${STORM_MODES.map(([k,x])=>`<button data-k="${k}" class="${st.stormMin===k?'on':''}">${t(x)}</button>`).join('')}</div>
     <label class="sw" style="margin-top:8px">${t('Слепой штурм: только список фигур')}<input type="checkbox" id="sbl" ${st.stormBlind?'checked':''}></label>
     <div class="stats">${STORM_MODES.map(([k,x])=>`<div class="stat"><b>${S.storm['b'+k]||0}</b><span>${t('рекорд')} · ${t(x)}</span></div>`).join('')}</div>
-    <button class="btn primary wide" id="sgo">⚡ ${t('Начать штурм')}</button></div>`);
+    <button class="btn primary wide" id="sgo">${t('Начать штурм')}</button></div>`);
   bindBack(()=>catalogScreen());
   $$('#sm button').forEach(b=>{ b.onclick=()=>{ st.stormMin=+b.dataset.k; save(); $$('#sm button').forEach(x=>x.classList.toggle('on',x===b)); }; });
   on('sbl','change',e=>{ st.stormBlind=e.target.checked; save(); });
@@ -498,7 +496,7 @@ function stormRun(pool){
   const seen=new Set();
   screen(`<div class="top"><button class="back" id="back">← ${t('Выйти')}</button><div class="spacer"></div><span class="pill" id="stt"></span></div>
     <div class="gwrap"><div class="gleft"><div class="row storm-hud"><b id="ssc">0</b><span class="muted small">${t('решено')}</span><div class="spacer"></div><span id="scb" class="pill"></span><span id="sev" class="pill"></span></div><div id="sv"></div></div>
-    <div class="gright"><div class="status" id="status" aria-live="polite"></div>${moveInputHTML()}<div class="tools"><button class="btn sm" id="rep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm ghost" id="skp">${t('Пропустить (ошибка)')}</button></div></div></div>`,'wide');
+    <div class="gright"><div class="status" id="status" aria-live="polite"></div>${moveInputHTML()}<div class="iconbar"><button class="btn" id="rep" title="${t('Прочитать позицию')}" aria-label="${t('Прочитать позицию')}">${ico('ear')}</button></div><button class="linkbtn" id="skp">${t('Пропустить (ошибка)')}</button></div></div>`,'wide');
   on('back','click',()=>{ if(!over&&score) end(); else stormSetup(); });
   const setStatus=x=>{ $('#status').textContent=x; };
   function hud(){ $('#ssc').textContent=score; $('#scb').textContent=`🔥 ${combo}`; $('#sev').textContent='✗ '+errors+'/5';
@@ -521,7 +519,7 @@ function stormRun(pool){
     render(); setStatus(`${sideName(me)} ${t('ходят')}.`);
     if(blind) speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Последний ход: ')+sanSpeechIn(VL,lastMv.san),true);
   }
-  function miss(){ errors++; combo=0; hud(); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
+  function miss(){ errors++; combo=0; hud(); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
   function tap(s){ if(busy||over) return; const p=g.get(s);
     if(sel&&sel!==s){ const c=g.moves({verbose:true}).filter(m=>m.from===sel&&m.to===s); if(c.length){ const e=item.moves[idx]; try_({from:sel,to:s,promotion:c.length>1?((e.slice(0,4)===sel+s&&e[4])||'q'):c[0].promotion}); return; } }
     sel=p&&p.color===me?s:null; render(); }
@@ -531,7 +529,7 @@ function stormRun(pool){
     const u=r.from+r.to+(r.promotion||''); const e=item.moves[idx]; const last=idx>=item.moves.length-1;
     if(!(u===e||(last&&g.in_checkmate()))){ g.undo(); miss(); return; }
     lastMv=r; idx++;
-    if(idx>=item.moves.length||g.in_checkmate()){ score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
+    if(idx>=item.moves.length||g.in_checkmate()){ tgHaptic('ok'); score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
     busy=true; render(); later(()=>{ lastMv=uciMove(g,item.moves[idx]); idx++; busy=false; render(); if(blind) speak(sanSpeechIn(VL,lastMv.san)); },300);
   }
   function end(){

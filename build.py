@@ -15,7 +15,7 @@ def inline(js: str) -> str:
 
 out = read('src', 'app.html')
 for marker, js in (('/*CHESSJS*/', read('lib', 'chess.js')), ('/*I18N*/', read('src', 'i18n.js')),
-                   ('/*APPJS*/', read('src', 'mate2solve.js') + read('src', 'mate2.js') + read('src', 'catalog.js') + read('src', 'app.js'))):
+                   ('/*APPJS*/', read('src', 'mate2solve.js') + read('src', 'mate2.js') + read('src', 'catalog.js') + read('src', 'tg.js') + read('src', 'app.js'))):
     assert out.count(marker) == 1, marker
     out = out.replace(marker, inline(js))
 (root / 'index.html').write_text(out, encoding='utf-8')
