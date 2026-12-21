@@ -48,6 +48,8 @@ function openFromLink(){
   if(o==='storm'){ stormSetup(); return true; }
   if(o==='daily'){ dailyPuzzle(); return true; }
   if(o==='catalog'){ catalogScreen(); return true; }
+  if(o==='analysis'){ analysisScreen(); return true; }
+  if(o==='learn'){ coursesScreen(); return true; }
   if(o==='game'){ if(S.cur) startGame(S.cur); else gameSetup(); return true; }
   if(o==='install'){ home(); setTimeout(pwaOfferNow,600); return true; }
   const m=/^pz\.([a-z]{1,12})\.([a-z0-9-]{1,16})\.([A-Za-z0-9_-]{1,20})$/.exec(o);

@@ -213,6 +213,20 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
     await p.goto(base + '/'); await p.click('#learn'); await p.waitForSelector('#crs .step'); await p.click('#crs .step[data-c="blind"]');
     ok(await p.locator('[data-run]').count() === 9 && await p.locator('.medal').count() === 9, 'слепая игра шаг за шагом: 9 ступеней с медалями');
 
+    // доска анализа: ходы, назад/вперёд, оценка Stockfish, FEN
+    await p.goto(base + '/'); await p.click('#anl'); await p.waitForSelector('#ab');
+    await p.click('#ab [data-sq="e2"]'); await p.click('#ab [data-sq="e4"]');
+    await p.fill('#inp', 'e5'); await p.click('#send');
+    ok(await p.locator('#aml .mvb').count() === 2, 'анализ: ходы касанием и текстом');
+    await p.click('#ap'); ok(await p.locator('#aml .mvb.on').count() === 1 && /e4/.test(await p.textContent('#aml .mvb.on')), 'анализ: ход назад');
+    await p.waitForFunction(() => /[+-]?\d+\.\d/.test(document.querySelector('#aeval').textContent), null, { timeout: 15000 }).catch(() => {});
+    ok(/\d+\.\d/.test(await p.textContent('#aeval')) && (await p.textContent('#apv')).trim().length > 2, 'анализ: оценка Stockfish и лучшее продолжение ' + await p.textContent('#aeval'));
+    await p.fill('#afen', 'not a fen'); await p.click('#aload'); ok(/Это не FEN/.test(await p.textContent('#status')), 'анализ: неверный FEN отклонён');
+    await p.fill('#afen', '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1'); await p.click('#aload');
+    await p.waitForFunction(() => /мат/i.test(document.querySelector('#aeval').textContent), null, { timeout: 15000 }).catch(() => {});
+    ok(/Белые ставят мат в 1/.test(await p.textContent('#aeval')), 'анализ: своя позиция по FEN, движок видит мат ' + await p.textContent('#aeval'));
+    await p.click('#ablind'); ok(await p.locator('#ab').count() === 0 && await p.locator('#ashow').count() === 1, 'анализ: «решить вслепую» прячет доску');
+
     // Telegram Mini App: мост к клиенту, язык из Telegram, системная «Назад», ссылки из бота
     const tctx = await browser.newContext({ viewport: { width: 390, height: 760 }, locale: 'ru-RU' });
     await tctx.addInitScript(() => { window.__tgEv = []; window.TelegramWebviewProxy = { postEvent: (n, d) => window.__tgEv.push([n, d]) }; });

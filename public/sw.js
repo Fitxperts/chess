@@ -5,7 +5,7 @@
    Задачи: из кэша, а свежую копию подтягиваем в фоне. Шрифты и движок: из кэша.
    Счётчики (/api/, /metrics, /health) не кэшируются.
    CACHE поднимать при каждом изменении файлов из PRECACHE (тест tests/test_server.py сверяет список). */
-const CACHE = 'vslepuyu-bd8f774245c0';
+const CACHE = 'vslepuyu-4ad9941c7457';
 const PAGE_WAIT_MS = 3500;
 const SECTIONS = ['basics', 'tactics', 'mate', 'endgame', 'openings', 'strategy'];
 const FONTS = ['onest-cyrillic', 'onest-latin-ext', 'onest-latin', 'unbounded-cyrillic', 'unbounded-latin'];

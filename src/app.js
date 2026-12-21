@@ -1119,8 +1119,10 @@ function startGame(resume){
       <p class="muted small">${peeks===0&&errors===0?t('Чистая слепая партия. Попробуй режим сложнее или соперника сильнее.'):t('Цель — партия без подсмотров и невозможных ходов. Каждый ✗ — место, где картинка в голове разошлась с доской.')}</p>
       <h3>${t('Запись (PGN)')}</h3><textarea class="pgn" readonly aria-label="PGN">${esc(pgn)}</textarea>
       <div class="row" style="margin-top:8px"><button class="btn sm wide" id="cp">${t('Скопировать PGN')}</button><button class="btn sm wide" id="sh">↗ ${t('Поделиться')}</button></div>
-      <div class="row" style="margin-top:10px"><button class="btn primary wide" id="again">${t('Новая партия')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div></div>`);
+      <div class="row" style="margin-top:10px"><button class="btn primary wide" id="again">${t('Новая партия')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div>
+      <button class="linkbtn" id="toan">${t('Разобрать на доске анализа')}</button></div>`);
     bindBack(); on('again','click',gameSetup); on('hm','click',home);
+    on('toan','click',()=>analysisScreen(new Chess().fen(),h.map(m=>m.san)));
     on('cp','click',async()=>{ try{ await navigator.clipboard.writeText(pgn); toast(t('PGN скопирован')); }catch(e){ $('textarea.pgn').select(); toast(t('Выдели и скопируй вручную')); } });
     on('sh','click',()=>share(t('Сыграл вслепую против движка уровня {l}: {r}, {p} подсмотров.',{l:lvl,r:titles[res],p:peeks})));
   }
@@ -1245,6 +1247,8 @@ const ICONS={
   flip:'<path d="M8 4v16M8 4 4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5"/>',
   cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   chev:'<path d="m9.5 6 6 6-6 6"/>',
+  cap:'<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c1.5 1.6 3.4 2.4 5.5 2.4s4-.8 5.5-2.4V11M21.5 9v5"/>',
+  scope:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8.5 11h5M11 8.5v5"/>',
 };
 function ico(n){ return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`; }
 function helpScreen(){
@@ -1284,12 +1288,13 @@ function home(){
     ${pwaBarHTML()}
     <div class="homegrid"><div class="hcol">
     ${hero}
-    <h3>${t('Задачи')}</h3>
+    <h3>${t('Учиться и решать')}</h3>
     <div class="tiles">
-      <button class="tile wide" id="learn">${ico('chart')}<span class="tt">${t('Обучение')}</span><span class="ts">${t('7 курсов: от правил до игры вслепую')}</span></button>
+      <button class="tile wide" id="learn">${ico('cap')}<span class="tt">${t('Обучение')}</span><span class="ts">${t('7 курсов: от правил до игры вслепую')}</span></button>
       <button class="tile wide" id="cat">${ico('book')}<span class="tt">${t('Задачи по темам')}</span><span class="ts">${t('5000+ задач · твой рейтинг {r}',{r:S.prating})}</span></button>
       <button class="tile gold" id="storm">${ico('bolt')}<span class="tt">${t('Штурм')}</span><span class="ts">${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)?t('рекорд {n}',{n:Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}):t('на скорость')}</span></button>
-      <button class="tile" id="rev">${ico('loop')}<span class="tt">${t('Ошибки')}</span><span class="ts">${due?t('{n} на сегодня',{n:due}):t('пока пусто')}</span></button>
+      <button class="tile" id="anl">${ico('scope')}<span class="tt">${t('Анализ')}</span><span class="ts">${t('своя позиция и движок')}</span></button>
+      <button class="tile wide" id="rev">${ico('loop')}<span class="tt">${t('Ошибки')}</span><span class="ts">${due?t('{n} на сегодня',{n:due}):t('пока пусто')}</span></button>
     </div>
     </div><div class="hcol">
     <h3>${t('Путь к слепой игре')}</h3>
@@ -1300,14 +1305,14 @@ function home(){
   if(!nextS) on('next','click',gameSetup);
   on('lang','change',e=>{ S.settings.lang=e.target.value; save(); applyLang(); home(); });
   on('prog','click',progressScreen); on('set','click',settingsScreen); on('help','click',helpScreen);
-  on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen); on('learn','click',coursesScreen);
+  on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen); on('learn','click',coursesScreen); on('anl','click',()=>analysisScreen());
   on('start1','click',startCoords); on('startg','click',gameSetup);
   on('resume','click',()=>startGame(S.cur));
   pwaBindBar();
 }
 
 /* экспорт для тестов */
-window.__vs={CATALOG,COURSE,COURSES,lessonItems,loadAll,seeCap,genSee,genSave,genMatePlay,genSquare,BLIND_GOALS,blindMedals,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={analysisScreen,sfAnalyse,validFen,CATALOG,COURSE,COURSES,lessonItems,loadAll,seeCap,genSee,genSave,genMatePlay,genSquare,BLIND_GOALS,blindMedals,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 tgInit();
 applyLang();
 if(!openFromLink()) home();

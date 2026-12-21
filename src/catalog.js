@@ -382,8 +382,9 @@ function puzzlePlayer(item,ctx,nav){
     setStatus(solved?(status===1?t('Решено с первого раза!'):t('Решено.'))+(item.gen?'':' '+t('Рейтинг: {r}',{r:S.prating})):t('Решение: {m}',{m:sol}));
     speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.')); tgHaptic(solved?'ok':'bad');
     $('#mi').style.display='none'; $('.tools').style.display='none'; $('#sol').style.display='none';
-    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>${ctx.sec&&!item.gen?`<button class="linkbtn" id="shz">${t('Отправить задачу другу')}</button>`:''}`;
+    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>${ctx.sec&&!item.gen?`<button class="linkbtn" id="shz">${t('Отправить задачу другу')}</button>`:''}<button class="linkbtn" id="toan">${t('Разобрать на доске анализа')}</button>`;
     on('nx2','click',nav.next); on('bk2','click',nav.back);
+    on('toan','click',()=>{ const g0=new Chess(item.fen+' 0 1'); const sans=[]; for(const u of item.moves){ const m=uciMove(g0,u); if(!m) break; sans.push(m.san); } analysisScreen(item.fen+' 0 1',sans); });
     on('shz','click',()=>shareLink(t('Реши задачу вслепую — сможешь?'),'?open=pz.'+ctx.sec+'.'+ctx.tid+'.'+item.id));
   }
   function lineFrom(it){ const gg=new Chess(it.fen+' 0 1'); const out=[]; it.moves.forEach((u,k)=>{ const r=uciMove(gg,u); if(r&&!(it.pre&&k===0)) out.push(nota(r.san)); }); return out.join(' '); }
