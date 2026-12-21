@@ -153,6 +153,12 @@ button.card.step{width:100%;text-align:left;font:inherit;color:inherit}
 .resume{display:flex;align-items:center;gap:12px;justify-content:space-between;border-color:var(--accent)}
 .foot{margin-top:18px} .foot a{color:var(--accent)}
 .dlg{width:100%;max-width:400px;text-align:center} .dlg.wide{max-width:440px;text-align:left} .dlgt{font-size:18px;margin:6px 0 16px}
+.instbar{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin:8px 0 4px;font-size:14px}
+.instbar span{flex:1}
+.modal{position:fixed;inset:0;background:rgba(5,8,18,.72);display:flex;align-items:flex-end;justify-content:center;z-index:30;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.modal .card{max-width:460px;width:100%;margin:0}
+.modal .card h3{margin-top:0;color:var(--text);text-transform:none;letter-spacing:0;font-size:18px}
+ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:6px 0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2e333d;color:var(--text);padding:10px 16px;border-radius:12px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:90vw}
 .board.click .sq{cursor:pointer}
 .board.click .sq:hover{filter:brightness(1.08)}
@@ -220,6 +226,8 @@ h3{font-family:var(--f-ui);text-transform:none;letter-spacing:0;font-size:15px;c
 .hdr{margin:2px 0 14px}
 .wm{font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1;margin:0;letter-spacing:-.02em}
 .wm-sub{color:var(--muted);font-size:13px;margin-top:3px}
+.hdr .brand{min-width:0;flex:1 1 auto}.hdr .icon,.hdr .langsel{flex:0 0 auto}
+@media (max-width:420px){.hdr{gap:6px}.hdr .wm-sub{font-size:12px}.hdr .icon{width:38px;height:38px}.hdr .langsel{height:38px;padding:0 4px}.wm{font-size:21px}}
 .logo{background:none;width:40px;height:40px}
 /* герой: воображаемая доска */
 .night{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--line);background:radial-gradient(120% 90% at 85% 0%,#1E2A4D 0%,var(--panel) 55%);padding:20px 18px 18px;margin:0 0 6px}
@@ -2669,7 +2677,47 @@ en: {
 "Шах — нападение на короля. Найди ход, после которого фигура атакует короля соперника.": "Check is an attack on the king. Find a move after which a piece attacks the enemy king.",
 "Шаха нет, но ходов у чёрных тоже нет — пат, ничья.": "No check, but Black has no moves — stalemate, a draw.",
 "Это {s}. Попробуй ещё.": "That's {s}. Try again.",
-"Назови поле голосом или напиши его.": "Say the square aloud or type it."
+"Назови поле голосом или напиши его.": "Say the square aloud or type it.",
+"Без интернета голос заработает, если скачать его в Настройках → «Голос без интернета».": "Voice will work offline if you download it in Settings → “Offline voice”.",
+"Без рук": "Hands-free",
+"В Chrome или Edge нажми значок установки в адресной строке (монитор со стрелкой) или меню → «Установить приложение».": "In Chrome or Edge, click the install icon in the address bar (a monitor with an arrow) or menu → “Install app”.",
+"В Telegram тренажёр открывается внутри чата. Чтобы поставить как приложение, открой ссылку в Chrome или Safari.": "In Telegram the trainer opens inside the chat. To install it as an app, open the link in Chrome or Safari.",
+"В этом браузере голос распознаётся только с интернетом. Без сети ходы вводятся кнопками и текстом — всё остальное работает.": "In this browser voice recognition needs the internet. Offline, enter moves with buttons or text — everything else works.",
+"Выбери «На экран „Домой“».": "Choose “Add to Home Screen”.",
+"Выбери «Установить приложение». Если там только «Добавить на главный экран» — выбери его, а затем «Установить».": "Choose “Install app”. If you only see “Add to Home screen”, choose it and then “Install”.",
+"Голос без интернета": "Offline voice",
+"Голос скачан — работает без интернета": "Voice downloaded — works offline",
+"Голос скачан: без сети ходы распознаются на самом телефоне.": "Voice downloaded: offline, moves are recognised on the phone itself.",
+"Если Chrome всё равно создаёт ярлык со значком браузера: Настройки телефона → Приложения → Chrome → Разрешения → «Ярлыки на рабочем столе» — включи и повтори.": "If Chrome still creates a shortcut with a browser badge: phone Settings → Apps → Chrome → Permissions → “Home screen shortcuts” — turn it on and try again.",
+"Здесь встроенный браузер — из него получится только ярлык. Открой тренажёр в Chrome и нажми «Установить» там.": "This is a built-in browser — it can only make a shortcut. Open the trainer in Chrome and tap “Install” there.",
+"Здесь встроенный браузер. Нажми «…» или «Поделиться» → «Открыть в Safari», а там — установка.": "This is a built-in browser. Tap “…” or “Share” → “Open in Safari”, and install from there.",
+"Какой ход?": "Which move?",
+"На iPhone ставить можно только из Safari. Открой эту страницу в Safari.": "On iPhone you can only install from Safari. Open this page in Safari.",
+"Нажми «Добавить». Иконка «Вслепую» появится на главном экране.": "Tap “Add”. The Vslepuyu icon will appear on your home screen.",
+"Нажми «Поделиться» внизу экрана (квадрат со стрелкой).": "Tap “Share” at the bottom of the screen (a square with an arrow).",
+"Нажми меню браузера ⋮ (три точки справа вверху).": "Tap the browser menu ⋮ (three dots, top right).",
+"Не получилось скачать голос. Попробуй позже по Wi-Fi.": "Couldn’t download the voice. Try again later on Wi-Fi.",
+"Не понял, повтори": "Didn’t get that, say it again",
+"Открой один раз с интернетом — после этого тренажёр работает и в режиме полёта.": "Open it once with internet — after that the trainer works in airplane mode too.",
+"Открыто как приложение.": "Opened as an app.",
+"Открыть в Chrome": "Open in Chrome",
+"Понятно": "Got it",
+"Поставь как приложение: своя иконка, работает без интернета.": "Install it as an app: its own icon, works offline.",
+"Приложение и офлайн": "App and offline",
+"Приложение установлено. Открывай «Вслепую» с главного экрана — работает и без интернета.": "App installed. Open Vslepuyu from your home screen — it works offline too.",
+"Проверить, можно ли голос без интернета": "Check whether voice can work offline",
+"Работает без интернета: движок, все задачи и курсы уже на телефоне.": "Works offline: the engine, all puzzles and courses are already on your phone.",
+"Распознавание голоса в этом браузере работает только с интернетом. Без сети вводи ходы кнопками или текстом.": "Voice recognition in this browser only works online. Offline, enter moves with buttons or text.",
+"Распознавать ходы на телефоне, даже когда есть сеть": "Recognise moves on the phone even when online",
+"Режим «без рук»: говори ход или команду — «повтори», «позиция», «ходы», «подсмотреть», «сдаюсь», «стоп».": "Hands-free mode: say a move or a command — “repeat”, “position”, “moves”, “peek”, “resign”, “stop”.",
+"Скачать голос для работы без интернета": "Download the voice for offline use",
+"Скачиваю всё для работы без интернета… Не закрывай страницу минуту.": "Downloading everything for offline use… Keep the page open for a minute.",
+"Скачиваю голос…": "Downloading the voice…",
+"Услышал: «{a}». Какой ход?": "I heard “{a}”. Which move?",
+"Установить": "Install",
+"Установить «Вслепую»": "Install Vslepuyu",
+"Установить как приложение": "Install as an app",
+"Этот браузер ставит только ярлык сайта. Настоящее приложение ставит Chrome.": "This browser only adds a site shortcut. Chrome installs a real app."
 },
 uz: {
 "Вслепую — тренажёр шахмат без доски": "Vslepuyu — taxtasiz shaxmat trenajyori",
@@ -3298,7 +3346,47 @@ uz: {
 "Шах — нападение на короля. Найди ход, после которого фигура атакует короля соперника.": "Kish — shohga hujum. Raqib shohiga dona hujum qiladigan yurishni top.",
 "Шаха нет, но ходов у чёрных тоже нет — пат, ничья.": "Kish yo'q, lekin qoralarning yurishi ham yo'q — pat, durang.",
 "Это {s}. Попробуй ещё.": "Bu {s}. Yana urinib ko'r.",
-"Назови поле голосом или напиши его.": "Katakni ovoz bilan ayt yoki yoz."
+"Назови поле голосом или напиши его.": "Katakni ovoz bilan ayt yoki yoz.",
+"Без интернета голос заработает, если скачать его в Настройках → «Голос без интернета».": "Internetsiz ovoz ishlashi uchun uni Sozlamalar → «Internetsiz ovoz» bo‘limida yuklab oling.",
+"Без рук": "Qo‘lsiz",
+"В Chrome или Edge нажми значок установки в адресной строке (монитор со стрелкой) или меню → «Установить приложение».": "Chrome yoki Edge’da manzil satridagi o‘rnatish belgisini (strelkali monitor) yoki menyu → «Ilovani o‘rnatish»ni bosing.",
+"В Telegram тренажёр открывается внутри чата. Чтобы поставить как приложение, открой ссылку в Chrome или Safari.": "Telegram’da trenajyor chat ichida ochiladi. Ilova sifatida o‘rnatish uchun havolani Chrome yoki Safari’da oching.",
+"В этом браузере голос распознаётся только с интернетом. Без сети ходы вводятся кнопками и текстом — всё остальное работает.": "Bu brauzerda ovoz faqat internet bilan taniladi. Internetsiz yurishlarni tugmalar yoki matn bilan kiriting — qolgan hammasi ishlaydi.",
+"Выбери «На экран „Домой“».": "«Bosh ekranga» bandini tanlang.",
+"Выбери «Установить приложение». Если там только «Добавить на главный экран» — выбери его, а затем «Установить».": "«Ilovani o‘rnatish»ni tanlang. Agar faqat «Bosh ekranga qo‘shish» bo‘lsa — uni, keyin «O‘rnatish»ni tanlang.",
+"Голос без интернета": "Internetsiz ovoz",
+"Голос скачан — работает без интернета": "Ovoz yuklandi — internetsiz ishlaydi",
+"Голос скачан: без сети ходы распознаются на самом телефоне.": "Ovoz yuklangan: internetsiz yurishlar telefonning o‘zida taniladi.",
+"Если Chrome всё равно создаёт ярлык со значком браузера: Настройки телефона → Приложения → Chrome → Разрешения → «Ярлыки на рабочем столе» — включи и повтори.": "Agar Chrome baribir brauzer belgili yorliq yaratsa: telefon Sozlamalari → Ilovalar → Chrome → Ruxsatlar → «Ish stolidagi yorliqlar» — yoqing va qaytadan urinib ko‘ring.",
+"Здесь встроенный браузер — из него получится только ярлык. Открой тренажёр в Chrome и нажми «Установить» там.": "Bu ichki brauzer — undan faqat yorliq chiqadi. Trenajyorni Chrome’da oching va u yerda «O‘rnatish»ni bosing.",
+"Здесь встроенный браузер. Нажми «…» или «Поделиться» → «Открыть в Safari», а там — установка.": "Bu ichki brauzer. «…» yoki «Ulashish» → «Safari’da ochish»ni bosing, o‘rnatishni o‘sha yerda qiling.",
+"Какой ход?": "Qaysi yurish?",
+"На iPhone ставить можно только из Safari. Открой эту страницу в Safari.": "iPhone’da faqat Safari’dan o‘rnatish mumkin. Bu sahifani Safari’da oching.",
+"Нажми «Добавить». Иконка «Вслепую» появится на главном экране.": "«Qo‘shish»ni bosing. «Vslepuyu» belgisi bosh ekranda paydo bo‘ladi.",
+"Нажми «Поделиться» внизу экрана (квадрат со стрелкой).": "Ekran pastidagi «Ulashish» (strelkali kvadrat) tugmasini bosing.",
+"Нажми меню браузера ⋮ (три точки справа вверху).": "Brauzer menyusini ⋮ bosing (o‘ng yuqoridagi uch nuqta).",
+"Не получилось скачать голос. Попробуй позже по Wi-Fi.": "Ovozni yuklab bo‘lmadi. Keyinroq Wi-Fi orqali urinib ko‘ring.",
+"Не понял, повтори": "Tushunmadim, qaytaring",
+"Открой один раз с интернетом — после этого тренажёр работает и в режиме полёта.": "Bir marta internet bilan oching — shundan keyin trenajyor parvoz rejimida ham ishlaydi.",
+"Открыто как приложение.": "Ilova sifatida ochilgan.",
+"Открыть в Chrome": "Chrome’da ochish",
+"Понятно": "Tushunarli",
+"Поставь как приложение: своя иконка, работает без интернета.": "Ilova sifatida o‘rnating: o‘z belgisi bor, internetsiz ishlaydi.",
+"Приложение и офлайн": "Ilova va oflayn",
+"Приложение установлено. Открывай «Вслепую» с главного экрана — работает и без интернета.": "Ilova o‘rnatildi. «Vslepuyu»ni bosh ekrandan oching — internetsiz ham ishlaydi.",
+"Проверить, можно ли голос без интернета": "Ovoz internetsiz ishlay oladimi — tekshirish",
+"Работает без интернета: движок, все задачи и курсы уже на телефоне.": "Internetsiz ishlaydi: dvijok, barcha masalalar va kurslar allaqachon telefoningizda.",
+"Распознавание голоса в этом браузере работает только с интернетом. Без сети вводи ходы кнопками или текстом.": "Bu brauzerda ovozni tanish faqat internet bilan ishlaydi. Internetsiz yurishlarni tugmalar yoki matn bilan kiriting.",
+"Распознавать ходы на телефоне, даже когда есть сеть": "Internet bo‘lsa ham yurishlarni telefonda tanish",
+"Режим «без рук»: говори ход или команду — «повтори», «позиция», «ходы», «подсмотреть», «сдаюсь», «стоп».": "«Qo‘lsiz» rejim: yurish yoki buyruqni ayting — «povtori», «pozitsiya», «khody», «podsmotret», «sdayus», «stop» (ruscha).",
+"Скачать голос для работы без интернета": "Internetsiz ishlash uchun ovozni yuklab olish",
+"Скачиваю всё для работы без интернета… Не закрывай страницу минуту.": "Internetsiz ishlash uchun hammasini yuklayapman… Sahifani bir daqiqa yopmang.",
+"Скачиваю голос…": "Ovozni yuklayapman…",
+"Услышал: «{a}». Какой ход?": "Eshitdim: «{a}». Qaysi yurish?",
+"Установить": "O‘rnatish",
+"Установить «Вслепую»": "«Vslepuyu»ni o‘rnatish",
+"Установить как приложение": "Ilova sifatida o‘rnatish",
+"Этот браузер ставит только ярлык сайта. Настоящее приложение ставит Chrome.": "Bu brauzer faqat sayt yorlig‘ini qo‘yadi. Haqiqiy ilovani Chrome o‘rnatadi."
 }
 };
 
@@ -4610,6 +4698,8 @@ function openFromLink(){
   if(o==='storm'){ stormSetup(); return true; }
   if(o==='daily'){ dailyPuzzle(); return true; }
   if(o==='catalog'){ catalogScreen(); return true; }
+  if(o==='game'){ if(S.cur) startGame(S.cur); else gameSetup(); return true; }
+  if(o==='install'){ home(); setTimeout(()=>{ if(pwaCanOffer()) pwaInstall(); },1200); return true; }
   const m=/^pz\.([a-z]{1,12})\.([a-z0-9-]{1,16})\.([A-Za-z0-9_-]{1,20})$/.exec(o);
   if(m&&m[2]==='rules'){ courseScreen(); return true; }   // задания курса открываются только из урока
   if(m&&findTopic(m[1],m[2])){
@@ -4623,6 +4713,249 @@ function openFromLink(){
   return false;
 }
 function linkLang(){ try{ const l=new URLSearchParams(location.search).get('lang'); return ['ru','en','uz'].includes(l)?l:''; }catch(e){ return ''; } }
+/* ============================== установка на телефон и работа без сети ==============================
+   Chrome на Android ставит настоящее приложение (WebAPK, своя иконка без значка браузера), когда установку
+   запускают через его окно «Установить» — событие beforeinstallprompt. Пункт меню «Добавить на главный экран»,
+   встроенные браузеры Telegram/Instagram и браузеры вроде Mi или Яндекса дают только ярлык сайта.
+   Поэтому: своя кнопка «Установить» → системное окно Chrome; где его нет — подсказка, как открыть в Chrome
+   (Android) или Safari (iPhone) и поставить оттуда. */
+const PWA = { prompt:null, installed:false, offline:null, persist:null };
+
+function pwaStandalone(){
+  try{ return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true; }catch(e){ return false; }
+}
+function pwaPlatform(){
+  const ua=navigator.userAgent||'';
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const android=/Android/.test(ua);
+  // встроенные браузеры приложений: ставить из них нельзя
+  const inapp=TG.on||/Telegram|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|; wv\)/.test(ua);
+  const chrome=android&&/Chrome\/\d/.test(ua)&&!/SamsungBrowser|MiuiBrowser|XiaoMi|YaBrowser|OPR\/|EdgA|UCBrowser|HeyTapBrowser|Firefox/.test(ua)&&!inapp;
+  const safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua)&&!inapp;
+  return {ios,android,inapp,chrome,safari,samsung:/SamsungBrowser/.test(ua)};
+}
+/* показывать ли предложение установить: не в приложении, не в Telegram Mini App */
+function pwaCanOffer(){ return !pwaStandalone()&&!PWA.installed&&!TG.on; }
+
+function pwaInit(){
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault(); PWA.prompt=e;
+    const b=document.getElementById('install'); if(b) b.hidden=false;
+  });
+  window.addEventListener('appinstalled',()=>{
+    PWA.installed=true; PWA.prompt=null; hit('install');
+    const b=document.getElementById('installBar'); if(b) b.remove();
+    toast(t('Приложение установлено. Открывай «Вслепую» с главного экрана — работает и без интернета.'));
+  });
+  if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>pwaOfflineCheck()).catch(()=>{ /* без офлайна страница всё равно работает */ });
+    });
+    navigator.serviceWorker.addEventListener('controllerchange',()=>pwaOfflineCheck());
+  }
+  // просим браузер не стирать скачанное для офлайна при нехватке места
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persisted().then(p=>p||navigator.storage.persist()).then(p=>{ PWA.persist=p; }).catch(()=>{}); }catch(e){ /* не поддерживается */ }
+}
+
+/* спрашиваем сервис-воркер, всё ли скачано для работы без сети; он же докачивает недостающее */
+function pwaOfflineCheck(){
+  const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+  if(!sw) return Promise.resolve(null);
+  return new Promise(res=>{
+    const ch=new MessageChannel(); const to=setTimeout(()=>res(null),5000);
+    ch.port1.onmessage=e=>{ clearTimeout(to); PWA.offline=!!(e.data&&e.data.ok); const el=document.getElementById('offst'); if(el) el.innerHTML=pwaOfflineText(); res(e.data); };
+    try{ sw.postMessage({type:'offline-status'},[ch.port2]); }catch(e){ clearTimeout(to); res(null); }
+  });
+}
+function pwaOfflineText(){
+  if(PWA.offline===true) return `✅ ${t('Работает без интернета: движок, все задачи и курсы уже на телефоне.')}`;
+  if(PWA.offline===false) return `⏳ ${t('Скачиваю всё для работы без интернета… Не закрывай страницу минуту.')}`;
+  return t('Открой один раз с интернетом — после этого тренажёр работает и в режиме полёта.');
+}
+
+/* полоса на главной: одна строка и кнопка */
+function pwaBarHTML(){
+  if(!pwaCanOffer()) return '';
+  return `<div class="instbar" id="installBar"><span>${t('Поставь как приложение: своя иконка, работает без интернета.')}</span><button class="btn primary sm" id="instGo">${t('Установить')}</button></div>`;
+}
+function pwaBindBar(){ on('instGo','click',pwaInstall); }
+
+async function pwaInstall(){
+  const P=pwaPlatform();
+  if(PWA.prompt){
+    const e=PWA.prompt; PWA.prompt=null;
+    try{ e.prompt(); const r=await e.userChoice; if(r&&r.outcome==='accepted'){ hit('install'); return; } }catch(err){ /* окно не открылось — покажем подсказку */ }
+  }
+  pwaHelp(P);
+}
+function pwaHelp(P){
+  P=P||pwaPlatform();
+  const url='https://'+location.host+'/?pwa=1';
+  let steps;
+  if(P.inapp&&P.android) steps=`<p>${t('Здесь встроенный браузер — из него получится только ярлык. Открой тренажёр в Chrome и нажми «Установить» там.')}</p>
+      <a class="btn primary wide" href="intent://${location.host}/?open=install#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end">${t('Открыть в Chrome')}</a>`;
+  else if(P.inapp) steps=`<p>${t('Здесь встроенный браузер. Нажми «…» или «Поделиться» → «Открыть в Safari», а там — установка.')}</p>`;
+  else if(P.ios&&!P.safari) steps=`<p>${t('На iPhone ставить можно только из Safari. Открой эту страницу в Safari.')}</p>`;
+  else if(P.ios) steps=`<ol class="steps"><li>${t('Нажми «Поделиться» внизу экрана (квадрат со стрелкой).')}</li><li>${t('Выбери «На экран „Домой“».')}</li><li>${t('Нажми «Добавить». Иконка «Вслепую» появится на главном экране.')}</li></ol>`;
+  else if(P.android&&!P.chrome&&!P.samsung) steps=`<p>${t('Этот браузер ставит только ярлык сайта. Настоящее приложение ставит Chrome.')}</p>
+      <a class="btn primary wide" href="intent://${location.host}/?open=install#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end">${t('Открыть в Chrome')}</a>`;
+  else if(P.android) steps=`<ol class="steps"><li>${t('Нажми меню браузера ⋮ (три точки справа вверху).')}</li><li>${t('Выбери «Установить приложение». Если там только «Добавить на главный экран» — выбери его, а затем «Установить».')}</li><li>${t('Если Chrome всё равно создаёт ярлык со значком браузера: Настройки телефона → Приложения → Chrome → Разрешения → «Ярлыки на рабочем столе» — включи и повтори.')}</li></ol>`;
+  else steps=`<p>${t('В Chrome или Edge нажми значок установки в адресной строке (монитор со стрелкой) или меню → «Установить приложение».')}</p>`;
+  const box=document.createElement('div'); box.className='modal'; box.id='instHelp';
+  box.innerHTML=`<div class="card"><h3>${t('Установить «Вслепую»')}</h3>${steps}<button class="btn wide" id="instClose" style="margin-top:12px">${t('Понятно')}</button></div>`;
+  document.body.appendChild(box);
+  const close=()=>box.remove();
+  box.addEventListener('click',e=>{ if(e.target===box) close(); });
+  document.getElementById('instClose').onclick=close;
+}
+/* карточка в настройках */
+function pwaSettingsHTML(){
+  const inst=pwaStandalone()||PWA.installed;
+  return `<h3>${t('Приложение и офлайн')}</h3><div class="card">
+    <p class="small" id="offst">${pwaOfflineText()}</p>
+    ${inst?`<p class="muted small">${t('Открыто как приложение.')}</p>`:TG.on?`<p class="muted small">${t('В Telegram тренажёр открывается внутри чата. Чтобы поставить как приложение, открой ссылку в Chrome или Safari.')}</p>`:`<button class="btn sm wide" id="s_inst">📲 ${t('Установить как приложение')}</button>`}
+  </div>`;
+}
+function pwaBindSettings(){ on('s_inst','click',pwaInstall); pwaOfflineCheck(); }
+/* ============================== голос → ход ==============================
+   Распознаватель речи часто путает короткие названия букв: «бэ» слышит как «вэ», «цэ» — как «це» или «си»,
+   «дэ» — «где», «аш» — «наш», цифры — как слова. Поэтому мы не берём первую расшифровку целиком,
+   а сравниваем ВСЕ варианты распознавателя со ВСЕМИ возможными ходами в позиции и выбираем ход,
+   который лучше всего совпал. Если два хода похожи одинаково — спрашиваем кнопками, какой из них. */
+
+// звук → буква вертикали (с частыми ошибками распознавания)
+const VX_FILE = Object.assign(Object.create(null), {
+  'а':'a','a':'a','ай':'a','эй':'a','ей':'a','ay':'a','aa':'a','ah':'a',
+  'бэ':'b','бе':'b','б':'b','би':'b','вэ':'b','ве':'b','бы':'b','b':'b','bee':'b','be':'b','bi':'b',
+  'цэ':'c','це':'c','ц':'c','си':'c','с':'c','се':'c','сэ':'c','сы':'c','це-':'c','c':'c','see':'c','sea':'c','si':'c','she':'c',
+  'дэ':'d','де':'d','д':'d','ди':'d','где':'d','тэ':'d','те':'d','d':'d','dee':'d','de':'d','di':'d','the':'d',
+  'е':'e','э':'e','йе':'e','ие':'e','и':'e','ее':'e','e':'e','ee':'e','eh':'e',
+  'эф':'f','еф':'f','ф':'f','ефф':'f','эфф':'f','f':'f','ef':'f','eff':'f','if':'f',
+  'жэ':'g','же':'g','ж':'g','гэ':'g','ге':'g','г':'g','джи':'g','джей':'g','g':'g','gee':'g','ji':'g','jee':'g','geez':'g',
+  'аш':'h','ха':'h','х':'h','эйч':'h','наш':'h','ваш':'h','аж':'h','ош':'h','h':'h','aitch':'h','age':'h','eight-h':'h','etch':'h',
+});
+const VX_RANK = Object.assign(Object.create(null), {
+  '1':'1','один':'1','одна':'1','одну':'1','раз':'1','первая':'1','первой':'1','one':'1','won':'1','first':'1',
+  '2':'2','два':'2','две':'2','второй':'2','вторая':'2','tu':'2','two':'2','to':'2','too':'2','second':'2',
+  '3':'3','три':'3','тре':'3','третья':'3','third':'3','three':'3','tree':'3','free':'3',
+  '4':'4','четыре':'4','четыри':'4','четвёртая':'4','four':'4','for':'4','fore':'4','fourth':'4',
+  '5':'5','пять':'5','пяти':'5','пятая':'5','five':'5','fife':'5','fifth':'5',
+  '6':'6','шесть':'6','шест':'6','шестая':'6','six':'6','sex':'6','sixth':'6',
+  '7':'7','семь':'7','сем':'7','седьмая':'7','seven':'7','seventh':'7',
+  '8':'8','восемь':'8','восем':'8','восьмая':'8','eight':'8','ate':'8','eighth':'8',
+});
+const VX_PIECE = [
+  [/^(корол|king)/, 'k'], [/^(ферз|дам|queen)/, 'q'], [/^(лад|тур|rook|ruk)/, 'r'],
+  [/^(слон|офицер|bishop)/, 'b'], [/^(кон|кони|лошад|knight|night|horse)/, 'n'], [/^(пешк|pawn|porn)/, 'p'],
+];
+// голосовые команды партии
+const VX_CMD = [
+  ['repeat', /^(повтор|ещё раз|еще раз|repeat|say again)/], ['position', /(позици|где фигур|расстанов|position)/],
+  ['moves', /^(ходы|запись|история|moves|history)/], ['peek', /(подсмотр|покажи доск|peek|show board)/],
+  ['resign', /^(сдаюсь|сдаться|resign|i resign)/], ['stop', /^(стоп|хватит|выключи микрофон|stop listening|stop)$/],
+];
+
+function vxNorm(s){
+  return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"'`.,!?;:()]/g,' ')
+    // «е2-е4», «e2e4», «конь f3», «ф3»: буква+цифра слитно → два слова
+    .replace(/([a-hа-я])(\d)/g,'$1 $2 ').replace(/(\d)([a-hа-я])/g,'$1 $2').replace(/[-–—]/g,' ').replace(/\s+/g,' ').trim();
+}
+/* расшифровка → {pieces:[k,q,…], seq:[{f}|{r}…], cap, castle, promo} */
+function vxParse(text){
+  const x=vxNorm(text);
+  const out={pieces:[], seq:[], cap:false, castle:'', promo:'', tail:'', words:x};
+  if(/рокир|castl/.test(x)) out.castle=/длин|больш|ферзев|long|queen/.test(x)?'q':'k';
+  if(/(^|\s)(0 0 0|o o o)(\s|$)/.test(x)) out.castle='q'; else if(!out.castle&&/(^|\s)(0 0|o o)(\s|$)/.test(x)) out.castle='k';
+  let promoNext=false;
+  for(const tok of x.split(' ')){
+    if(!tok) continue;
+    if(/^(превращ|promot|becomes|становит)/.test(tok)){ promoNext=true; continue; }
+    const pc=VX_PIECE.find(([re])=>re.test(tok));
+    if(pc){ if(promoNext){ out.promo=pc[1]; promoNext=false; } else if(out.seq.length&&!out.pieces.length) out.tail=pc[1]; else out.pieces.push(pc[1]); continue; }
+    if(/^(бь|бер|взят|ест|съед|x|takes|captur|кушает)/.test(tok)){ out.cap=true; continue; }
+    if(VX_FILE[tok]) { out.seq.push({f:VX_FILE[tok]}); continue; }
+    if(VX_RANK[tok]) { out.seq.push({r:VX_RANK[tok]}); continue; }
+  }
+  return out;
+}
+/* поля из последовательности: буква+цифра, а «одинокая» буква или цифра — частичное поле */
+function vxSquares(seq){
+  const sq=[];
+  for(let i=0;i<seq.length;i++){
+    const a=seq[i], b=seq[i+1];
+    if(a.f&&b&&b.r){ sq.push({f:a.f,r:b.r}); i++; }
+    else if(a.f) sq.push({f:a.f});
+    else if(a.r) sq.push({r:a.r});
+  }
+  return sq;
+}
+function vxScore(m,p){
+  if(p.castle) return (m.flags.includes(p.castle==='q'?'q':'k'))?10:-10;
+  const sq=vxSquares(p.seq); if(!sq.length) return -10;
+  let s=0;
+  const to=sq[sq.length-1], from=sq.length>1?sq[sq.length-2]:null;
+  // поле назначения — главное
+  if(to.f&&to.r) s+= (to.f===m.to[0]?3:0)+(to.r===m.to[1]?3:0)-((to.f!==m.to[0]&&to.r!==m.to[1])?4:0);
+  else if(to.f) s+= to.f===m.to[0]?2:-2; else if(to.r) s+= to.r===m.to[1]?2:-2;
+  if(from){
+    if(from.f&&from.r) s+= (from.f===m.from[0]?1.5:0)+(from.r===m.from[1]?1.5:0);
+    else if(from.f) s+= from.f===m.from[0]?1:-0.5; else if(from.r) s+= from.r===m.from[1]?1:-0.5;
+  }
+  // «а восемь ферзь» — фигура после поля: превращение, а для обычного хода — «на е4 конём»
+  if(!p.promo&&p.tail&&m.promotion) p={...p,promo:p.tail};
+  else if(p.tail&&!p.pieces.length) p={...p,pieces:[p.tail]};
+  if(p.pieces.length){
+    const named=p.pieces[0];
+    if(named===m.piece) s+=2.5; else s-=3;
+  } else if(!from && m.piece!=='p') s-=1.5;   // «е четыре» без фигуры — скорее пешка
+  if(p.cap) s+= m.captured?0.5:-0.5;
+  if(m.promotion) s+= p.promo? (p.promo===m.promotion?1.5:-2) : (m.promotion==='q'?0:-1);
+  return s;
+}
+/* лучшие ходы по всем вариантам распознавателя: [{m, score}] по убыванию */
+function vxRank(g,alts){
+  const legal=g.moves({verbose:true}); const best=new Map();
+  alts.forEach((a,i)=>{
+    const p=vxParse(a); const w=i===0?0.3:0;   // первый вариант распознавателя чуть надёжнее
+    for(const m of legal){ const sc=vxScore(m,p)+w; const k=m.from+m.to+(m.promotion||''); if(!best.has(k)||best.get(k).score<sc) best.set(k,{m,score:sc}); }
+  });
+  return [...best.values()].sort((a,b)=>b.score-a.score);
+}
+/* решение: один ход, выбор из нескольких или «не понял» */
+function vxDecide(g,alts){
+  const r=vxRank(g,alts);
+  if(!r.length||r[0].score<4) return {kind:'none'};
+  const close=r.filter(x=>x.score>=r[0].score-0.75).slice(0,3);
+  if(close.length===1) return {kind:'one', move:r[0].m};
+  return {kind:'choose', moves:close.map(x=>x.m)};
+}
+function vxCommand(text){ const x=vxNorm(text); const c=VX_CMD.find(([,re])=>re.test(x)); return c?c[0]:''; }
+
+/* ---------- распознавание на самом телефоне (Chrome 139+): работает без интернета ----------
+   SpeechRecognition.available() спрашиваем только по кнопке в настройках: в части сборок Chromium вызов
+   роняет вкладку, поэтому при запуске страницы его не трогаем. */
+const VLOCAL={state:'', checked:false};   // '' — не поддерживается; available | downloadable | downloading | unavailable
+function vxSR(){ return window.SpeechRecognition||window.webkitSpeechRecognition; }
+function vxLang(){ return VL==='en'?'en-US':'ru-RU'; }
+function vxLocalCheck(){
+  const SR=vxSR();
+  if(!SR||typeof SR.available!=='function'){ VLOCAL.state=''; VLOCAL.checked=true; return Promise.resolve(''); }
+  return Promise.resolve(SR.available({langs:[vxLang()],processLocally:true})).then(st=>{ VLOCAL.state=String(st||''); VLOCAL.checked=true; return VLOCAL.state; })
+    .catch(()=>{ VLOCAL.state=''; VLOCAL.checked=true; return ''; });
+}
+function vxLocalInstall(){
+  const SR=vxSR(); if(!SR||typeof SR.install!=='function') return Promise.resolve(false);
+  VLOCAL.state='downloading';
+  return Promise.resolve(SR.install({langs:[vxLang()],processLocally:true})).then(ok=>vxLocalCheck().then(()=>!!ok)).catch(()=>vxLocalCheck().then(()=>false));
+}
+// слова, которые распознавателю стоит ждать (подсказка там, где браузер это умеет)
+const VX_PHRASES={ru:['конь','слон','ладья','ферзь','король','пешка','бьёт','рокировка','длинная рокировка','а','бэ','цэ','дэ','е','эф','жэ','аш','один','два','три','четыре','пять','шесть','семь','восемь','повтори','позиция','сдаюсь'],
+  en:['knight','bishop','rook','queen','king','pawn','takes','castles','a','b','c','d','e','f','g','h','one','two','three','four','five','six','seven','eight','repeat','position','resign']};
+/* настройка распознавателя: на телефоне без сети — локально, если язык скачан; подсказки слов */
+function vxSetup(rec){
+  if(VLOCAL.state==='available'&&(navigator.onLine===false||S.settings.voiceLocal)) try{ rec.processLocally=true; }catch(e){ /* старый браузер */ }
+  if(typeof window.SpeechRecognitionPhrase==='function') try{ rec.phrases=VX_PHRASES[VL==='en'?'en':'ru'].map(p=>new SpeechRecognitionPhrase(p,2)); }catch(e){ /* подсказки не поддерживаются */ }
+}
 'use strict';
 /* ============================== базовое ============================== */
 const FILES = 'abcdefgh';
@@ -4648,7 +4981,7 @@ const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 /* ============================== состояние ============================== */
 const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle','cat','storm'];
 const DEFAULTS = {
-  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false},
+  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, voiceLocal:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false},
   best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
   acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false,
   prating:800, pzCount:0, pz:{}, review:[], storm:{}
@@ -5189,6 +5522,19 @@ function builtinMove(fen,depth,noise){
   for(const m of ms){ g.move(m); const v=-negamax(g,depth-1,-Infinity,Infinity,1)+(Math.random()*2-1)*noise; g.undo(); if(v>bv){bv=v;best=m;} }
   return best;
 }
+/* тот же перебор в отдельном потоке (public/builtin.js): экран не замирает, пока движок думает */
+const Builtin={ w:null, seq:0, wait:Object.create(null), broken:false,
+  move(fen,depth,noise){
+    if(!this.broken&&!this.w){ try{ this.w=new Worker('/builtin.js'); this.w.onmessage=e=>{ const d=e.data||{}; const f=this.wait[d.id]; if(f){ delete this.wait[d.id]; f(d.move||null); } }; this.w.onerror=()=>{ this.broken=true; this.w=null; const ws=this.wait; this.wait=Object.create(null); for(const k in ws) ws[k](undefined); }; }catch(e){ this.broken=true; this.w=null; } }
+    if(!this.w) return Promise.resolve(builtinMove(fen,depth,noise));
+    const id=++this.seq;
+    return new Promise(res=>{
+      const to=setTimeout(()=>{ if(this.wait[id]){ delete this.wait[id]; res(builtinMove(fen,Math.min(depth,2),noise)); } },20000);
+      this.wait[id]=m=>{ clearTimeout(to); res(m===undefined?builtinMove(fen,Math.min(depth,2),noise):m); };
+      this.w.postMessage({id,fen,depth,noise});
+    });
+  }
+};
 /* ============================== Stockfish ============================== */
 /* Свой сервер (public/stockfish, GPL-3): WebAssembly там, где он есть, иначе asm.js. Офлайн — из кэша сервис-воркера. */
 function wasmOk(){ try{ return typeof WebAssembly==='object'&&WebAssembly.validate(Uint8Array.of(0,0x61,0x73,0x6d,1,0,0,0)); }catch(e){ return false; } }
@@ -5246,11 +5592,10 @@ async function engineMove(g,lvl){
     for(let i=0;i<30&&!Engine.ready&&!Engine.failed;i++) await new Promise(r=>setTimeout(r,200));
     const uci=await Engine.best(fen,L.skill,L.ms);
     if(uci&&uci!=='(none)') return {from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'};
-    await new Promise(r=>setTimeout(r,30));
-    const m=builtinMove(fen,L.fb,10); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
+    const m=await Builtin.move(fen,L.fb,10); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
   }
-  await new Promise(r=>setTimeout(r,350));
-  const m=builtinMove(fen,L.depth,L.noise); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
+  const [m]=await Promise.all([Builtin.move(fen,L.depth,L.noise),new Promise(r=>setTimeout(r,350))]);
+  return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
 }
 /* ============================== «Партия в уме» ============================== */
 function buildLine(plies){
@@ -5367,7 +5712,10 @@ function bindMoveInput(o){
     if(!o.canMove()) return;
     const g=o.g();
     let x=fromVoice?raw:normalizeTyped(raw);
-    if(!fromVoice && !matchMove(g,x).length && /[a-zа-яё]{2,}|\s/i.test(raw)){ const sp=parseSpoken(raw); if(sp) x=sp; }
+    if(!fromVoice && !matchMove(g,x).length && /[a-zа-яё]{2,}|\s/i.test(raw)){
+      const sp=parseSpoken(raw); if(sp&&matchMove(g,sp).length) x=sp;
+      else { const d=vxDecide(g,[raw]); if(d.kind==='one'){ doMove(d.move); return; } if(sp) x=sp; }
+    }
     if(!x){ o.setStatus(t('Не понял ход. Пример: Кf3, e4, exd5, 0-0')); return; }
     const ms=matchMove(g,x);
     if(ms.length===1){ doMove(ms[0]); return; }
@@ -5397,23 +5745,59 @@ function bindMoveInput(o){
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&inp.value.trim()) submit(inp.value); });
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){ $('#mic').style.display='none'; inp.placeholder=t('Ход текстом или микрофоном клавиатуры: «конь эф три»'); }
+  let handsFree=false, alive=true;
+  /* ход по всем вариантам распознавателя (src/voice.js): один — делаем, несколько похожих — спрашиваем */
+  function voiceAlts(alts){
+    const heard=alts[0]||'';
+    const cmd=o.onCommand&&vxCommand(heard);
+    if(cmd){ if(cmd==='stop') setHandsFree(false); else o.onCommand(cmd); return; }
+    if(!o.canMove()) return;
+    const d=vxDecide(o.g(),alts);
+    if(d.kind==='one'){ inp.value=nota(d.move.san); doMove(d.move); return; }
+    if(d.kind==='choose'){
+      o.setStatus(t('Услышал: «{a}». Какой ход?',{a:heard}));
+      $('#choices').innerHTML=d.moves.map((m,i)=>`<button class="btn" data-vi="${i}">${nota(m.san)}</button>`).join('');
+      $('#choices').querySelectorAll('button').forEach(b=>{ b.onclick=()=>doMove(d.moves[+b.dataset.vi]); });
+      speak(tv('Какой ход?')+' '+d.moves.map(m=>sanSpeech(m.san)).join(', '),true);
+      return;
+    }
+    o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:heard}));
+    if(handsFree) speak(tv('Не понял, повтори'),true);
+  }
+  function listen(){
+    if(!SR||recOn||!alive) return;
+    rec=new SR(); rec.lang=VL==='en'?'en-US':'ru-RU'; rec.interimResults=false; rec.maxAlternatives=8; rec.continuous=false; vxSetup(rec);
+    rec.onstart=()=>{recOn=true;$('#mic')&&$('#mic').classList.add('on'); if(!handsFree) o.setStatus(t('Слушаю… Скажи, например: «конь эф три»'));};
+    rec.onend=()=>{ recOn=false; const m=$('#mic'); if(m) m.classList.toggle('on',handsFree); if(handsFree&&alive) relisten(); };
+    rec.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){ setHandsFree(false); o.setStatus(t('Нет доступа к микрофону — разреши в настройках браузера')); }
+      else if(e.error==='network'||e.error==='language-not-supported'){ setHandsFree(false); o.setStatus(VLOCAL.state==='downloadable'?t('Без интернета голос заработает, если скачать его в Настройках → «Голос без интернета».'):t('Распознавание голоса в этом браузере работает только с интернетом. Без сети вводи ходы кнопками или текстом.')); }
+      else if(e.error==='no-speech'||e.error==='aborted'){ if(!handsFree) o.setStatus(t('Не расслышал, попробуй ещё раз')); }
+      else o.setStatus(t('Не расслышал, попробуй ещё раз'));
+    };
+    rec.onresult=e=>voiceAlts([...e.results[0]].map(a=>a.transcript));
+    try{ rec.start(); }catch(e){ recOn=false; o.setStatus(t('Микрофон недоступен')); }
+  }
+  // в режиме «без рук» слушаем снова, когда приложение договорило (иначе распознаватель слышит сам себя)
+  function relisten(){
+    if(!handsFree||!alive) return;
+    if(window.speechSynthesis&&speechSynthesis.speaking){ setTimeout(relisten,250); return; }
+    setTimeout(()=>{ if(handsFree&&alive&&!recOn) listen(); },250);
+  }
+  function setHandsFree(onOff){
+    handsFree=!!onOff&&!!SR; const b=$('#hf'); if(b) b.classList.toggle('on',handsFree);
+    const m=$('#mic'); if(m) m.classList.toggle('on',handsFree);
+    if(handsFree){ o.setStatus(t('Режим «без рук»: говори ход или команду — «повтори», «позиция», «ходы», «подсмотреть», «сдаюсь», «стоп».')); relisten(); }
+    else { try{ rec&&rec.abort(); }catch(e){ /* уже остановлен */ } }
+  }
   on('mic','click',()=>{
     if(!SR) return;
+    if(handsFree){ setHandsFree(false); return; }
     if(recOn){ try{rec.stop()}catch(e){ /* уже остановлен */ } return; }
-    rec=new SR(); rec.lang=VL==='en'?'en-US':'ru-RU'; rec.interimResults=false; rec.maxAlternatives=5;
-    rec.onstart=()=>{recOn=true;$('#mic').classList.add('on');o.setStatus(t('Слушаю… Скажи, например: «конь эф три»'));};
-    rec.onend=()=>{recOn=false;const m=$('#mic'); if(m) m.classList.remove('on');};
-    rec.onerror=e=>{ o.setStatus(e.error==='not-allowed'?t('Нет доступа к микрофону — разреши в настройках браузера'):t('Не расслышал, попробуй ещё раз')); };
-    rec.onresult=e=>{
-      const alts=[...e.results[0]].map(a=>a.transcript);
-      for(const a of alts){ const p=parseSpoken(a); if(p&&matchMove(o.g(),p).length){ inp.value=nota(p.replace(/^([a-h][1-8])([a-h][1-8])$/,'$1-$2')); submit(p,true); return; } }
-      const p=parseSpoken(alts[0]||'');
-      if(p){ inp.value=p; submit(p,true); } else o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:alts[0]||''}));
-    };
-    try{ rec.start(); }catch(e){ o.setStatus(t('Микрофон недоступен')); }
+    listen();
   });
-  cleanups.push(()=>{ try{rec&&rec.abort()}catch(e){ /* уже закрыт */ } });
-  return {submit, kpReset};
+  cleanups.push(()=>{ alive=false; handsFree=false; try{rec&&rec.abort()}catch(e){ /* уже закрыт */ } });
+  return {submit, kpReset, setHandsFree, handsFree:()=>handsFree, hasVoice:!!SR};
 }
 
 /* ============================== слепые задачи: мат в 1 ============================== */
@@ -5586,7 +5970,8 @@ function startGame(resume){
       <button class="btn sm" id="ask">❓ ${t('Проверь меня')}</button>
       <button class="btn sm" id="rep">🔁 ${t('Повторить ход')}</button>
       <button class="btn sm" id="vis">${t('Вид')}: <span id="vn"></span></button>
-      <button class="btn sm bad" id="resign" style="grid-column:span 2">${t('Сдаться')}</button>
+      <button class="btn sm" id="hf">🎙 ${t('Без рук')}</button>
+      <button class="btn sm bad" id="resign">${t('Сдаться')}</button>
     </div></div></div>`,'wide');
   on('back','click',()=>{ persist(); if(!over&&g.history().length) toast(t('Партия сохранена — продолжишь с главной')); home(); });
   cleanups.push(()=>{ alive=false; });
@@ -5618,10 +6003,10 @@ function startGame(resume){
     busy=true; setStatus(t('Соперник думает…'));
     const m=await engineMove(g,lvl); if(over||!alive) return;
     let mv=m&&g.move(m);
-    if(!mv){ const b=builtinMove(g.fen(),2,20); mv=b&&g.move(b); } // запоздалый ответ Stockfish от прошлой позиции
+    if(!mv){ const b=await Builtin.move(g.fen(),2,20); if(over||!alive) return; mv=b&&g.move({from:b.from,to:b.to,promotion:b.promotion||'q'}); } // запоздалый ответ Stockfish от прошлой позиции
     busy=false;
     if(!mv){ setStatus(t('Ошибка движка — сделай ход ещё раз или начни новую партию')); return; }
-    persist(); render(); speak(sanSpeech(mv.san));
+    persist(); render(); speak(sanSpeech(mv.san),input.handsFree());
     if(!checkEnd()) setStatus(g.in_check()?t('Вам шах! Ваш ход'):t('Ваш ход'));
   }
   const input=bindMoveInput({
@@ -5638,8 +6023,17 @@ function startGame(resume){
       if(!res) return;
       persist(); render();
       if(!checkEnd()) engineTurn();
+    },
+    onCommand:cmd=>{
+      if(cmd==='repeat'){ const lo=lastOpp(); speak(lo?sanSpeech(lo.san):tv('Соперник ещё не ходил'),true); }
+      else if(cmd==='position') speak(tv('Белые')+': '+pieceListSpeech(g,'w')+'. '+tv('Чёрные')+': '+pieceListSpeech(g,'b'),true);
+      else if(cmd==='moves'){ const h=g.history(); speak(h.length?h.slice(-6).map(sanSpeech).join(', '):tv('Ходов пока нет'),true); }
+      else if(cmd==='peek') $('#peek').click();
+      else if(cmd==='resign'){ if(!over){ input.setHandsFree(false); finishGame('lost',t('Вы сдались')); } }
     }
   });
+  if(!input.hasVoice) $('#hf').style.display='none';
+  on('hf','click',()=>input.setHandsFree(!input.handsFree()));
   on('peek','click',()=>{
     if(over) return; peeks++; info(); persist();
     const ov=overlay(`<div class="muted">${t('Подсмотр')} · ${peeks}</div>${boardHTML({get:getterFromGame(g),flip:me==='b'})}<div class="muted small">${t('Запоминай, через 3 секунды скроется')}</div>`);
@@ -5731,14 +6125,26 @@ function settingsScreen(){
       <label class="sw">${t('Озвучивать ходы соперника')}<input type="checkbox" id="s_voice" ${st.voice?'checked':''}></label>
       <label class="sw">${t('Озвучивать задания упражнений')}<input type="checkbox" id="s_vd" ${st.voiceDrills?'checked':''}></label>
       <button class="btn sm" id="s_test">🔊 ${t('Проверить голос')}</button>
+      <div class="field" id="vloc" style="margin-top:10px"></div>
     </div>
     <h3>${t('Прогресс на другом устройстве')}</h3>
     <div class="card"><p class="muted small">${t('Прогресс хранится только в этом браузере. Сохрани файл и открой его на телефоне или компьютере.')}</p>
       <div class="row"><button class="btn sm wide" id="s_exp">⬇ ${t('Сохранить файл')}</button><button class="btn sm wide" id="s_imp">⬆ ${t('Загрузить файл')}</button></div>
       <input type="file" id="s_file" accept="application/json,.json" hidden></div>
+    ${pwaSettingsHTML()}
     <div class="card"><button class="btn sm ghost wide danger" id="s_reset">${t('Сбросить прогресс')}</button></div>
     <p class="muted small center">${t('Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.')} <a href="/delete-data#${LANG}">${t('Как удалить данные')}</a></p></div>`);
-  bindBack();
+  bindBack(); pwaBindSettings();
+  const vloc=()=>{ const el=$('#vloc'); if(!el) return; const st0=VLOCAL.state;
+    el.innerHTML=`<div class="fl">${t('Голос без интернета')}</div>`+(st0==='available'?`<label class="sw">${t('Распознавать ходы на телефоне, даже когда есть сеть')}<input type="checkbox" id="s_vloc" ${st.voiceLocal?'checked':''}></label><div class="muted small">✅ ${t('Голос скачан: без сети ходы распознаются на самом телефоне.')}</div>`
+      :st0==='downloadable'?`<button class="btn sm wide" id="s_vdl">⬇ ${t('Скачать голос для работы без интернета')}</button>`
+      :st0==='downloading'?`<div class="muted small">⏳ ${t('Скачиваю голос…')}</div>`
+      :VLOCAL.checked?`<div class="muted small">${t('В этом браузере голос распознаётся только с интернетом. Без сети ходы вводятся кнопками и текстом — всё остальное работает.')}</div>`
+      :`<button class="btn sm wide" id="s_vchk">🎙 ${t('Проверить, можно ли голос без интернета')}</button>`);
+    on('s_vloc','change',e=>{ st.voiceLocal=e.target.checked; save(); });
+    on('s_vdl','click',()=>{ vxLocalInstall().then(ok=>{ toast(ok?t('Голос скачан — работает без интернета'):t('Не получилось скачать голос. Попробуй позже по Wi-Fi.')); vloc(); }); vloc(); }); };
+  on('vloc','click',e=>{ if(e.target&&e.target.id==='s_vchk'){ vxLocalCheck().then(vloc); } });
+  vloc();
   const segBind=(id,fn)=>$$(`#${id} button`).forEach(b=>{ b.onclick=()=>{ fn(b.dataset.v); }; });
   segBind('s_lang',v=>{ st.lang=v; save(); applyLang(); settingsScreen(); });
   segBind('s_vl',v=>{ st.voiceLang=v; save(); applyLang(); settingsScreen(); });
@@ -5824,6 +6230,7 @@ function home(){
   screen(`<header class="hdr"><img class="logo" src="/icon.svg" alt="" width="40" height="40"><div class="brand"><h1 class="wm">${t('Вслепую')}</h1><div class="wm-sub">${t('Тренажёр шахмат без доски')}</div></div><div class="spacer"></div>
       <select id="lang" class="langsel" aria-label="${t('Язык интерфейса')}">${LANGS.map(([k,x])=>`<option value="${k}" ${k===LANG?'selected':''}>${k.toUpperCase()}</option>`).join('')}</select>
       <button class="icon" id="help" aria-label="${t('Как тренироваться')}" title="${t('Как тренироваться')}">${ico('help')}</button><button class="icon" id="prog" aria-label="${t('Прогресс')}" title="${t('Прогресс')}">${ico('chart')}</button><button class="icon" id="set" aria-label="${t('Настройки')}" title="${t('Настройки')}">${ico('gear')}</button></header>
+    ${pwaBarHTML()}
     <div class="homegrid"><div class="hcol">
     ${hero}
     <h3>${t('Задачи')}</h3>
@@ -5844,6 +6251,7 @@ function home(){
   on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen);
   on('start1','click',startCoords); on('startg','click',gameSetup);
   on('resume','click',()=>startGame(S.cur));
+  pwaBindBar();
 }
 
 /* экспорт для тестов */
@@ -5852,9 +6260,7 @@ tgInit();
 applyLang();
 if(!openFromLink()) home();
 hit('open'); if(TG.on) hit('tg');
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
-  window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{ /* офлайн-режим необязателен */ }); });
-}
+pwaInit();
 
 </script>
 </body>

@@ -23,7 +23,7 @@ const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 /* ============================== состояние ============================== */
 const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle','cat','storm'];
 const DEFAULTS = {
-  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false},
+  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, voiceLocal:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false},
   best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
   acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false,
   prating:800, pzCount:0, pz:{}, review:[], storm:{}
@@ -564,6 +564,19 @@ function builtinMove(fen,depth,noise){
   for(const m of ms){ g.move(m); const v=-negamax(g,depth-1,-Infinity,Infinity,1)+(Math.random()*2-1)*noise; g.undo(); if(v>bv){bv=v;best=m;} }
   return best;
 }
+/* тот же перебор в отдельном потоке (public/builtin.js): экран не замирает, пока движок думает */
+const Builtin={ w:null, seq:0, wait:Object.create(null), broken:false,
+  move(fen,depth,noise){
+    if(!this.broken&&!this.w){ try{ this.w=new Worker('/builtin.js'); this.w.onmessage=e=>{ const d=e.data||{}; const f=this.wait[d.id]; if(f){ delete this.wait[d.id]; f(d.move||null); } }; this.w.onerror=()=>{ this.broken=true; this.w=null; const ws=this.wait; this.wait=Object.create(null); for(const k in ws) ws[k](undefined); }; }catch(e){ this.broken=true; this.w=null; } }
+    if(!this.w) return Promise.resolve(builtinMove(fen,depth,noise));
+    const id=++this.seq;
+    return new Promise(res=>{
+      const to=setTimeout(()=>{ if(this.wait[id]){ delete this.wait[id]; res(builtinMove(fen,Math.min(depth,2),noise)); } },20000);
+      this.wait[id]=m=>{ clearTimeout(to); res(m===undefined?builtinMove(fen,Math.min(depth,2),noise):m); };
+      this.w.postMessage({id,fen,depth,noise});
+    });
+  }
+};
 /* ============================== Stockfish ============================== */
 /* Свой сервер (public/stockfish, GPL-3): WebAssembly там, где он есть, иначе asm.js. Офлайн — из кэша сервис-воркера. */
 function wasmOk(){ try{ return typeof WebAssembly==='object'&&WebAssembly.validate(Uint8Array.of(0,0x61,0x73,0x6d,1,0,0,0)); }catch(e){ return false; } }
@@ -621,11 +634,10 @@ async function engineMove(g,lvl){
     for(let i=0;i<30&&!Engine.ready&&!Engine.failed;i++) await new Promise(r=>setTimeout(r,200));
     const uci=await Engine.best(fen,L.skill,L.ms);
     if(uci&&uci!=='(none)') return {from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'};
-    await new Promise(r=>setTimeout(r,30));
-    const m=builtinMove(fen,L.fb,10); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
+    const m=await Builtin.move(fen,L.fb,10); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
   }
-  await new Promise(r=>setTimeout(r,350));
-  const m=builtinMove(fen,L.depth,L.noise); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
+  const [m]=await Promise.all([Builtin.move(fen,L.depth,L.noise),new Promise(r=>setTimeout(r,350))]);
+  return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
 }
 /* ============================== «Партия в уме» ============================== */
 function buildLine(plies){
@@ -742,7 +754,10 @@ function bindMoveInput(o){
     if(!o.canMove()) return;
     const g=o.g();
     let x=fromVoice?raw:normalizeTyped(raw);
-    if(!fromVoice && !matchMove(g,x).length && /[a-zа-яё]{2,}|\s/i.test(raw)){ const sp=parseSpoken(raw); if(sp) x=sp; }
+    if(!fromVoice && !matchMove(g,x).length && /[a-zа-яё]{2,}|\s/i.test(raw)){
+      const sp=parseSpoken(raw); if(sp&&matchMove(g,sp).length) x=sp;
+      else { const d=vxDecide(g,[raw]); if(d.kind==='one'){ doMove(d.move); return; } if(sp) x=sp; }
+    }
     if(!x){ o.setStatus(t('Не понял ход. Пример: Кf3, e4, exd5, 0-0')); return; }
     const ms=matchMove(g,x);
     if(ms.length===1){ doMove(ms[0]); return; }
@@ -772,23 +787,59 @@ function bindMoveInput(o){
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&inp.value.trim()) submit(inp.value); });
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){ $('#mic').style.display='none'; inp.placeholder=t('Ход текстом или микрофоном клавиатуры: «конь эф три»'); }
+  let handsFree=false, alive=true;
+  /* ход по всем вариантам распознавателя (src/voice.js): один — делаем, несколько похожих — спрашиваем */
+  function voiceAlts(alts){
+    const heard=alts[0]||'';
+    const cmd=o.onCommand&&vxCommand(heard);
+    if(cmd){ if(cmd==='stop') setHandsFree(false); else o.onCommand(cmd); return; }
+    if(!o.canMove()) return;
+    const d=vxDecide(o.g(),alts);
+    if(d.kind==='one'){ inp.value=nota(d.move.san); doMove(d.move); return; }
+    if(d.kind==='choose'){
+      o.setStatus(t('Услышал: «{a}». Какой ход?',{a:heard}));
+      $('#choices').innerHTML=d.moves.map((m,i)=>`<button class="btn" data-vi="${i}">${nota(m.san)}</button>`).join('');
+      $('#choices').querySelectorAll('button').forEach(b=>{ b.onclick=()=>doMove(d.moves[+b.dataset.vi]); });
+      speak(tv('Какой ход?')+' '+d.moves.map(m=>sanSpeech(m.san)).join(', '),true);
+      return;
+    }
+    o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:heard}));
+    if(handsFree) speak(tv('Не понял, повтори'),true);
+  }
+  function listen(){
+    if(!SR||recOn||!alive) return;
+    rec=new SR(); rec.lang=VL==='en'?'en-US':'ru-RU'; rec.interimResults=false; rec.maxAlternatives=8; rec.continuous=false; vxSetup(rec);
+    rec.onstart=()=>{recOn=true;$('#mic')&&$('#mic').classList.add('on'); if(!handsFree) o.setStatus(t('Слушаю… Скажи, например: «конь эф три»'));};
+    rec.onend=()=>{ recOn=false; const m=$('#mic'); if(m) m.classList.toggle('on',handsFree); if(handsFree&&alive) relisten(); };
+    rec.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){ setHandsFree(false); o.setStatus(t('Нет доступа к микрофону — разреши в настройках браузера')); }
+      else if(e.error==='network'||e.error==='language-not-supported'){ setHandsFree(false); o.setStatus(VLOCAL.state==='downloadable'?t('Без интернета голос заработает, если скачать его в Настройках → «Голос без интернета».'):t('Распознавание голоса в этом браузере работает только с интернетом. Без сети вводи ходы кнопками или текстом.')); }
+      else if(e.error==='no-speech'||e.error==='aborted'){ if(!handsFree) o.setStatus(t('Не расслышал, попробуй ещё раз')); }
+      else o.setStatus(t('Не расслышал, попробуй ещё раз'));
+    };
+    rec.onresult=e=>voiceAlts([...e.results[0]].map(a=>a.transcript));
+    try{ rec.start(); }catch(e){ recOn=false; o.setStatus(t('Микрофон недоступен')); }
+  }
+  // в режиме «без рук» слушаем снова, когда приложение договорило (иначе распознаватель слышит сам себя)
+  function relisten(){
+    if(!handsFree||!alive) return;
+    if(window.speechSynthesis&&speechSynthesis.speaking){ setTimeout(relisten,250); return; }
+    setTimeout(()=>{ if(handsFree&&alive&&!recOn) listen(); },250);
+  }
+  function setHandsFree(onOff){
+    handsFree=!!onOff&&!!SR; const b=$('#hf'); if(b) b.classList.toggle('on',handsFree);
+    const m=$('#mic'); if(m) m.classList.toggle('on',handsFree);
+    if(handsFree){ o.setStatus(t('Режим «без рук»: говори ход или команду — «повтори», «позиция», «ходы», «подсмотреть», «сдаюсь», «стоп».')); relisten(); }
+    else { try{ rec&&rec.abort(); }catch(e){ /* уже остановлен */ } }
+  }
   on('mic','click',()=>{
     if(!SR) return;
+    if(handsFree){ setHandsFree(false); return; }
     if(recOn){ try{rec.stop()}catch(e){ /* уже остановлен */ } return; }
-    rec=new SR(); rec.lang=VL==='en'?'en-US':'ru-RU'; rec.interimResults=false; rec.maxAlternatives=5;
-    rec.onstart=()=>{recOn=true;$('#mic').classList.add('on');o.setStatus(t('Слушаю… Скажи, например: «конь эф три»'));};
-    rec.onend=()=>{recOn=false;const m=$('#mic'); if(m) m.classList.remove('on');};
-    rec.onerror=e=>{ o.setStatus(e.error==='not-allowed'?t('Нет доступа к микрофону — разреши в настройках браузера'):t('Не расслышал, попробуй ещё раз')); };
-    rec.onresult=e=>{
-      const alts=[...e.results[0]].map(a=>a.transcript);
-      for(const a of alts){ const p=parseSpoken(a); if(p&&matchMove(o.g(),p).length){ inp.value=nota(p.replace(/^([a-h][1-8])([a-h][1-8])$/,'$1-$2')); submit(p,true); return; } }
-      const p=parseSpoken(alts[0]||'');
-      if(p){ inp.value=p; submit(p,true); } else o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:alts[0]||''}));
-    };
-    try{ rec.start(); }catch(e){ o.setStatus(t('Микрофон недоступен')); }
+    listen();
   });
-  cleanups.push(()=>{ try{rec&&rec.abort()}catch(e){ /* уже закрыт */ } });
-  return {submit, kpReset};
+  cleanups.push(()=>{ alive=false; handsFree=false; try{rec&&rec.abort()}catch(e){ /* уже закрыт */ } });
+  return {submit, kpReset, setHandsFree, handsFree:()=>handsFree, hasVoice:!!SR};
 }
 
 /* ============================== слепые задачи: мат в 1 ============================== */
@@ -961,7 +1012,8 @@ function startGame(resume){
       <button class="btn sm" id="ask">❓ ${t('Проверь меня')}</button>
       <button class="btn sm" id="rep">🔁 ${t('Повторить ход')}</button>
       <button class="btn sm" id="vis">${t('Вид')}: <span id="vn"></span></button>
-      <button class="btn sm bad" id="resign" style="grid-column:span 2">${t('Сдаться')}</button>
+      <button class="btn sm" id="hf">🎙 ${t('Без рук')}</button>
+      <button class="btn sm bad" id="resign">${t('Сдаться')}</button>
     </div></div></div>`,'wide');
   on('back','click',()=>{ persist(); if(!over&&g.history().length) toast(t('Партия сохранена — продолжишь с главной')); home(); });
   cleanups.push(()=>{ alive=false; });
@@ -993,10 +1045,10 @@ function startGame(resume){
     busy=true; setStatus(t('Соперник думает…'));
     const m=await engineMove(g,lvl); if(over||!alive) return;
     let mv=m&&g.move(m);
-    if(!mv){ const b=builtinMove(g.fen(),2,20); mv=b&&g.move(b); } // запоздалый ответ Stockfish от прошлой позиции
+    if(!mv){ const b=await Builtin.move(g.fen(),2,20); if(over||!alive) return; mv=b&&g.move({from:b.from,to:b.to,promotion:b.promotion||'q'}); } // запоздалый ответ Stockfish от прошлой позиции
     busy=false;
     if(!mv){ setStatus(t('Ошибка движка — сделай ход ещё раз или начни новую партию')); return; }
-    persist(); render(); speak(sanSpeech(mv.san));
+    persist(); render(); speak(sanSpeech(mv.san),input.handsFree());
     if(!checkEnd()) setStatus(g.in_check()?t('Вам шах! Ваш ход'):t('Ваш ход'));
   }
   const input=bindMoveInput({
@@ -1013,8 +1065,17 @@ function startGame(resume){
       if(!res) return;
       persist(); render();
       if(!checkEnd()) engineTurn();
+    },
+    onCommand:cmd=>{
+      if(cmd==='repeat'){ const lo=lastOpp(); speak(lo?sanSpeech(lo.san):tv('Соперник ещё не ходил'),true); }
+      else if(cmd==='position') speak(tv('Белые')+': '+pieceListSpeech(g,'w')+'. '+tv('Чёрные')+': '+pieceListSpeech(g,'b'),true);
+      else if(cmd==='moves'){ const h=g.history(); speak(h.length?h.slice(-6).map(sanSpeech).join(', '):tv('Ходов пока нет'),true); }
+      else if(cmd==='peek') $('#peek').click();
+      else if(cmd==='resign'){ if(!over){ input.setHandsFree(false); finishGame('lost',t('Вы сдались')); } }
     }
   });
+  if(!input.hasVoice) $('#hf').style.display='none';
+  on('hf','click',()=>input.setHandsFree(!input.handsFree()));
   on('peek','click',()=>{
     if(over) return; peeks++; info(); persist();
     const ov=overlay(`<div class="muted">${t('Подсмотр')} · ${peeks}</div>${boardHTML({get:getterFromGame(g),flip:me==='b'})}<div class="muted small">${t('Запоминай, через 3 секунды скроется')}</div>`);
@@ -1106,14 +1167,26 @@ function settingsScreen(){
       <label class="sw">${t('Озвучивать ходы соперника')}<input type="checkbox" id="s_voice" ${st.voice?'checked':''}></label>
       <label class="sw">${t('Озвучивать задания упражнений')}<input type="checkbox" id="s_vd" ${st.voiceDrills?'checked':''}></label>
       <button class="btn sm" id="s_test">🔊 ${t('Проверить голос')}</button>
+      <div class="field" id="vloc" style="margin-top:10px"></div>
     </div>
     <h3>${t('Прогресс на другом устройстве')}</h3>
     <div class="card"><p class="muted small">${t('Прогресс хранится только в этом браузере. Сохрани файл и открой его на телефоне или компьютере.')}</p>
       <div class="row"><button class="btn sm wide" id="s_exp">⬇ ${t('Сохранить файл')}</button><button class="btn sm wide" id="s_imp">⬆ ${t('Загрузить файл')}</button></div>
       <input type="file" id="s_file" accept="application/json,.json" hidden></div>
+    ${pwaSettingsHTML()}
     <div class="card"><button class="btn sm ghost wide danger" id="s_reset">${t('Сбросить прогресс')}</button></div>
     <p class="muted small center">${t('Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.')} <a href="/delete-data#${LANG}">${t('Как удалить данные')}</a></p></div>`);
-  bindBack();
+  bindBack(); pwaBindSettings();
+  const vloc=()=>{ const el=$('#vloc'); if(!el) return; const st0=VLOCAL.state;
+    el.innerHTML=`<div class="fl">${t('Голос без интернета')}</div>`+(st0==='available'?`<label class="sw">${t('Распознавать ходы на телефоне, даже когда есть сеть')}<input type="checkbox" id="s_vloc" ${st.voiceLocal?'checked':''}></label><div class="muted small">✅ ${t('Голос скачан: без сети ходы распознаются на самом телефоне.')}</div>`
+      :st0==='downloadable'?`<button class="btn sm wide" id="s_vdl">⬇ ${t('Скачать голос для работы без интернета')}</button>`
+      :st0==='downloading'?`<div class="muted small">⏳ ${t('Скачиваю голос…')}</div>`
+      :VLOCAL.checked?`<div class="muted small">${t('В этом браузере голос распознаётся только с интернетом. Без сети ходы вводятся кнопками и текстом — всё остальное работает.')}</div>`
+      :`<button class="btn sm wide" id="s_vchk">🎙 ${t('Проверить, можно ли голос без интернета')}</button>`);
+    on('s_vloc','change',e=>{ st.voiceLocal=e.target.checked; save(); });
+    on('s_vdl','click',()=>{ vxLocalInstall().then(ok=>{ toast(ok?t('Голос скачан — работает без интернета'):t('Не получилось скачать голос. Попробуй позже по Wi-Fi.')); vloc(); }); vloc(); }); };
+  on('vloc','click',e=>{ if(e.target&&e.target.id==='s_vchk'){ vxLocalCheck().then(vloc); } });
+  vloc();
   const segBind=(id,fn)=>$$(`#${id} button`).forEach(b=>{ b.onclick=()=>{ fn(b.dataset.v); }; });
   segBind('s_lang',v=>{ st.lang=v; save(); applyLang(); settingsScreen(); });
   segBind('s_vl',v=>{ st.voiceLang=v; save(); applyLang(); settingsScreen(); });
@@ -1199,6 +1272,7 @@ function home(){
   screen(`<header class="hdr"><img class="logo" src="/icon.svg" alt="" width="40" height="40"><div class="brand"><h1 class="wm">${t('Вслепую')}</h1><div class="wm-sub">${t('Тренажёр шахмат без доски')}</div></div><div class="spacer"></div>
       <select id="lang" class="langsel" aria-label="${t('Язык интерфейса')}">${LANGS.map(([k,x])=>`<option value="${k}" ${k===LANG?'selected':''}>${k.toUpperCase()}</option>`).join('')}</select>
       <button class="icon" id="help" aria-label="${t('Как тренироваться')}" title="${t('Как тренироваться')}">${ico('help')}</button><button class="icon" id="prog" aria-label="${t('Прогресс')}" title="${t('Прогресс')}">${ico('chart')}</button><button class="icon" id="set" aria-label="${t('Настройки')}" title="${t('Настройки')}">${ico('gear')}</button></header>
+    ${pwaBarHTML()}
     <div class="homegrid"><div class="hcol">
     ${hero}
     <h3>${t('Задачи')}</h3>
@@ -1219,6 +1293,7 @@ function home(){
   on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen);
   on('start1','click',startCoords); on('startg','click',gameSetup);
   on('resume','click',()=>startGame(S.cur));
+  pwaBindBar();
 }
 
 /* экспорт для тестов */
@@ -1227,6 +1302,4 @@ tgInit();
 applyLang();
 if(!openFromLink()) home();
 hit('open'); if(TG.on) hit('tg');
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
-  window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{ /* офлайн-режим необязателен */ }); });
-}
+pwaInit();

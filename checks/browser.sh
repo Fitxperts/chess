@@ -8,3 +8,4 @@ if ! node -e "require('playwright')" 2>/dev/null; then
 fi
 timeout 300 node tests/browser/e2e.cjs
 timeout 300 node tests/browser/catalog.cjs
+timeout 300 node tests/browser/offline.cjs

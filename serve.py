@@ -43,6 +43,7 @@ STATIC = {
     '/og.png': ('public/og.png', 'image/png', 'public, max-age=86400'),
     '/robots.txt': ('public/robots.txt', 'text/plain; charset=utf-8', 'public, max-age=3600'),
     '/delete-data': ('public/delete-data.html', 'text/html; charset=utf-8', 'no-cache'),
+    '/builtin.js': ('public/builtin.js', 'text/javascript; charset=utf-8', 'no-cache'),   # встроенный движок в потоке
     # Stockfish 10 (GPL-3, исходник — public/stockfish/SOURCE.txt): свой сервер вместо CDN
     '/stockfish/stockfish.js': ('public/stockfish/stockfish.js', 'text/javascript; charset=utf-8', SF_CACHE),
     '/stockfish/stockfish.wasm.js': ('public/stockfish/stockfish.wasm.js', 'text/javascript; charset=utf-8', SF_CACHE),
@@ -50,6 +51,9 @@ STATIC = {
     '/stockfish/Copying.txt': ('public/stockfish/Copying.txt', 'text/plain; charset=utf-8', 'public, max-age=86400'),
     '/stockfish/SOURCE.txt': ('public/stockfish/SOURCE.txt', 'text/plain; charset=utf-8', 'public, max-age=86400'),
 }
+# Скриншоты для окна установки (manifest.screenshots; tools/render_screens.cjs)
+for _f in ('home', 'game', 'topics', 'wide'):
+    STATIC[f'/screens/{_f}.png'] = (f'public/screens/{_f}.png', 'image/png', 'public, max-age=86400')
 # Шрифты Onest и Unbounded (SIL OFL 1.1, public/fonts/OFL-*.txt)
 for _f in ('onest-cyrillic', 'onest-latin', 'onest-latin-ext', 'unbounded-cyrillic', 'unbounded-latin'):
     STATIC[f'/fonts/{_f}-wght-normal.woff2'] = (f'public/fonts/{_f}-wght-normal.woff2', 'font/woff2', 'public, max-age=2592000')
@@ -64,8 +68,8 @@ GZIP_TYPES = ('text/', 'application/manifest+json', 'application/json', 'image/s
 
 FRAME_ANCESTORS = 'https://web.telegram.org'
 
-EVENTS = frozenset({'open', 'color', 'diag', 'knight', 'attack', 'coords', 'memory', 'mental', 'puzzle', 'game', 'cat', 'storm', 'tg'})
-DRILLS = EVENTS - {'open', 'game', 'tg'}
+EVENTS = frozenset({'open', 'color', 'diag', 'knight', 'attack', 'coords', 'memory', 'mental', 'puzzle', 'game', 'cat', 'storm', 'tg', 'install'})
+DRILLS = EVENTS - {'open', 'game', 'tg', 'install'}
 UID_RE = re.compile(r'[A-Za-z0-9_-]{8,40}')
 DAY_RE = re.compile(r'\d{4}-\d\d-\d\d')
 MAX_BODY = 512

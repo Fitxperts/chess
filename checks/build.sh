@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-cp -r src lib build.py "$tmp/"
+cp -r src lib public build.py "$tmp/"
 python3 -I "$tmp/build.py" >/dev/null
-if ! cmp -s "$tmp/index.html" index.html; then
-  echo "  index.html устарел: запусти python3 build.py и закоммить"; exit 1
+if ! cmp -s "$tmp/index.html" index.html || ! cmp -s "$tmp/public/sw.js" public/sw.js; then
+  echo "  index.html или версия кэша в public/sw.js устарели: запусти python3 build.py и закоммить"; exit 1
 fi
