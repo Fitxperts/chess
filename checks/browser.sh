@@ -10,3 +10,4 @@ timeout 300 node tests/browser/e2e.cjs
 timeout 300 node tests/browser/catalog.cjs
 timeout 300 node tests/browser/pwa.cjs
 timeout 300 node tests/browser/analysis.cjs
+timeout 200 node tests/browser/guards.cjs

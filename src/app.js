@@ -172,7 +172,7 @@ const doneToday = key => ((S.log[today()]||{})[key]||0);
 let timers=[], cleanups=[];
 function later(fn,ms){ const id=setTimeout(fn,ms); timers.push(id); return id; }
 function every(fn,ms){ const id=setInterval(fn,ms); timers.push(id); return id; }
-function resetScreen(){
+function resetScreen(){ dragReset();
   timers.forEach(x=>{clearTimeout(x);clearInterval(x);}); timers=[];
   cleanups.forEach(f=>{try{f()}catch(e){ /* экран уже закрыт */ }}); cleanups=[];
   try{ speechSynthesis.cancel(); }catch(e){ /* нет синтеза речи */ }
@@ -732,7 +732,7 @@ function bindMoveInput(o){
   const inp=$('#inp'); let kp={piece:'',file:'',rank:''}; let rec=null, recOn=false;
   function kpReset(){ kp={piece:'',file:'',rank:''}; $$('#kp .sel').forEach(x=>x.classList.remove('sel')); }
   function kpShow(){ inp.value=nota(kp.piece+kp.file+kp.rank); }
-  function doMove(mv){ $('#choices').innerHTML=''; inp.value=''; kpReset(); o.onMove(mv); }
+  function doMove(mv){ if(!o.canMove()) return; $('#choices').innerHTML=''; inp.value=''; kpReset(); o.onMove(mv); }
   function submit(raw,fromVoice){
     if(!o.canMove()) return;
     const g=o.g();
@@ -775,6 +775,7 @@ function bindMoveInput(o){
     rec.onend=()=>{recOn=false;const m=$('#mic'); if(m) m.classList.remove('on');};
     rec.onerror=e=>{ o.setStatus(e.error==='not-allowed'?t('Нет доступа к микрофону — разреши в настройках браузера'):t('Не расслышал, попробуй ещё раз')); };
     rec.onresult=e=>{
+      if(!o.canMove()) return;   // услышали не в свой ход — ходить за соперника нельзя
       const alts=[...e.results[0]].map(a=>a.transcript).filter(Boolean);
       const r=voicePick(o.g(),alts);
       if(r.move){ inp.value=nota(r.move.san); doMove(r.move); return; }
@@ -785,7 +786,7 @@ function bindMoveInput(o){
         return;
       }
       const p=parseSpoken(alts[0]||'');
-      if(p&&!matchMove(o.g(),p).length){ inp.value=nota(p); o.onError(nota(p)); } else o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:alts[0]||''}));
+      if((r.illegal||p)&&!(p&&matchMove(o.g(),p).length)&&p){ inp.value=nota(p); o.onError(nota(p)); } else o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:alts[0]||''}));
     };
     try{ rec.start(); }catch(e){ o.setStatus(t('Микрофон недоступен')); }
   });
@@ -1002,6 +1003,7 @@ function startGame(resume){
     else if(mode==='empty'&&!p) setStatus(t('На {s} нет твоей фигуры.',{s}));
   }
   function userMove(mv){
+    if(busy||over||g.turn()!==me) return;
     const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
     if(!res) return;
     sel=null; Sound.move(res); persist(); render();
@@ -1265,3 +1267,8 @@ applyLang();
 if(!openFromLink()) home();
 hit('open'); if(TG.on) hit('tg');
 applyLook(); dragInit(); pwaInit();
+/* приложение и открытая вкладка делят одно хранилище: берём чужие изменения, чтобы не затереть прогресс */
+function syncState(){ let raw=null; try{ raw=localStorage.getItem('vslepuyu_v1'); }catch(e){ raw=null; } if(raw&&raw!==JSON.stringify(S)){ S=loadState(); applyLook(); } }
+window.addEventListener('storage',e=>{ if(e.key==='vslepuyu_v1') syncState(); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') syncState(); });
+

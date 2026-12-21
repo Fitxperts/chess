@@ -1,19 +1,25 @@
 /* Доска анализа: ходы за любую сторону, шкала оценки, 3 лучшие линии Stockfish, расстановка позиции, загрузка PGN и FEN,
    разбор партии с отметками ошибок. Движок — свой отдельный поток (не тот, что играет), работает без сети. */
 const START_FEN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const Analyzer={ worker:null, ready:false, failed:false, asm:false, busy:false, job:null, next:null, onstate:null,
+const Analyzer={ worker:null, ready:false, failed:false, asm:false, busy:false, crashes:0, dog:0, job:null, next:null, onstate:null,
   init(){
     if(this.worker||this.failed) return;
     const url=(!this.asm&&wasmOk())?'/stockfish/stockfish.wasm.js':'/stockfish/stockfish.js';
-    let w; const bad=()=>{ if(this.ready||this.worker!==w) return; try{ w&&w.terminate(); }catch(e){ /* уже остановлен */ } this.worker=null;
+    let w; const bad=()=>{ if(this.worker!==w) return; if(this.ready){ this.crash(); return; } try{ w&&w.terminate(); }catch(e){ /* уже остановлен */ } this.worker=null;
       if(!this.asm&&url.endsWith('wasm.js')){ this.asm=true; this.init(); } else { this.failed=true; this.onstate&&this.onstate(); } };
     try{ w=this.worker=new Worker(url); }catch(e){ this.worker=w=null; bad(); return; }
     w.onmessage=e=>this.line(String(e.data)); w.onerror=bad; w.postMessage('uci'); w.postMessage('setoption name MultiPV value 3'); w.postMessage('isready');
-    setTimeout(bad,url.endsWith('wasm.js')?9000:16000);
+    setTimeout(()=>{ if(!this.ready) bad(); },url.endsWith('wasm.js')?9000:16000);
+  },
+  /* движок упал или замолчал: один раз поднимаем заново с той же позицией, потом честно говорим «не работает» */
+  crash(){
+    clearTimeout(this.dog); const j=this.live; try{ this.worker&&this.worker.terminate(); }catch(e){ /* уже остановлен */ }
+    this.worker=null; this.ready=this.busy=false; this.job=null; this.next=null;
+    if(this.crashes++<1){ if(j) j.lines=[]; this.next=j; this.init(); } else { this.failed=true; this.onstate&&this.onstate(); }
   },
   line(x){
     if(x==='readyok'){ if(!this.ready){ this.ready=true; this.onstate&&this.onstate(); this.pump(); } return; }
-    if(x.startsWith('bestmove')){ this.busy=false; const j=this.job; this.job=null; if(j&&j===this.live&&j.done) j.done(j.lines); this.pump(); return; }
+    if(x.startsWith('bestmove')){ clearTimeout(this.dog); this.busy=false; const j=this.job; this.job=null; if(j&&j===this.live&&j.done) j.done(j.lines); this.pump(); return; }
     const j=this.job; if(!j||j!==this.live) return;
     const m=/ depth (\d+).* multipv (\d+) score (cp|mate) (-?\d+).* pv (.+)$/.exec(x); if(!m||/ (lower|upper)bound /.test(x)) return;
     const sgn=j.fen.split(' ')[1]==='w'?1:-1;
@@ -22,8 +28,8 @@ const Analyzer={ worker:null, ready:false, failed:false, asm:false, busy:false, 
   },
   /* считать позицию; прежний расчёт прерывается. ms — сколько думать */
   go(fen,ms,tick,done){ this.live=this.next={fen,ms,tick,done,lines:[]}; if(this.busy) this.worker.postMessage('stop'); else this.pump(); },
-  pump(){ if(!this.ready||this.busy||!this.next) return; const j=this.next; this.next=null; this.job=j; this.busy=true; this.worker.postMessage('position fen '+j.fen); this.worker.postMessage('go movetime '+j.ms); },
-  quit(){ this.live=this.next=this.job=null; this.onstate=null; if(this.worker) try{ this.worker.terminate(); }catch(e){ /* уже остановлен */ } this.worker=null; this.ready=this.busy=false; this.failed=false; }
+  pump(){ if(!this.ready||this.busy||!this.next) return; const j=this.next; this.next=null; this.job=j; this.busy=true; this.worker.postMessage('position fen '+j.fen); this.worker.postMessage('go movetime '+j.ms); clearTimeout(this.dog); this.dog=setTimeout(()=>this.crash(),j.ms+10000); },
+  quit(){ clearTimeout(this.dog); this.crashes=0; this.live=this.next=this.job=null; this.onstate=null; if(this.worker) try{ this.worker.terminate(); }catch(e){ /* уже остановлен */ } this.worker=null; this.ready=this.busy=false; this.failed=false; }
 };
 /* оценка в «сантипешках» за белых для сравнения и шкалы; мат — большое число */
 function anCp(l){ return l.mate!==null?(l.mate>0||Object.is(l.mate,0)?10000-Math.abs(l.mate)*10:-10000+Math.abs(l.mate)*10):l.cp; }
@@ -42,7 +48,7 @@ function anFenError(fen){
 }
 function analysisScreen(o){
   o=o||{};
-  let fens=[o.fen||START_FEN], moves=[], marks=[], pos=0, flip=!!o.flip, sel=null, lines=[], reviewing=false, alive=true;
+  let fens=[o.fen||START_FEN], moves=[], marks=[], pos=0, flip=!!o.flip, sel=null, lines=[], reviewing=false, alive=true, run=0;
   const back=o.back||home;
   function load(fen,ucis){ const g=new Chess(fen); fens=[fen]; moves=[]; marks=[]; for(const m of ucis){ const r=typeof m==='string'&&!/^[a-h][1-8][a-h][1-8]/.test(m)?g.move(m,{sloppy:true}):uciMove(g,typeof m==='string'?m:m.from+m.to+(m.promotion||'')); if(!r) break; moves.push(r); fens.push(g.fen()); } }
   if(o.moves) load(fens[0],o.moves);
@@ -64,8 +70,11 @@ function analysisScreen(o){
     if(Analyzer.failed){ $('#adep').textContent=''; $('#alines').innerHTML=`<p class="muted">${t('Движок не запустился в этом браузере. Ходить и смотреть партии можно без него.')}</p>`; return; }
     if(!lines[0]){ $('#adep').textContent=Analyzer.ready?t('думает…'):t('загружается…'); $('#alines').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
     $('#adep').textContent=t('глубина {n}',{n:lines[0].depth}); bar(anCp(lines[0]),anText(lines[0]));
-    $('#alines').innerHTML=lines.filter(Boolean).map((l,i)=>`<button class="aline" data-i="${i}"><b class="${anCp(l)<0?'neg':''}">${anText(l)}</b><span>${esc(anLineSans(fens[pos],l.pv,8))}</span></button>`).join('');
-    $$('.aline').forEach(b=>{ b.onclick=()=>{ const l=lines[+b.dataset.i]; if(l) play(l.pv[0]); }; });
+    // кнопки линий не пересоздаём, пока движок думает, — иначе касание терялось бы; ход берём тот, что был виден при нажатии
+    const ls=lines.filter(Boolean); let bs=$$('.aline');
+    if(bs.length!==ls.length){ $('#alines').innerHTML=ls.map(()=>'<button class="aline"><b></b><span></span></button>').join(''); bs=$$('.aline');
+      bs.forEach(b=>{ b.onpointerdown=()=>{ b.dataset.p=b.dataset.m; }; b.onclick=()=>{ const u=b.dataset.p||b.dataset.m; delete b.dataset.p; play(u); }; }); }
+    ls.forEach((l,i)=>{ const b=bs[i]; b.dataset.m=l.pv[0]; b.firstChild.className=anCp(l)<0?'neg':''; b.firstChild.textContent=anText(l); b.lastChild.textContent=anLineSans(fens[pos],l.pv,8); });
   }
   function think(){
     lines=[]; drawLines(); if(cur().game_over()||Analyzer.failed) return; const at=fens[pos];
@@ -101,24 +110,26 @@ function analysisScreen(o){
   }
   /* разбор партии: короткий расчёт каждой позиции, потом отметки ошибок */
   function review(){
-    reviewing=true; const ev=[]; drawMoves(); const btn=$('#arev'); btn.hidden=false; btn.disabled=true;
-    const step=i=>{ if(!alive) return; if(i>=fens.length){ finish(); return; }
+    reviewing=true; const ev=[], my=++run; drawMoves(); const btn=$('#arev'); btn.hidden=false; btn.disabled=true;
+    const step=i=>{ if(!alive||my!==run) return; if(i>=fens.length){ finish(); return; }
       btn.textContent=t('Разбираю: {a} из {n}',{a:i,n:moves.length}); const g=new Chess(fens[i]);
       if(g.game_over()){ ev[i]=g.in_checkmate()?(g.turn()==='w'?-10000:10000):0; step(i+1); return; }
-      Analyzer.go(fens[i],260,null,ls=>{ ev[i]=ls[0]?anCp(ls[0]):(ev[i-1]||0); step(i+1); }); };
+      // медленный телефон или только что поднятый движок за 0,26 с считает слишком мелко — такой ход пересчитываем дольше
+      const look=ms=>Analyzer.go(fens[i],ms,null,ls=>{ if(!alive||my!==run) return; const l=ls[0]; if(ms<1000&&(!l||(l.depth<10&&l.mate===null))){ look(1500); return; } ev[i]=l?anCp(l):(ev[i-1]||0); step(i+1); }); look(260); };
     const finish=()=>{ reviewing=false; btn.disabled=false; btn.textContent=t('Разобрать партию'); marks=moves.map((m,k)=>anMark(ev[k],ev[k+1],m.color==='w'));
       const n=x=>marks.filter(y=>y===x).length; toast(t('Зевков {a}, ошибок {b}, неточностей {c}',{a:n('??'),b:n('?'),c:n('?!')})); const f=marks.findIndex(x=>x==='??'||x==='?'); if(f>=0) pos=f+1; all(); };
     step(0);
   }
+  function stopReview(){ if(!reviewing) return; run++; reviewing=false; const b=$('#arev'); if(b){ b.disabled=false; b.textContent=t('Разобрать партию'); } }
   function loadDialog(){
     const ov=overlay(`<div class="card dlg wide"><h3>${t('Загрузить партию')}</h3><p class="muted small">${t('Вставь запись партии (PGN) с chess.com или lichess.org или позицию (FEN).')}</p><textarea class="pgn" id="apt" aria-label="PGN / FEN"></textarea><input type="file" id="apf" accept=".pgn,.txt,text/plain" hidden><div class="row"><button class="btn sm wide" data-f>${t('Выбрать файл')}</button></div><p class="small bad" id="ape"></p><div class="row"><button class="btn primary wide" data-y>${t('Открыть')}</button><button class="btn wide" data-n>${t('Отмена')}</button></div></div>`);
     const q=s=>ov.querySelector(s); q('[data-n]').onclick=()=>ov.remove(); q('[data-f]').onclick=()=>q('#apf').click();
     q('#apf').onchange=e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>1e6){ q('#ape').textContent=t('Файл слишком большой'); return; } const rd=new FileReader(); rd.onload=()=>{ q('#apt').value=String(rd.result); }; rd.readAsText(f); };
     q('[data-y]').onclick=()=>{ const x=q('#apt').value.trim(); if(!x) return;
-      if(/^[1-8pnbrqkPNBRQK]+(\/[1-8pnbrqkPNBRQK]+){7}/.test(x)){ const p=x.split(/\s+/); const fen=[p[0],p[1]||'w',p[2]||'-',p[3]||'-',p[4]||'0',p[5]||'1'].join(' '); const er=anFenError(fen); if(er){ q('#ape').textContent=er; return; } ov.remove(); load(fen,[]); pos=0; all(); return; }
+      if(/^[1-8pnbrqkPNBRQK]+(\/[1-8pnbrqkPNBRQK]+){7}/.test(x)){ const p=x.split(/\s+/); const fen=[p[0],p[1]||'w',p[2]||'-',p[3]||'-',p[4]||'0',p[5]||'1'].join(' '); const er=anFenError(fen); if(er){ q('#ape').textContent=er; return; } ov.remove(); stopReview(); load(fen,[]); pos=0; all(); return; }
       const one=x.split(/\n\s*\n(?=\[Event )/)[0], g=new Chess();   // в файле несколько партий — берём первую
       if(!g.load_pgn(one.replace(/\r/g,''),{sloppy:true})||!g.history().length){ q('#ape').textContent=t('Не получилось прочитать партию. Проверь запись.'); return; }
-      const h=g.header(); ov.remove(); load(h.SetUp==='1'&&h.FEN?h.FEN:START_FEN,g.history()); pos=0; all(); };
+      const h=g.header(); ov.remove(); stopReview(); load(h.SetUp==='1'&&h.FEN?h.FEN:START_FEN,g.history()); pos=0; all(); };
   }
   on('back','click',back); on('a0','click',()=>goTo(0)); on('a1','click',()=>goTo(pos-1)); on('a2','click',()=>goTo(pos+1)); on('a3','click',()=>goTo(moves.length));
   on('aflip','click',()=>{ flip=!flip; drawBoard(); $('#evb').classList.toggle('flip',flip); }); on('agear','click',e=>boardMenu(e.currentTarget,drawBoard));
@@ -126,7 +137,7 @@ function analysisScreen(o){
   on('acopy','click',async()=>{ const g=new Chess(fens[0]); moves.forEach(m=>g.move(m)); const x=moves.length?g.pgn():fens[pos]; try{ await navigator.clipboard.writeText(x); toast(moves.length?t('PGN скопирован'):t('Позиция скопирована')); }catch(e){ toast(t('Браузер не дал скопировать')); } });
   const key=e=>{ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$('.overlay')) return; const k={ArrowLeft:()=>goTo(pos-1),ArrowRight:()=>goTo(pos+1),Home:()=>goTo(0),End:()=>goTo(moves.length)}[e.key]; if(k){ e.preventDefault(); k(); } };
   document.addEventListener('keydown',key); cleanups.push(()=>{ alive=false; document.removeEventListener('keydown',key); Analyzer.quit(); });
-  Analyzer.onstate=()=>{ if(alive) drawLines(); }; Analyzer.init(); bar(0,'0.0'); all();
+  Analyzer.onstate=()=>{ if(!alive) return; if(Analyzer.failed&&reviewing){ stopReview(); drawMoves(); } drawLines(); }; Analyzer.init(); bar(0,'0.0'); all();
   window.__vs.an={fens:()=>fens,pos:()=>pos,marks:()=>marks,lines:()=>lines,reviewing:()=>reviewing};
 }
 /* расстановка позиции */

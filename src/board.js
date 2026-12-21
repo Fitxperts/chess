@@ -37,10 +37,12 @@ function boardMenu(anchor,onChange,extra){
   document.addEventListener('pointerdown',close,true); document.addEventListener('keydown',close,true); cleanups.push(off);
 }
 /* перетаскивание: работает поверх обычных касаний — берём фигуру (касание поля «откуда»), отпускаем (касание поля «куда») */
+let dragReset=()=>{};
 function dragInit(){
   let d=null;
+  dragReset=()=>{ d=null; document.querySelectorAll('.dragghost').forEach(x=>x.remove()); };
   const end=e=>{
-    if(!d) return; const x=d; d=null;
+    if(!d||e.pointerId!==d.id) return; const x=d; d=null;
     if(x.ghost){ x.ghost.remove(); if(x.src) x.src.classList.remove('drag'); }
     if(!x.moved||e.type==='pointercancel') return;
     const el=document.elementFromPoint(e.clientX,e.clientY), to=el&&el.closest('.board.click .sq');
@@ -50,12 +52,12 @@ function dragInit(){
     a=q(target); if(a) a.click();
   };
   document.addEventListener('pointerdown',e=>{
-    if(e.button) return; const pc=e.target.closest&&e.target.closest('.board.click .pc'); if(!pc) return;
+    if(d||e.button||!e.isPrimary) return; const pc=e.target.closest&&e.target.closest('.board.click .pc'); if(!pc) return;
     const sq=pc.closest('.sq'), b=pc.closest('.board'); if(!b.id) return;
-    d={sq:sq.dataset.sq,board:b.id,x:e.clientX,y:e.clientY,moved:false,html:pc.outerHTML,size:sq.offsetWidth};
+    d={id:e.pointerId,sq:sq.dataset.sq,board:b.id,x:e.clientX,y:e.clientY,moved:false,html:pc.outerHTML,size:sq.offsetWidth};
   });
   document.addEventListener('pointermove',e=>{
-    if(!d) return;
+    if(!d||e.pointerId!==d.id) return;
     if(!d.moved){ if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6) return; d.moved=true;
       const g=document.createElement('div'); g.className='dragghost'; g.innerHTML=d.html; g.style.width=g.style.height=d.size*1.15+'px'; document.body.appendChild(g); d.ghost=g;
       d.src=document.querySelector(`#${d.board} .sq[data-sq="${d.sq}"]`); if(d.src) d.src.classList.add('drag'); }

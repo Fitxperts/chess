@@ -135,6 +135,8 @@ async function waitUp(url) {
       // неоднозначное — не угадываем, а даём выбрать
       const amb = V.voicePick(new Chess('4k3/8/8/8/8/8/4K3/R6R w - - 0 1'), ['ладья дэ один']);
       if (!(amb.choices && amb.choices.length === 2) ) out.push('две ладьи на d1: ждали выбор из двух, получили ' + JSON.stringify(amb.move ? amb.move.san : amb));
+      // невозможный ход: сами другой не делаем (раньше «е4» превращалось в Кe4)
+      for (const say of ['е4', 'пешка е4']) { const r = V.voicePick(new Chess('4k3/8/8/8/8/2N5/8/4K3 w - - 0 1'), [say]); if (r.move) out.push(`«${say}» пешкой нельзя, а сделан ${r.move.san}`); }
       const none = V.voicePick(new Chess(pos.start), ['привет как дела']);
       if (!none.none) out.push('посторонняя фраза не должна становиться ходом');
       const bad = V.voicePick(new Chess(pos.start), ['конь эф шесть']);

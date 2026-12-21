@@ -32,24 +32,33 @@ function voiceScore(m,h){
 function voicePick(g,alts){
   const legal=g.moves({verbose:true});
   if(!legal.length) return {none:true};
-  for(const a of alts){
+  const exact=[];
+  for(let i=0;i<alts.length;i++){ const a=alts[i], hit=m=>{ if(i===0) return true; if(!exact.some(x=>x.from===m.from&&x.to===m.to)) exact.push(m); return false; };
     if(/рокир|castl|коротк|длинн|ноль|нуль/.test(String(a).toLowerCase())){
       const long=/длин|больш|long|queen|ферзев|(ноль|нуль)\D*(ноль|нуль)\D*(ноль|нуль)/.test(String(a).toLowerCase());
-      const c=legal.filter(m=>m.flags.includes(long?'q':'k')); if(c.length===1) return {move:c[0]};
+      const c=legal.filter(m=>m.flags.includes(long?'q':'k')); if(c.length===1&&hit(c[0])) return {move:c[0]};
     }
-    const p=parseSpoken(a); if(p){ const ms=matchMove(g,p); if(ms.length===1) return {move:ms[0]}; }
+    const p=parseSpoken(a); if(p){ const ms=matchMove(g,p); if(ms.length===1&&hit(ms[0])) return {move:ms[0]}; }
     const raw=String(a).trim();
     for(const v of [raw, raw.charAt(0)+raw.slice(1).toLowerCase(), raw.toLowerCase()]){
       const typed=normalizeTyped(v); if(!typed||typed.length>7) continue;
-      const ms=matchMove(g,typed); if(ms.length===1) return {move:ms[0]};
+      const ms=matchMove(g,typed); if(ms.length===1&&hit(ms[0])) return {move:ms[0]};
     }
   }
+  // первый вариант — полный ход, но так ходить нельзя: сами другой ход не делаем, максимум предлагаем кнопкой
+  const said=parseSpoken(alts[0]||''), first=voiceTokens(alts[0]||'');
+  const odd=(first.x.match(/[a-zа-я]{3,}/g)||[]).some(w=>!SP_FILE[w]&&!SP_NUM[w]&&!VOICE_TAKE.test(w));   // есть слово, которое не разобрали («лодья»)
+  const clear=said&&(first.piece||(odd?'':'p'))===(/^[KQRBN]/.test(said)?said[0].toLowerCase():'p');
+  if(clear&&first.squares.length&&!matchMove(g,said).length) return exact.length?{choices:exact.slice(0,4)}:{none:true,illegal:true};
+  if(exact.length===1) return {move:exact[0]};
+  if(exact.length>1) return {choices:exact.slice(0,4)};
   const total=new Map();
   alts.forEach((a,i)=>{ const h=voiceTokens(a); const w=i===0?1:0.7;
     for(const m of legal){ if(m.promotion&&m.promotion!=='q') continue; const k=m.from+m.to; total.set(k,Math.max(total.get(k)||-99,voiceScore(m,h)*w)); } });
   const ranked=legal.filter(m=>!m.promotion||m.promotion==='q').map(m=>({m,s:total.get(m.from+m.to)})).sort((a,b)=>b.s-a.s);
   if(!ranked.length||ranked[0].s<3) return {none:true};
   const top=ranked[0].s;
-  if(top>=6&&(ranked.length===1||top-ranked[1].s>=2)) return {move:ranked[0].m};
+  const named=m=>alts.some(a=>{ const h=voiceTokens(a); return h.piece?h.piece===m.piece:m.piece==='p'; });   // фигура названа (или это пешка)
+  if(top>=6&&named(ranked[0].m)&&(ranked.length===1||top-ranked[1].s>=2)) return {move:ranked[0].m};
   return {choices:ranked.filter(r=>r.s>=Math.max(3,top-3)).slice(0,4).map(r=>r.m)};
 }

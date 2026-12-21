@@ -46,6 +46,12 @@ const PGN = '[Event "t"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
       ok(/Не получилось/.test(await page.textContent('#ape')), `${name}: на чужой текст — понятное объяснение`);
       await page.fill('#apt', PGN); await page.click('.overlay [data-y]'); await page.waitForTimeout(200);
       ok(await page.locator('#aml .m').count() === 7, `${name}: партия из PGN загружена, 7 полуходов`);
+      // во время разбора загрузили другую партию — разбор отменяется, экран живой
+      await page.click('#arev'); await page.waitForTimeout(150); await page.click('#apgn'); await page.fill('#apt', PGN); await page.click('.overlay [data-y]'); await page.waitForTimeout(200);
+      ok(!(await page.evaluate(() => window.__vs.an.reviewing())) && !(await page.locator('#arev').isDisabled()), `${name}: загрузка партии во время разбора его отменяет`);
+      // движок замолчал и упал — поднимается сам
+      await page.evaluate(() => window.__vs.Analyzer.crash()); await page.click('#a2'); await page.waitForSelector('.aline', { timeout: 20000 }).catch(() => {});
+      ok(await page.locator('.aline').count() === 3, `${name}: после сбоя движок поднялся сам`); await page.click('#a0');
       await page.click('#arev'); await page.waitForFunction(() => !window.__vs.an.reviewing(), null, { timeout: 40000 }).catch(() => {});
       const marks = await page.evaluate(() => window.__vs.an.marks());
       ok(marks[5] === '??' && marks[0] === '' && marks[6] === '', `${name}: разбор нашёл зевок 3…Кf6?? и не ругает хорошие ходы — ${JSON.stringify(marks)}`);
@@ -60,6 +66,10 @@ const PGN = '[Event "t"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
       await page.waitForFunction(() => /М1/.test((document.querySelector('#evt') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
       ok(/М1/.test(await page.textContent('#evt')), `${name}: в расставленной позиции движок видит мат в 1`);
 
+      // второй палец не оставляет «призрак» фигуры
+      const ghosts = await page.evaluate(() => { const pc = document.querySelectorAll('#ab .pc'); const ev = (el, t, id, x, p) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: id, isPrimary: p, clientX: x, clientY: x }));
+        ev(pc[0], 'pointerdown', 11, 50, true); ev(document, 'pointermove', 11, 90, true); ev(pc[1], 'pointerdown', 12, 60, false); ev(document, 'pointerup', 12, 60, false); ev(document, 'pointercancel', 11, 90, true); return document.querySelectorAll('.dragghost').length; });
+      ok(ghosts === 0, `${name}: второй палец не ломает перетаскивание`);
       // меню доски: цвет, возможные ходы
       await page.click('#agear'); await page.click('.bth.wood');
       ok(await page.evaluate(() => document.documentElement.dataset.board) === 'wood', `${name}: цвет доски меняется из меню`);

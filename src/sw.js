@@ -10,16 +10,23 @@ const EXTRA = __EXTRA__;
 const WASM = typeof WebAssembly === 'object' && typeof WebAssembly.instantiate === 'function';
 const ENGINE = WASM ? ['/stockfish/stockfish.wasm.js', '/stockfish/stockfish.wasm'] : ['/stockfish/stockfish.js'];
 const ALL = CORE.concat(EXTRA, ENGINE);
-const fresh = u => new Request(u, { cache: 'reload' });
+const fresh = u => new Request(u, { cache: 'no-cache' });   // сервер подтверждает, что файл не менялся
 
 async function fill(list) {
   const c = await caches.open(CACHE);
   let got = 0;
   await Promise.all(list.map(async u => {
     if (await c.match(u)) { got++; return; }
-    try { const r = await fetch(fresh(u)); if (r.ok) { await c.put(u, r); got++; } } catch (e) { /* нет сети — докачаем в следующий раз */ }
+    try { const r = await fetch(fresh(u)); if (r.ok) { await c.put(u, r); got++; } } catch (e) { /* нет сети — файл останется в прежнем кэше, страница докачает при запуске */ }
   }));
   return got;
+}
+/* прежний кэш стираем, только когда новый набор скачан целиком: иначе обновление при плохой сети оставило бы без движка */
+async function tidy() {
+  const s = await status();
+  if (s.cached < s.total) return s;
+  await Promise.all((await caches.keys()).filter(k => k.startsWith('vslepuyu-') && k !== CACHE).map(k => caches.delete(k)));
+  return s;
 }
 async function status() {
   const c = await caches.open(CACHE);
@@ -32,13 +39,13 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(fresh))).then(() => fill(EXTRA.concat(ENGINE))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('vslepuyu-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(tidy().then(() => self.clients.claim()));
 });
 self.addEventListener('message', e => {
   const port = e.ports && e.ports[0];
   if (!port || !e.data) return;
   if (e.data.type === 'status') e.waitUntil(status().then(s => port.postMessage(s)));
-  if (e.data.type === 'fill') e.waitUntil(fill(ALL).then(status).then(s => port.postMessage(s)));
+  if (e.data.type === 'fill') e.waitUntil(fill(ALL).then(tidy).then(s => port.postMessage(s)));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -54,6 +61,6 @@ self.addEventListener('fetch', e => {
     return fetch(req).then(r => {
       if (r.ok) { const copy = r.clone(); e.waitUntil(c.put(key, copy)); }
       return r;
-    });
+    }).catch(async err => { const old = await caches.match(key); if (old) return old; throw err; });
   })));
 });
