@@ -252,7 +252,7 @@ function catalogScreen(sec){
       return `<button class="card tcard" data-t="${tp.id}"><div class="tt">${t(tp.title)}</div><div class="meta"><span>${items.length} ${pl(items.length,'задача|задачи|задач')} · ${range}</span><div class="spacer"></div><div class="pbar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div></button>`;
     }).join('');
     $('#cards').innerHTML=cards||`<div class="card empty">${t('На этом уровне задач нет — выбери другой.')}</div>`;
-    $$('.tcard').forEach(b=>{ b.onclick=()=>b.dataset.t==='rules'?courseScreen():topicScreen(s.id,b.dataset.t); });
+    $$('.tcard').forEach(b=>{ b.onclick=()=>{ if(b.dataset.t==='rules'){ courseFromSchool=false; courseScreen(); } else topicScreen(s.id,b.dataset.t); }; });
   }).catch(()=>{ if($('#cards')) $('#cards').innerHTML=`<div class="card empty">${t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')}<button class="btn primary wide" id="retry" style="margin-top:10px">${t('Ещё раз')}</button></div>`; on('retry','click',()=>catalogScreen()); });
 }
 
@@ -340,15 +340,15 @@ function puzzlePlayer(item,ctx,nav){
     const last=idx>=item.moves.length-1;
     const ok=goalCheck?g.in_check():GOAL_OK[item.goal]?GOAL_OK[item.goal](res):(uci===exp||(last&&g.in_checkmate()));
     if(!ok){
-      g.undo(); errors++; render();
+      g.undo(); errors++; render(); Sound.play('bad');
       try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
       setStatus(t('Ход {m} не лучший. Попробуй ещё.',{m:nota(res.san)})); speak(tv('Не лучший ход'));
       return;
     }
-    lastMv=res; idx++;
+    lastMv=res; idx++; Sound.move(res);
     if(goalCheck||GOAL_OK[item.goal]||idx>=item.moves.length||g.in_checkmate()){ finish(true); return; }
     busy=true; render(); setStatus(t('Верно! Соперник отвечает…'));
-    later(()=>{ const r=uciMove(g,item.moves[idx]); idx++; lastMv=r; busy=false; render();
+    later(()=>{ const r=uciMove(g,item.moves[idx]); idx++; lastMv=r; busy=false; render(); Sound.move(r);
       if(idx>=item.moves.length){ finish(true); return; }
       setStatus(t('Соперник: {m}. Твой ход.',{m:nota(r.san)})); speak(sanSpeechIn(VL,r.san)); },550);
   }
@@ -523,7 +523,7 @@ function stormRun(pool){
     render(); setStatus(`${sideName(me)} ${t('ходят')}.`);
     if(blind) speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Последний ход: ')+sanSpeechIn(VL,lastMv.san),true);
   }
-  function miss(){ errors++; combo=0; hud(); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
+  function miss(){ errors++; combo=0; hud(); buzz('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
   function tap(s){ if(busy||over) return; const p=g.get(s);
     if(sel&&sel!==s){ const c=g.moves({verbose:true}).filter(m=>m.from===sel&&m.to===s); if(c.length){ const e=item.moves[idx]; try_({from:sel,to:s,promotion:c.length>1?((e.slice(0,4)===sel+s&&e[4])||'q'):c[0].promotion}); return; } }
     sel=p&&p.color===me?s:null; render(); }
@@ -533,8 +533,8 @@ function stormRun(pool){
     const u=r.from+r.to+(r.promotion||''); const e=item.moves[idx]; const last=idx>=item.moves.length-1;
     if(!(u===e||(last&&g.in_checkmate()))){ g.undo(); miss(); return; }
     lastMv=r; idx++;
-    if(idx>=item.moves.length||g.in_checkmate()){ tgHaptic('ok'); score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
-    busy=true; render(); later(()=>{ lastMv=uciMove(g,item.moves[idx]); idx++; busy=false; render(); if(blind) speak(sanSpeechIn(VL,lastMv.san)); },300);
+    if(idx>=item.moves.length||g.in_checkmate()){ buzz('ok'); score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
+    Sound.move(r); busy=true; render(); later(()=>{ lastMv=uciMove(g,item.moves[idx]); idx++; busy=false; render(); Sound.move(lastMv); if(blind) speak(sanSpeechIn(VL,lastMv.san)); },300);
   }
   function end(){
     if(over) return; over=true;
