@@ -60,4 +60,4 @@ def test_settings_link_and_offline_copy():
     assert 'href="/delete-data#${LANG}"' in APP
     assert '"Как удалить данные":' in I18N.split('\nen: {', 1)[1]
     assert '"Как удалить данные":' in I18N.split('\nuz: {', 1)[1]
-    assert "'/delete-data'" in (ROOT / 'public' / 'sw.js').read_text(encoding='utf-8')
+    assert '"/delete-data"' in (ROOT / 'public' / 'sw.js').read_text(encoding='utf-8')

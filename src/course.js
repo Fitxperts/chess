@@ -172,7 +172,7 @@ const solvedSt = id => pzStatus(id)===1||pzStatus(id)===2;
 
 function courseScreen(){
   screen(`<div class="col">${topBar(t('Правила шахмат'))}<p class="muted">${t('Курс для тех, кто впервые видит доску. 16 коротких уроков, в каждом — задания с проверкой.')}</p><div id="cl"><div class="card empty">${t('Загружаю задачи…')}</div></div></div>`);
-  bindBack(()=>catalogScreen('basics'));
+  bindBack(()=>{ if(courseFromSchool){ courseFromSchool=false; schoolScreen(); } else catalogScreen('basics'); });
   loadSection('basics').then(topics=>{
     const rows=COURSE.map((l,i)=>{ const it=courseItems(l.id,topics); const d=it.filter(x=>solvedSt(x.id)).length;
       return `<button class="step" data-l="${i}"><div class="num${it.length&&d===it.length?' done':''}">${i+1}</div><div class="body"><div class="t">${t(l.title)}</div></div><div class="best">${d}/${it.length}</div><span class="chev">${ico('chev')}</span></button>`; }).join('');
@@ -224,10 +224,10 @@ function tapPlayer(item,ctx,nav){
   }
   function answer(s){
     if(done) return;
-    if(s===item.target){ done=true; recordPuzzle(item,ctx.sec,ctx.tid,errors?2:1); tgHaptic('ok'); speak(tv('Верно!')); setStatus(t('Верно: {s}.',{s}));
+    if(s===item.target){ done=true; recordPuzzle(item,ctx.sec,ctx.tid,errors?2:1); buzz('ok'); speak(tv('Верно!')); setStatus(t('Верно: {s}.',{s}));
       $('#tin').style.display='none'; render();
       afterSolved(ctx,nav); return; }
-    errors++; tgHaptic('bad'); setStatus(t('Это {s}. Попробуй ещё.',{s})); speak(sqSpeech(s));
+    errors++; buzz('bad'); setStatus(t('Это {s}. Попробуй ещё.',{s})); speak(sqSpeech(s));
   }
   const submit=raw=>{ const x=(parseSpoken(raw)||normalizeTyped(raw)||'').match(/[a-h][1-8]/g); $('#tinp').value=''; if(!x){ setStatus(t('Назови поле, например d5')); return; } answer(x[x.length-1]); };
   on('tgo','click',()=>submit($('#tinp').value)); $('#tinp').addEventListener('keydown',e=>{ if(e.key==='Enter') submit(e.target.value); });
@@ -253,11 +253,11 @@ function quizPlayer(item,ctx,nav){
   if(view==='blind') read();
   $$('#qa button').forEach(b=>{ b.onclick=()=>{
     if(done) return;
-    if(b.dataset.a===item.answer){ done=true; recordPuzzle(item,ctx.sec,ctx.tid,errors?2:1); tgHaptic('ok'); b.classList.add('primary');
+    if(b.dataset.a===item.answer){ done=true; recordPuzzle(item,ctx.sec,ctx.tid,errors?2:1); buzz('ok'); b.classList.add('primary');
       const why={mate:t('Король под шахом, и уйти некуда — мат.'),stalemate:t('Шаха нет, но ходов у чёрных тоже нет — пат, ничья.'),play:t('У чёрных есть ходы — партия продолжается.')}[item.answer];
       setStatus(t('Верно!')+' '+why); speak(tv('Верно!')+' '+why);
       $('#qv').innerHTML=boardHTML({get:getterFromGame(g)});
       afterSolved(ctx,nav); return; }
-    errors++; tgHaptic('bad'); b.disabled=true; setStatus(t('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?')); speak(tv('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?'));
+    errors++; buzz('bad'); b.disabled=true; setStatus(t('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?')); speak(tv('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?'));
   }; });
 }

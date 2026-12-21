@@ -36,6 +36,8 @@ SF_CACHE = 'public, max-age=604800'  # файлы движка меняются 
 STATIC = {
     '/manifest.webmanifest': ('public/manifest.webmanifest', 'application/manifest+json', 'public, max-age=3600'),
     '/sw.js': ('public/sw.js', 'text/javascript; charset=utf-8', 'no-cache'),
+    # встроенный движок для Web Worker (собирает build.py из lib/chess.js и src/engine.js)
+    '/builtin.js': ('public/builtin.js', 'text/javascript; charset=utf-8', 'no-cache'),
     '/icon.svg': ('public/icon.svg', 'image/svg+xml', 'public, max-age=86400'),
     '/icon-192.png': ('public/icon-192.png', 'image/png', 'public, max-age=86400'),
     '/icon-512.png': ('public/icon-512.png', 'image/png', 'public, max-age=86400'),

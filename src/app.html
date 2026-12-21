@@ -153,6 +153,14 @@ button.card.step{width:100%;text-align:left;font:inherit;color:inherit}
 .resume{display:flex;align-items:center;gap:12px;justify-content:space-between;border-color:var(--accent)}
 .foot{margin-top:18px} .foot a{color:var(--accent)}
 .dlg{width:100%;max-width:400px;text-align:center} .dlg.wide{max-width:440px;text-align:left} .dlgt{font-size:18px;margin:6px 0 16px}
+.instbar{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line,rgba(255,255,255,.08));border-radius:16px;padding:10px 12px;margin:0 0 14px}
+.instbar img{border-radius:9px;flex:none}
+.instbar .ib{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}
+.instbar .ib span{color:var(--muted);font-size:13px}
+.instbar .icon{flex:none}
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;background:#2e333d;color:var(--text);padding:10px 14px;border-radius:14px;z-index:21;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:520px;margin:0 auto}
+.dlg ol{margin:8px 0 14px;padding-left:22px;line-height:1.45;text-align:left}
+.dlg ol li{margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2e333d;color:var(--text);padding:10px 16px;border-radius:12px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:90vw}
 .board.click .sq{cursor:pointer}
 .board.click .sq:hover{filter:brightness(1.08)}

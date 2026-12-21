@@ -153,6 +153,14 @@ button.card.step{width:100%;text-align:left;font:inherit;color:inherit}
 .resume{display:flex;align-items:center;gap:12px;justify-content:space-between;border-color:var(--accent)}
 .foot{margin-top:18px} .foot a{color:var(--accent)}
 .dlg{width:100%;max-width:400px;text-align:center} .dlg.wide{max-width:440px;text-align:left} .dlgt{font-size:18px;margin:6px 0 16px}
+.instbar{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line,rgba(255,255,255,.08));border-radius:16px;padding:10px 12px;margin:0 0 14px}
+.instbar img{border-radius:9px;flex:none}
+.instbar .ib{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}
+.instbar .ib span{color:var(--muted);font-size:13px}
+.instbar .icon{flex:none}
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;background:#2e333d;color:var(--text);padding:10px 14px;border-radius:14px;z-index:21;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:520px;margin:0 auto}
+.dlg ol{margin:8px 0 14px;padding-left:22px;line-height:1.45;text-align:left}
+.dlg ol li{margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2e333d;color:var(--text);padding:10px 16px;border-radius:12px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:90vw}
 .board.click .sq{cursor:pointer}
 .board.click .sq:hover{filter:brightness(1.08)}
@@ -2043,6 +2051,55 @@ if (typeof define !== 'undefined')
    Тест tests/test_i18n.py проверяет, что у каждой строки есть en и uz. */
 const I18N = {
 en: {
+"Ещё скачивается или не получилось. Проверь сеть и нажми «Скачать для работы без сети».": "Still downloading, or it failed. Check your connection and tap “Download for offline use”.",
+"6 уровней: от правил до мастера": "6 levels: from the rules to master",
+"Двойные удары, мат в два хода, простые окончания.": "Double attacks, mate in two, simple endgames.",
+"Жертвы, атака на короля, тонкие окончания и расчёт.": "Sacrifices, king attacks, subtle endgames and calculation.",
+"Задачи от 2000 Эло: длинные варианты, тихие ходы, защита.": "Puzzles from 2000 Elo: long lines, quiet moves, defence.",
+"Клубный игрок": "Club player",
+"Начинающий": "Beginner",
+"Отвлечение и завлечение, типовые маты, ладейные окончания.": "Deflection and attraction, typical mates, rook endgames.",
+"Первые взятия, мат в один ход, вилка и связка.": "First captures, mate in one, fork and pin.",
+"Правила: как ходят фигуры, шах, мат, рокировка.": "The rules: how pieces move, check, mate, castling.",
+"Сильный игрок": "Strong player",
+"Уровень {n}": "Level {n}",
+"Учёба и задачи": "Learn and solve",
+"Шесть уровней: от правил до задач мастера. Проходи по порядку или начни со своего.": "Six levels: from the rules to master puzzles. Go in order or start from your own.",
+"Школа": "School",
+"Эло до {b}": "Elo up to {b}",
+"Эло от {a}": "Elo from {a}",
+"В Chrome (Android) или Safari (iPhone) снова нажми «Установить».": "In Chrome (Android) or Safari (iPhone) tap “Install” again.",
+"В Chrome или Edge нажми значок установки в адресной строке или меню → «Установить приложение».": "In Chrome or Edge click the install icon in the address bar, or menu → “Install app”.",
+"Внутри Telegram и других приложений установка недоступна.": "Installing is not available inside Telegram and other apps.",
+"Всё скачано: тренажёр, задачи и движок работают без сети, в том числе в режиме полёта.": "Everything is downloaded: the trainer, puzzles and engine work offline, including airplane mode.",
+"Выбери «Добавить на главный экран», затем «Установить».": "Choose “Add to Home screen”, then “Install”.",
+"Выбери «На экран „Домой“» и нажми «Добавить».": "Choose “Add to Home Screen” and tap “Add”.",
+"Вышло обновление тренажёра": "A new version is ready",
+"Для работы без сети скачано {a} из {n} файлов.": "Downloaded {a} of {n} files for offline use.",
+"Звуки ходов и ответов": "Move and answer sounds",
+"Пункта «Установить» нет — открой страницу в Chrome: не каждый браузер умеет ставить приложения.": "No “Install” item? Open this page in Chrome: not every browser can install apps.",
+"Нажми «Поделиться» — квадрат со стрелкой внизу экрана.": "Tap “Share” — the square with an arrow at the bottom.",
+"Нажми меню ⋮ или ⋯ в углу и выбери «Открыть в браузере».": "Tap the ⋮ or ⋯ menu in the corner and choose “Open in browser”.",
+"Не выбирай «Создать ярлык»: это закладка со значком браузера, а не приложение.": "Do not choose “Create shortcut”: that is a bookmark with the browser badge, not an app.",
+"Не получилось скачать — проверь сеть": "Could not download — check your connection",
+"Обновить": "Update",
+"Открой меню браузера — три точки в углу.": "Open the browser menu — three dots in the corner.",
+"Открой эту страницу в Safari.": "Open this page in Safari.",
+"Открыто как приложение.": "Running as an app.",
+"Понятно": "Got it",
+"Поставь как приложение": "Install as an app",
+"Приложение и работа без сети": "App and offline use",
+"Приложение установлено — значок на главном экране": "App installed — the icon is on your home screen",
+"Проверяю, всё ли скачано для работы без сети…": "Checking that everything is downloaded for offline use…",
+"Свой значок, работает без сети": "Own icon, works offline",
+"Скачать для работы без сети": "Download for offline use",
+"Скачиваю…": "Downloading…",
+"Скрыть": "Hide",
+"Услышал: «{a}». Какой ход?": "Heard: “{a}”. Which move?",
+"Установить": "Install",
+"Установить «Вслепую»": "Install Vslepuyu",
+"Установить как приложение": "Install as an app",
+"Этот браузер не умеет работать без сети. Открой в Chrome или Safari.": "This browser cannot work offline. Open in Chrome or Safari.",
 "Вслепую — тренажёр шахмат без доски": "Vslepuyu — blindfold chess trainer",
 "Назад": "Back",
 "Отмена": "Cancel",
@@ -2672,6 +2729,55 @@ en: {
 "Назови поле голосом или напиши его.": "Say the square aloud or type it."
 },
 uz: {
+"Ещё скачивается или не получилось. Проверь сеть и нажми «Скачать для работы без сети».": "Hali yuklanmoqda yoki yuklab boʻlmadi. Internetni tekshirib, «Internetsiz ishlash uchun yuklab olish» ni bosing.",
+"6 уровней: от правил до мастера": "6 daraja: qoidalardan ustagacha",
+"Двойные удары, мат в два хода, простые окончания.": "Qoʻsh zarbalar, ikki yurishda mot, oddiy endshpillar.",
+"Жертвы, атака на короля, тонкие окончания и расчёт.": "Qurbonliklar, shohga hujum, nozik endshpillar va hisob-kitob.",
+"Задачи от 2000 Эло: длинные варианты, тихие ходы, защита.": "2000 Elo dan yuqori masalalar: uzun variantlar, sokin yurishlar, himoya.",
+"Клубный игрок": "Klub oʻyinchisi",
+"Начинающий": "Boshlovchi",
+"Отвлечение и завлечение, типовые маты, ладейные окончания.": "Chalgʻitish va jalb qilish, namunaviy motlar, rux endshpillari.",
+"Первые взятия, мат в один ход, вилка и связка.": "Birinchi urishlar, bir yurishda mot, vilka va bogʻlash.",
+"Правила: как ходят фигуры, шах, мат, рокировка.": "Qoidalar: donalar qanday yuradi, shoh, mot, rokirovka.",
+"Сильный игрок": "Kuchli oʻyinchi",
+"Уровень {n}": "{n}-daraja",
+"Учёба и задачи": "Oʻqish va masalalar",
+"Шесть уровней: от правил до задач мастера. Проходи по порядку или начни со своего.": "Olti daraja: qoidalardan usta masalalarigacha. Tartib bilan oʻting yoki oʻz darajangizdan boshlang.",
+"Школа": "Maktab",
+"Эло до {b}": "Elo {b} gacha",
+"Эло от {a}": "Elo {a} dan",
+"В Chrome (Android) или Safari (iPhone) снова нажми «Установить».": "Chrome (Android) yoki Safari (iPhone) da yana «Oʻrnatish» ni bosing.",
+"В Chrome или Edge нажми значок установки в адресной строке или меню → «Установить приложение».": "Chrome yoki Edge da manzil satridagi oʻrnatish belgisini yoki menyu → «Ilovani oʻrnatish» ni bosing.",
+"Внутри Telegram и других приложений установка недоступна.": "Telegram va boshqa ilovalar ichida oʻrnatib boʻlmaydi.",
+"Всё скачано: тренажёр, задачи и движок работают без сети, в том числе в режиме полёта.": "Hammasi yuklab olindi: trenajyor, masalalar va dvijok internetsiz, jumladan parvoz rejimida ham ishlaydi.",
+"Выбери «Добавить на главный экран», затем «Установить».": "«Bosh ekranga qoʻshish» ni, soʻng «Oʻrnatish» ni tanlang.",
+"Выбери «На экран „Домой“» и нажми «Добавить».": "«Bosh ekranga» ni tanlang va «Qoʻshish» ni bosing.",
+"Вышло обновление тренажёра": "Trenajyorning yangi versiyasi chiqdi",
+"Для работы без сети скачано {a} из {n} файлов.": "Internetsiz ishlash uchun {n} ta fayldan {a} tasi yuklab olindi.",
+"Звуки ходов и ответов": "Yurish va javob tovushlari",
+"Пункта «Установить» нет — открой страницу в Chrome: не каждый браузер умеет ставить приложения.": "«Oʻrnatish» bandi yoʻqmi? Sahifani Chrome da oching: har bir brauzer ham ilova oʻrnata olmaydi.",
+"Нажми «Поделиться» — квадрат со стрелкой внизу экрана.": "«Ulashish» ni bosing — ekran pastidagi strelkali kvadrat.",
+"Нажми меню ⋮ или ⋯ в углу и выбери «Открыть в браузере».": "Burchakdagi ⋮ yoki ⋯ menyuni bosib, «Brauzerda ochish» ni tanlang.",
+"Не выбирай «Создать ярлык»: это закладка со значком браузера, а не приложение.": "«Yorliq yaratish» ni tanlamang: bu ilova emas, brauzer belgili xatchoʻp.",
+"Не получилось скачать — проверь сеть": "Yuklab boʻlmadi — internetni tekshiring",
+"Обновить": "Yangilash",
+"Открой меню браузера — три точки в углу.": "Brauzer menyusini oching — burchakdagi uch nuqta.",
+"Открой эту страницу в Safari.": "Bu sahifani Safari da oching.",
+"Открыто как приложение.": "Ilova sifatida ochilgan.",
+"Понятно": "Tushunarli",
+"Поставь как приложение": "Ilova sifatida oʻrnating",
+"Приложение и работа без сети": "Ilova va internetsiz ishlash",
+"Приложение установлено — значок на главном экране": "Ilova oʻrnatildi — belgi bosh ekranda",
+"Проверяю, всё ли скачано для работы без сети…": "Internetsiz ishlash uchun hammasi yuklanganini tekshiryapman…",
+"Свой значок, работает без сети": "Oʻz belgisi, internetsiz ishlaydi",
+"Скачать для работы без сети": "Internetsiz ishlash uchun yuklab olish",
+"Скачиваю…": "Yuklab olyapman…",
+"Скрыть": "Yashirish",
+"Услышал: «{a}». Какой ход?": "Eshitdim: «{a}». Qaysi yurish?",
+"Установить": "Oʻrnatish",
+"Установить «Вслепую»": "«Vslepuyu» ni oʻrnatish",
+"Установить как приложение": "Ilova sifatida oʻrnatish",
+"Этот браузер не умеет работать без сети. Открой в Chrome или Safari.": "Bu brauzer internetsiz ishlay olmaydi. Chrome yoki Safari da oching.",
 "Вслепую — тренажёр шахмат без доски": "Vslepuyu — taxtasiz shaxmat trenajyori",
 "Назад": "Orqaga",
 "Отмена": "Bekor qilish",
@@ -3997,7 +4103,7 @@ function catalogScreen(sec){
       return `<button class="card tcard" data-t="${tp.id}"><div class="tt">${t(tp.title)}</div><div class="meta"><span>${items.length} ${pl(items.length,'задача|задачи|задач')} · ${range}</span><div class="spacer"></div><div class="pbar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div></button>`;
     }).join('');
     $('#cards').innerHTML=cards||`<div class="card empty">${t('На этом уровне задач нет — выбери другой.')}</div>`;
-    $$('.tcard').forEach(b=>{ b.onclick=()=>b.dataset.t==='rules'?courseScreen():topicScreen(s.id,b.dataset.t); });
+    $$('.tcard').forEach(b=>{ b.onclick=()=>{ if(b.dataset.t==='rules'){ courseFromSchool=false; courseScreen(); } else topicScreen(s.id,b.dataset.t); }; });
   }).catch(()=>{ if($('#cards')) $('#cards').innerHTML=`<div class="card empty">${t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')}<button class="btn primary wide" id="retry" style="margin-top:10px">${t('Ещё раз')}</button></div>`; on('retry','click',()=>catalogScreen()); });
 }
 
@@ -4085,15 +4191,15 @@ function puzzlePlayer(item,ctx,nav){
     const last=idx>=item.moves.length-1;
     const ok=goalCheck?g.in_check():GOAL_OK[item.goal]?GOAL_OK[item.goal](res):(uci===exp||(last&&g.in_checkmate()));
     if(!ok){
-      g.undo(); errors++; render();
+      g.undo(); errors++; render(); Sound.play('bad');
       try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
       setStatus(t('Ход {m} не лучший. Попробуй ещё.',{m:nota(res.san)})); speak(tv('Не лучший ход'));
       return;
     }
-    lastMv=res; idx++;
+    lastMv=res; idx++; Sound.move(res);
     if(goalCheck||GOAL_OK[item.goal]||idx>=item.moves.length||g.in_checkmate()){ finish(true); return; }
     busy=true; render(); setStatus(t('Верно! Соперник отвечает…'));
-    later(()=>{ const r=uciMove(g,item.moves[idx]); idx++; lastMv=r; busy=false; render();
+    later(()=>{ const r=uciMove(g,item.moves[idx]); idx++; lastMv=r; busy=false; render(); Sound.move(r);
       if(idx>=item.moves.length){ finish(true); return; }
       setStatus(t('Соперник: {m}. Твой ход.',{m:nota(r.san)})); speak(sanSpeechIn(VL,r.san)); },550);
   }
@@ -4268,7 +4374,7 @@ function stormRun(pool){
     render(); setStatus(`${sideName(me)} ${t('ходят')}.`);
     if(blind) speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Последний ход: ')+sanSpeechIn(VL,lastMv.san),true);
   }
-  function miss(){ errors++; combo=0; hud(); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
+  function miss(){ errors++; combo=0; hud(); buzz('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } if(errors>=5){ end(); return; } setStatus(t('Ошибка. Следующая задача.')); later(next,500); busy=true; }
   function tap(s){ if(busy||over) return; const p=g.get(s);
     if(sel&&sel!==s){ const c=g.moves({verbose:true}).filter(m=>m.from===sel&&m.to===s); if(c.length){ const e=item.moves[idx]; try_({from:sel,to:s,promotion:c.length>1?((e.slice(0,4)===sel+s&&e[4])||'q'):c[0].promotion}); return; } }
     sel=p&&p.color===me?s:null; render(); }
@@ -4278,8 +4384,8 @@ function stormRun(pool){
     const u=r.from+r.to+(r.promotion||''); const e=item.moves[idx]; const last=idx>=item.moves.length-1;
     if(!(u===e||(last&&g.in_checkmate()))){ g.undo(); miss(); return; }
     lastMv=r; idx++;
-    if(idx>=item.moves.length||g.in_checkmate()){ tgHaptic('ok'); score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
-    busy=true; render(); later(()=>{ lastMv=uciMove(g,item.moves[idx]); idx++; busy=false; render(); if(blind) speak(sanSpeechIn(VL,lastMv.san)); },300);
+    if(idx>=item.moves.length||g.in_checkmate()){ buzz('ok'); score++; combo++; bestCombo=Math.max(bestCombo,combo); target+=45; if(mins&&combo%5===0){ timeLeft+=5; toast('+5 '+t('сек')); } hud(); busy=true; later(next,250); return; }
+    Sound.move(r); busy=true; render(); later(()=>{ lastMv=uciMove(g,item.moves[idx]); idx++; busy=false; render(); Sound.move(lastMv); if(blind) speak(sanSpeechIn(VL,lastMv.san)); },300);
   }
   function end(){
     if(over) return; over=true;
@@ -4471,7 +4577,7 @@ const solvedSt = id => pzStatus(id)===1||pzStatus(id)===2;
 
 function courseScreen(){
   screen(`<div class="col">${topBar(t('Правила шахмат'))}<p class="muted">${t('Курс для тех, кто впервые видит доску. 16 коротких уроков, в каждом — задания с проверкой.')}</p><div id="cl"><div class="card empty">${t('Загружаю задачи…')}</div></div></div>`);
-  bindBack(()=>catalogScreen('basics'));
+  bindBack(()=>{ if(courseFromSchool){ courseFromSchool=false; schoolScreen(); } else catalogScreen('basics'); });
   loadSection('basics').then(topics=>{
     const rows=COURSE.map((l,i)=>{ const it=courseItems(l.id,topics); const d=it.filter(x=>solvedSt(x.id)).length;
       return `<button class="step" data-l="${i}"><div class="num${it.length&&d===it.length?' done':''}">${i+1}</div><div class="body"><div class="t">${t(l.title)}</div></div><div class="best">${d}/${it.length}</div><span class="chev">${ico('chev')}</span></button>`; }).join('');
@@ -4523,10 +4629,10 @@ function tapPlayer(item,ctx,nav){
   }
   function answer(s){
     if(done) return;
-    if(s===item.target){ done=true; recordPuzzle(item,ctx.sec,ctx.tid,errors?2:1); tgHaptic('ok'); speak(tv('Верно!')); setStatus(t('Верно: {s}.',{s}));
+    if(s===item.target){ done=true; recordPuzzle(item,ctx.sec,ctx.tid,errors?2:1); buzz('ok'); speak(tv('Верно!')); setStatus(t('Верно: {s}.',{s}));
       $('#tin').style.display='none'; render();
       afterSolved(ctx,nav); return; }
-    errors++; tgHaptic('bad'); setStatus(t('Это {s}. Попробуй ещё.',{s})); speak(sqSpeech(s));
+    errors++; buzz('bad'); setStatus(t('Это {s}. Попробуй ещё.',{s})); speak(sqSpeech(s));
   }
   const submit=raw=>{ const x=(parseSpoken(raw)||normalizeTyped(raw)||'').match(/[a-h][1-8]/g); $('#tinp').value=''; if(!x){ setStatus(t('Назови поле, например d5')); return; } answer(x[x.length-1]); };
   on('tgo','click',()=>submit($('#tinp').value)); $('#tinp').addEventListener('keydown',e=>{ if(e.key==='Enter') submit(e.target.value); });
@@ -4552,13 +4658,74 @@ function quizPlayer(item,ctx,nav){
   if(view==='blind') read();
   $$('#qa button').forEach(b=>{ b.onclick=()=>{
     if(done) return;
-    if(b.dataset.a===item.answer){ done=true; recordPuzzle(item,ctx.sec,ctx.tid,errors?2:1); tgHaptic('ok'); b.classList.add('primary');
+    if(b.dataset.a===item.answer){ done=true; recordPuzzle(item,ctx.sec,ctx.tid,errors?2:1); buzz('ok'); b.classList.add('primary');
       const why={mate:t('Король под шахом, и уйти некуда — мат.'),stalemate:t('Шаха нет, но ходов у чёрных тоже нет — пат, ничья.'),play:t('У чёрных есть ходы — партия продолжается.')}[item.answer];
       setStatus(t('Верно!')+' '+why); speak(tv('Верно!')+' '+why);
       $('#qv').innerHTML=boardHTML({get:getterFromGame(g)});
       afterSolved(ctx,nav); return; }
-    errors++; tgHaptic('bad'); b.disabled=true; setStatus(t('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?')); speak(tv('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?'));
+    errors++; buzz('bad'); b.disabled=true; setStatus(t('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?')); speak(tv('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?'));
   }; });
+}
+/* Школа: обучение по уровням — от правил до мастера. Уровень = уроки по темам каталога, в каждом уроке —
+   задачи своего диапазона Эло из открытой базы Lichess (те же задачи, что в «Задачах по темам», прогресс общий).
+   Уровень 1 — курс «Правила шахмат» (src/course.js). */
+const SCHOOL = [
+  {id:'s0', title:'Новичок', desc:'Правила: как ходят фигуры, шах, мат, рокировка.', course:true},
+  {id:'s1', title:'Начинающий', desc:'Первые взятия, мат в один ход, вилка и связка.', lo:0, hi:800, lessons:[
+    ['basics','hanging'],['basics','firstmate'],['basics','onemove'],['mate','m1'],['tactics','fork'],['tactics','pin'],['mate','backrank'],['endgame','promotion'],['tactics','trapped'],['mate','m2'],['openings','italian'],['strategy','crushing']]},
+  {id:'s2', title:'Любитель', desc:'Двойные удары, мат в два хода, простые окончания.', lo:800, hi:1200, lessons:[
+    ['tactics','fork'],['tactics','pin'],['tactics','skewer'],['tactics','discovered'],['tactics','doublecheck'],['mate','m2'],['mate','backrank'],['mate','smothered'],['endgame','pawn'],['endgame','rook'],['endgame','promotion'],['openings','ruylopez'],['openings','sicilian'],['strategy','advantage']]},
+  {id:'s3', title:'Клубный игрок', desc:'Отвлечение и завлечение, типовые маты, ладейные окончания.', lo:1200, hi:1600, lessons:[
+    ['tactics','deflection'],['tactics','attraction'],['tactics','capdef'],['tactics','trapped'],['tactics','xray'],['tactics','intermezzo'],['mate','m3'],['mate','anastasia'],['mate','arabian'],['mate','hook'],['endgame','rook'],['endgame','advanced'],['endgame','queen'],['openings','french'],['openings','qgambit'],['strategy','defensive'],['strategy','long']]},
+  {id:'s4', title:'Сильный игрок', desc:'Жертвы, атака на короля, тонкие окончания и расчёт.', lo:1600, hi:2000, lessons:[
+    ['tactics','interference'],['tactics','clearance'],['tactics','sacrifice'],['tactics','exposedking'],['tactics','intermezzo'],['mate','m3'],['mate','boden'],['mate','doublebishop'],['mate','dovetail'],['mate','kingside'],['endgame','bishop'],['endgame','knight'],['endgame','zugzwang'],['openings','kingsindian'],['openings','slav'],['strategy','quiet'],['strategy','advantage'],['strategy','verylong']]},
+  {id:'s5', title:'Мастер', desc:'Задачи от 2000 Эло: длинные варианты, тихие ходы, защита.', lo:2000, hi:9999, lessons:[
+    ['tactics','sacrifice'],['tactics','deflection'],['tactics','interference'],['mate','m4'],['mate','kingside'],['mate','queenside'],['endgame','queenrook'],['endgame','under'],['endgame','zugzwang'],['endgame','pawn'],['openings','english'],['openings','carokann'],['strategy','quiet'],['strategy','verylong'],['strategy','defensive']]},
+];
+const SCHOOL_TASKS=6;
+let courseFromSchool=false;
+/* задачи урока: первые SCHOOL_TASKS задач темы в диапазоне уровня, по возрастанию сложности */
+function schoolItems(lv,all,k){
+  const [sec,tid]=lv.lessons[k]; const pool=(all[sec]&&all[sec][tid])||[];
+  return pool.filter(x=>x.rating>=lv.lo&&x.rating<lv.hi).sort((a,b)=>a.rating-b.rating||(a.id<b.id?-1:1)).slice(0,SCHOOL_TASKS);
+}
+function schoolLoad(){
+  const secs=[...new Set([].concat(...SCHOOL.filter(l=>l.lessons).map(l=>l.lessons.map(x=>x[0]))))];
+  return Promise.all(secs.map(s=>loadSection(s))).then(arr=>{ const all=Object.create(null); secs.forEach((s,i)=>{ all[s]=arr[i]; }); return all; });
+}
+function schoolLevelProgress(lv,all){
+  if(lv.course){ const it=courseAll(all.basics); return [it.filter(x=>solvedSt(x.id)).length, it.length]; }
+  let d=0,n=0; lv.lessons.forEach((_,k)=>{ const it=schoolItems(lv,all,k); n+=it.length; d+=it.filter(x=>solvedSt(x.id)).length; });
+  return [d,n];
+}
+function schoolScreen(){
+  screen(`<div class="col">${topBar(t('Школа'))}<p class="muted">${t('Шесть уровней: от правил до задач мастера. Проходи по порядку или начни со своего.')}</p><div id="scl"><div class="card empty">${t('Загружаю задачи…')}</div></div></div>`);
+  bindBack();
+  schoolLoad().then(all=>{
+    if(!$('#scl')) return;
+    const prog=SCHOOL.map(lv=>schoolLevelProgress(lv,all));
+    const next=Math.max(0,prog.findIndex(([d,n])=>d<n));
+    $('#scl').innerHTML=`<button class="btn primary wide" id="sgo">${t('Продолжить: {l}',{l:t(SCHOOL[next].title)})}</button><div class="path" style="margin-top:12px">${SCHOOL.map((lv,i)=>{ const [d,n]=prog[i];
+      return `<button class="step" data-lv="${i}"><div class="num${n&&d===n?' done':''}">${i+1}</div><div class="body"><div class="t">${t(lv.title)}</div><div class="muted small">${t(lv.desc)}</div></div><div class="best">${d}/${n}</div><span class="chev">${ico('chev')}</span></button>`; }).join('')}</div>`;
+    const open=i=>{ if(SCHOOL[i].course){ courseFromSchool=true; courseScreen(); } else schoolLevel(i,all); };
+    on('sgo','click',()=>open(next));
+    $$('#scl .step').forEach(b=>{ b.onclick=()=>open(+b.dataset.lv); });
+  }).catch(()=>{ if(!$('#scl')) return;
+    $('#scl').innerHTML=`<div class="card empty">${t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')}</div><button class="btn wide" id="sre">${t('Ещё раз')}</button>`; on('sre','click',schoolScreen); });
+}
+function schoolLevel(i,all){
+  const lv=SCHOOL[i]; if(!lv||lv.course){ schoolScreen(); return; }
+  const lessons=lv.lessons.map((x,k)=>({k,sec:x[0],tid:x[1],tp:findTopic(x[0],x[1]),items:schoolItems(lv,all,k)})).filter(l=>l.tp&&l.items.length>=3);
+  const done=l=>l.items.filter(x=>solvedSt(x.id)).length;
+  const next=Math.max(0,lessons.findIndex(l=>done(l)<l.items.length));
+  screen(`<div class="col">${topBar(t('Уровень {n}',{n:i+1}))}<h2>${t(lv.title)}</h2><p class="muted">${t(lv.desc)} ${lv.hi>=9999?t('Эло от {a}',{a:lv.lo}):t('Эло до {b}',{b:lv.hi})}.</p>
+    <button class="btn primary wide" id="slgo">${t('Продолжить: {l}',{l:t(lessons[next].tp.title)})}</button>
+    <div class="path" style="margin-top:12px">${lessons.map((l,n)=>`<button class="step" data-n="${n}"><div class="num${done(l)===l.items.length?' done':''}">${n+1}</div><div class="body"><div class="t">${t(l.tp.title)}</div></div><div class="best">${done(l)}/${l.items.length}</div><span class="chev">${ico('chev')}</span></button>`).join('')}</div></div>`);
+  bindBack(schoolScreen);
+  const play=n=>{ const l=lessons[n]; const first=Math.max(0,l.items.findIndex(x=>!solvedSt(x.id)));
+    playList(l.items,first,{sec:l.sec,tid:l.tid,back:()=>schoolLevel(i,all),done:()=>schoolLevel(i,all),allDone:()=>l.items.every(x=>solvedSt(x.id))}); };
+  on('slgo','click',()=>play(next));
+  $$('.step[data-n]').forEach(b=>{ b.onclick=()=>play(+b.dataset.n); });
 }
 /* ============================== Telegram Mini App ==============================
    Свой мост к клиенту Telegram без чужого скрипта (CSP: только свой сервер):
@@ -4610,6 +4777,7 @@ function openFromLink(){
   if(o==='storm'){ stormSetup(); return true; }
   if(o==='daily'){ dailyPuzzle(); return true; }
   if(o==='catalog'){ catalogScreen(); return true; }
+  if(o==='school'){ schoolScreen(); return true; }
   const m=/^pz\.([a-z]{1,12})\.([a-z0-9-]{1,16})\.([A-Za-z0-9_-]{1,20})$/.exec(o);
   if(m&&m[2]==='rules'){ courseScreen(); return true; }   // задания курса открываются только из урока
   if(m&&findTopic(m[1],m[2])){
@@ -4623,6 +4791,252 @@ function openFromLink(){
   return false;
 }
 function linkLang(){ try{ const l=new URLSearchParams(location.search).get('lang'); return ['ru','en','uz'].includes(l)?l:''; }catch(e){ return ''; } }
+/* Встроенный движок: оценка и перебор. Один и тот же код идёт на страницу и в Web Worker (public/builtin.js). */
+const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
+function evalPos(g){
+  let s=0; const b=g.board();
+  for(let i=0;i<8;i++) for(let j=0;j<8;j++){ const p=b[i][j]; if(!p) continue;
+    const r=7-i, f=j; let v=VAL[p.type];
+    const cen=(3.5-Math.abs(f-3.5))+(3.5-Math.abs(r-3.5));
+    if(p.type==='n') v+=cen*6; else if(p.type==='b') v+=cen*3; else if(p.type==='q') v+=cen;
+    else if(p.type==='p'){ const adv=p.color==='w'?r-1:6-r; v+=adv*6+((f===3||f===4)?8:0); }
+    else if(p.type==='k'){ const homeRank=p.color==='w'?r===0:r===7; v+=homeRank?15:-10; }
+    s+= p.color==='w'?v:-v;
+  }
+  return g.turn()==='w'?s:-s;
+}
+let engineStop=0;   // время, после которого перебор прерывается (0 — без предела)
+function negamax(g,depth,alpha,beta,ply){
+  if(engineStop&&Date.now()>engineStop) throw engineTimeout;
+  if(g.in_checkmate()) return -100000+ply;
+  if(g.in_draw()||g.in_stalemate()) return 0;
+  if(depth===0) return evalPos(g);
+  const ms=g.moves({verbose:true}).sort((a,b)=>(b.captured?VAL[b.captured]:0)-(a.captured?VAL[a.captured]:0));
+  let best=-Infinity;
+  for(const m of ms){ g.move(m); const v=-negamax(g,depth-1,-beta,-alpha,ply+1); g.undo(); if(v>best) best=v; if(v>alpha) alpha=v; if(alpha>=beta) break; }
+  return best;
+}
+const engineTimeout=new Error('engine timeout');
+/* глубже и глубже, пока есть время: ответ последней досчитанной глубины */
+function builtinTimed(fen,depth,noise,ms){
+  let best=builtinMove(fen,1,noise); engineStop=Date.now()+ms;
+  try{ for(let d=2;d<=depth;d++) best=builtinMove(fen,d,noise)||best; }catch(e){ if(e!==engineTimeout) throw e; }finally{ engineStop=0; }
+  return best;
+}
+function builtinMove(fen,depth,noise){
+  const g=new Chess(fen); const ms=g.moves({verbose:true}); for(let i=ms.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const x=ms[i]; ms[i]=ms[j]; ms[j]=x; }
+  let best=null,bv=-Infinity;
+  for(const m of ms){ g.move(m); const v=-negamax(g,depth-1,-Infinity,Infinity,1)+(Math.random()*2-1)*noise; g.undo(); if(v>bv){bv=v;best=m;} }
+  return best;
+}
+/* Звуки: ход, взятие, шах, верно, неверно, конец партии. Синтез WebAudio — файлов нет, работает без сети.
+   Выключаются в настройках (S.settings.sound). */
+const Sound={ ctx:null,
+  enabled(){ return !!(S&&S.settings&&S.settings.sound); },
+  ac(){
+    if(this.ctx===false) return null;
+    if(!this.ctx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC){ this.ctx=false; return null; } try{ this.ctx=new AC(); }catch(e){ this.ctx=false; return null; } }
+    if(this.ctx.state==='suspended'){ try{ this.ctx.resume(); }catch(e){ /* проснётся при следующем касании */ } }
+    return this.ctx;
+  },
+  tone(freq,start,dur,type,vol){
+    const c=this.ctx, o=c.createOscillator(), g=c.createGain(), t0=c.currentTime+start;
+    o.type=type; o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+dur+0.02);
+  },
+  /* стук фигуры о доску: короткий шум через фильтр */
+  knock(start,freq,vol){
+    const c=this.ctx, n=Math.floor(c.sampleRate*0.05), buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    const src=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain(); src.buffer=buf; f.type='bandpass'; f.frequency.value=freq; f.Q.value=1.2; g.gain.value=vol;
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(c.currentTime+start);
+  },
+  play(kind){
+    if(!this.enabled()) return;
+    const c=this.ac(); if(!c) return;
+    try{
+      if(kind==='move'){ this.knock(0,900,0.9); this.tone(180,0,0.06,'sine',0.12); }
+      else if(kind==='capture'){ this.knock(0,1400,1); this.knock(0.045,700,0.8); this.tone(140,0,0.09,'sine',0.16); }
+      else if(kind==='check'){ this.knock(0,900,0.9); this.tone(880,0.03,0.12,'triangle',0.10); this.tone(1174,0.12,0.16,'triangle',0.09); }
+      else if(kind==='ok'){ this.tone(660,0,0.09,'sine',0.11); this.tone(990,0.08,0.14,'sine',0.10); }
+      else if(kind==='bad'){ this.tone(220,0,0.12,'triangle',0.12); this.tone(165,0.1,0.18,'triangle',0.11); }
+      else if(kind==='end'){ this.tone(523,0,0.14,'sine',0.11); this.tone(659,0.13,0.14,'sine',0.11); this.tone(784,0.26,0.26,'sine',0.11); }
+      else if(kind==='tap'){ this.knock(0,1100,0.5); }
+    }catch(e){ /* звук необязателен */ }
+  },
+  /* ход из chess.js: взятие, шах или обычный стук */
+  move(mv){ if(!mv) return; this.play(/[+#]/.test(mv.san||'')?'check':(mv.captured||/x/.test(mv.san||''))?'capture':'move'); }
+};
+/* отклик на ответ: вибрация Telegram + звук */
+function buzz(kind){ tgHaptic(kind); Sound.play(kind); }
+/* Голосовой ход. Распознаватель часто слышит не то («конь эх три», «NF3», «лодья f1»), поэтому сверяем все его варианты
+   с возможными ходами. Правило: ход делается сам только по полностью распознанному ходу; всё неточное — кнопки на выбор.
+   Чётко названный невозможный ход невозможным и остаётся: подменять его похожим нельзя, это ошибка ученика. */
+const VOICE_PIECE=[['Q',/^(ферз|ферс|королев|queen|квин)/],['K',/^(корол|кароль|kings?$)/],['R',/^(ладь|ладе|лодь|тура$|rook|рук$)/],['B',/^(слон|офицер|bishop|бишоп)/],['N',/^(кон(ь|я|е|ю|и|ем|ём)?$|лошад|knight|night$|найт)/],['P',/^(пешк|пешек|pawn)/]];
+const VOICE_TAKE=/^(бь[её]т|бер[её]т|взял|взять|руби|съел|ест$|takes?$|taking$|captures?$|x$)/;
+const voiceWords = text => String(text).toLowerCase().replace(/ё/g,'е').split(/[\s,.;:!?\-–—+#=]+/).filter(Boolean);
+const wordPiece = w => { const p=VOICE_PIECE.find(([,re])=>re.test(w)); return p?p[0]:''; };
+/* ходящая фигура — первая названная до слова «бьёт»: в «конь бьёт ферзя» ходит конь */
+function spokenPiece(words){
+  const k=words.findIndex(w=>VOICE_TAKE.test(w));
+  for(const w of (k<0?words:words.slice(0,k))){ const p=wordPiece(w); if(p) return p; }
+  return '';
+}
+/* 'O-O' | 'O-O-O' | 'any' | '' — рокировка: слово «рокировка»/castle без поля или вся фраза «короткая», «ноль ноль» */
+function spokenCastle(text){
+  const x=voiceWords(text).join(' ');
+  if(/^(0|o|о|ноль|нуль)( (0|o|о|ноль|нуль)){2}$|^000$/.test(x)) return 'O-O-O';
+  if(/^(0|o|о|ноль|нуль) (0|o|о|ноль|нуль)$|^00$/.test(x)) return 'O-O';
+  if(/^(в )?длинн\S*$/.test(x)) return 'O-O-O';
+  if(/^(в )?коротк\S*$/.test(x)) return 'O-O';
+  if(!/рокир|castl/.test(x)||/[1-8]/.test(x)) return '';
+  return /длин|больш|long|queen|ферзев/.test(x)?'O-O-O':/коротк|мал|short|king|королев/.test(x)?'O-O':'any';
+}
+function voiceTokens(text){
+  const words=voiceWords(text), files=[], ranks=[], seq=[];
+  for(const tok of words.flatMap(w=>/\d/.test(w)?(w.match(/[a-zа-я]+|\d/g)||[]):[w])){
+    if(SP_NUM[tok]){ ranks.push(SP_NUM[tok]); seq.push(SP_NUM[tok]); }
+    else if(SP_FILE[tok]){ files.push(SP_FILE[tok]); seq.push(SP_FILE[tok]); }
+    else seq.push(' ');
+  }
+  return {piece:spokenPiece(words).toLowerCase(),squares:seq.join('').match(/[a-h][1-8]/g)||[],files,ranks,take:words.some(w=>VOICE_TAKE.test(w))};
+}
+function voiceScore(m,h){
+  let s=0;
+  if(h.squares.includes(m.to)) s+=6; else { if(h.files.includes(m.to[0])) s+=1.5; if(h.ranks.includes(m.to[1])) s+=1.5; }
+  if(h.piece) s+= h.piece===m.piece?3:-3;
+  if(h.take) s+= m.captured?1.5:-1.5;
+  return s;
+}
+/* один вариант распознавателя → {ms: подходящие ходы, said: запись хода} или null, если это не полный ход */
+function voiceExact(g,a){
+  const c=spokenCastle(a);
+  if(c) return {ms:g.moves({verbose:true}).filter(m=>c==='any'?/[kq]/.test(m.flags):m.flags.includes(c==='O-O'?'k':'q')),said:c==='any'?'O-O':c};
+  const p=parseSpoken(a); if(p) return {ms:matchMove(g,p),said:p};
+  const raw=String(a).trim(), pieceFirst=/^[KQRBN][a-hA-H]?[xX]?[a-hA-H][1-8]/.test(raw);
+  for(const v of [raw,raw.charAt(0)+raw.slice(1).toLowerCase()].concat(pieceFirst?[]:[raw.toLowerCase()])){
+    const n=normalizeTyped(v); if(/^([KQRBN]?[a-h]?[1-8]?[a-h][1-8](=[QRBN])?|[a-h][1-8][a-h][1-8][qrbnQRBN]?)$/.test(n)) return {ms:matchMove(g,n),said:n};
+  }
+  return null;
+}
+/* alts — варианты распознавателя, первый самый вероятный. Ответ: {move} | {choices} | {none:true, said?} */
+function voicePick(g,alts){
+  alts=alts.filter(a=>String(a).trim()); if(!alts.length) return {none:true};
+  const first=voiceExact(g,alts[0]);
+  if(first&&first.ms.length) return first.ms.length===1?{move:first.ms[0]}:{choices:first.ms.slice(0,4)};
+  for(const a of alts.slice(1)){
+    const r=voiceExact(g,a); if(!r||!r.ms.length) continue;
+    // первый вариант — чёткий, но невозможный ход: созвучный второй сами не играем, спрашиваем
+    return !first&&r.ms.length===1?{move:r.ms[0]}:{choices:r.ms.slice(0,4)};
+  }
+  if(first) return {none:true,said:first.said};
+  const ranked=g.moves({verbose:true}).filter(m=>!m.promotion||m.promotion==='q')
+    .map(m=>({m,s:Math.max(...alts.map((a,i)=>voiceScore(m,voiceTokens(a))*(i?0.7:1)))})).sort((a,b)=>b.s-a.s);
+  if(!ranked.length||ranked[0].s<3) return {none:true};
+  return {choices:ranked.filter(r=>r.s>=Math.max(3,ranked[0].s-1.5)).slice(0,4).map(r=>r.m)};
+}
+/* Установка как приложение и работа без сети.
+   Android/Chrome/Edge: ловим beforeinstallprompt и показываем свою кнопку «Установить» — так ставится настоящее
+   приложение со своим значком, а не ярлык сайта. iPhone и встроенные браузеры (Telegram, Instagram) этого события
+   не дают — там показываем честную инструкцию. Состояние «всё ли скачано для режима полёта» спрашиваем у сервис-воркера. */
+const PAGE_VERSION='9a85570355be';   // хеш страницы, подставляет build.py
+const PWA={ asked:false, ev:null, installed:false, reg:null, hadController:false, status:null };
+function pwaStandalone(){ try{ return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true; }catch(e){ return false; } }
+function pwaPlatform(){ const ua=navigator.userAgent||''; if(/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return 'ios'; return /android/i.test(ua)?'android':'desk'; }
+function pwaInApp(){ return TG.on||/Telegram|Instagram|FBAN|FBAV|MicroMessenger|; wv\)/i.test(navigator.userAgent||''); }
+function pwaSupported(){ return 'serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'); }
+function pwaDismissed(){ try{ return Date.now()-(+localStorage.getItem('vslepuyu_inst_no')||0) < 7*864e5; }catch(e){ return false; } }
+function pwaInit(){
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); PWA.ev=e; pwaRefresh(); });
+  window.addEventListener('appinstalled',()=>{ PWA.ev=null; PWA.installed=true; pwaRefresh(); toast(t('Приложение установлено — значок на главном экране')); });
+  if(!pwaSupported()) return;
+  PWA.hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(PWA.hadController) pwaAsk('status').then(s=>{ if(s&&s.page!==PAGE_VERSION) pwaUpdateBar(); }); PWA.hadController=true; });
+  const reg=()=>{ navigator.serviceWorker.register('/sw.js').then(r=>{ PWA.reg=r; }).catch(()=>{ /* офлайн-режим необязателен */ }); };
+  if(document.readyState==='complete') reg(); else window.addEventListener('load',reg);
+}
+/* спросить сервис-воркер: сколько файлов из нужных без сети уже скачано; type 'fill' — докачать */
+function pwaAsk(type){
+  return new Promise(res=>{
+    if(!pwaSupported()){ res(null); return; }
+    const to=setTimeout(()=>res(null),4000);
+    navigator.serviceWorker.ready.then(r=>{
+      const sw=r.active; if(!sw){ clearTimeout(to); res(null); return; }
+      const ch=new MessageChannel(); ch.port1.onmessage=e=>{ clearTimeout(to); PWA.status=e.data; res(e.data); };
+      sw.postMessage({type},[ch.port2]);
+    }).catch(()=>{ clearTimeout(to); res(null); });
+  });
+}
+/* докачка: воркер качает в фоне, а мы спрашиваем, сколько готово; полминуты без движения — сдаёмся */
+async function pwaFill(){
+  pwaAsk('fill'); let last=-1, still=0, s=null;
+  while(still<15){
+    await new Promise(r=>setTimeout(r,2000)); s=await pwaAsk('status');
+    if(s&&s.cached>=s.total) return s;
+    if(s&&s.cached>last){ last=s.cached; still=0; } else still++;
+  }
+  return s;
+}
+function pwaCanOffer(){ return !pwaStandalone()&&!PWA.installed&&(!!PWA.ev||pwaPlatform()!=='desk'); }
+/* плашка на главной */
+function pwaBarHTML(){
+  if(!pwaCanOffer()||pwaDismissed()) return '';
+  return `<div class="instbar" id="instbar"><img src="/icon-192.png" alt="" width="36" height="36"><div class="ib"><b>${t('Поставь как приложение')}</b><span>${t('Свой значок, работает без сети')}</span></div><button class="btn primary sm" id="inst">${t('Установить')}</button><button class="icon" id="instx" aria-label="${t('Скрыть')}">✕</button></div>`;
+}
+function pwaBindBar(){
+  on('inst','click',pwaInstall);
+  on('instx','click',()=>{ try{ localStorage.setItem('vslepuyu_inst_no',String(Date.now())); }catch(e){ /* не запомнится — не страшно */ } const b=$('#instbar'); if(b) b.remove(); });
+}
+function pwaRefresh(){
+  const slot=$('#instslot'); if(slot){ slot.innerHTML=pwaBarHTML(); pwaBindBar(); }
+  const card=$('#pwacard'); if(card){ card.outerHTML=pwaSettingsHTML(); pwaBindSettings(); }
+}
+async function pwaInstall(){
+  if(PWA.ev){
+    const ev=PWA.ev; PWA.ev=null;
+    try{ ev.prompt(); const ch=await ev.userChoice; if(ch&&ch.outcome==='accepted'){ PWA.installed=true; } }catch(e){ pwaHelp(); }
+    pwaRefresh(); return;
+  }
+  pwaHelp();
+}
+function pwaHelp(){
+  const pf=pwaPlatform(); let steps;
+  if(pwaInApp()) steps=`<p>${t('Внутри Telegram и других приложений установка недоступна.')}</p><ol><li>${t('Нажми меню ⋮ или ⋯ в углу и выбери «Открыть в браузере».')}</li><li>${t('В Chrome (Android) или Safari (iPhone) снова нажми «Установить».')}</li></ol>`;
+  else if(pf==='ios') steps=`<ol><li>${t('Открой эту страницу в Safari.')}</li><li>${t('Нажми «Поделиться» — квадрат со стрелкой внизу экрана.')}</li><li>${t('Выбери «На экран „Домой“» и нажми «Добавить».')}</li></ol>`;
+  else if(pf==='android') steps=`<ol><li>${t('Открой меню браузера — три точки в углу.')}</li><li>${t('Выбери «Добавить на главный экран», затем «Установить».')}</li><li>${t('Не выбирай «Создать ярлык»: это закладка со значком браузера, а не приложение.')}</li></ol><p class="muted small">${t('Пункта «Установить» нет — открой страницу в Chrome: не каждый браузер умеет ставить приложения.')}</p>`;
+  else steps=`<p>${t('В Chrome или Edge нажми значок установки в адресной строке или меню → «Установить приложение».')}</p>`;
+  const ov=overlay(`<div class="card dlg"><h3>${t('Установить «Вслепую»')}</h3>${steps}<button class="btn wide" data-n>${t('Понятно')}</button></div>`);
+  ov.querySelector('[data-n]').onclick=()=>ov.remove();
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
+}
+function pwaOfflineText(s){
+  if(!pwaSupported()) return t('Этот браузер не умеет работать без сети. Открой в Chrome или Safari.');
+  if(!s) return PWA.asked?t('Ещё скачивается или не получилось. Проверь сеть и нажми «Скачать для работы без сети».'):t('Проверяю, всё ли скачано для работы без сети…');
+  if(s.cached>=s.total) return t('Всё скачано: тренажёр, задачи и движок работают без сети, в том числе в режиме полёта.');
+  return t('Для работы без сети скачано {a} из {n} файлов.',{a:s.cached,n:s.total});
+}
+/* карточка в настройках */
+function pwaSettingsHTML(){
+  const inst=pwaStandalone()||PWA.installed, s=PWA.status;
+  return `<div id="pwacard"><h3>${t('Приложение и работа без сети')}</h3><div class="card">
+    <p class="small" id="offst">${pwaOfflineText(s)}</p>
+    ${(s?s.cached<s.total:PWA.asked&&pwaSupported())?`<button class="btn sm wide" id="s_fill">⬇ ${t('Скачать для работы без сети')}</button>`:''}
+    ${inst?`<p class="muted small">${t('Открыто как приложение.')}</p>`:`<button class="btn sm wide" id="s_inst">${t('Установить как приложение')}</button>`}
+  </div></div>`;
+}
+function pwaBindSettings(){
+  on('s_inst','click',pwaInstall);
+  on('s_fill','click',async()=>{ const b=$('#s_fill'); if(b){ b.disabled=true; b.textContent=t('Скачиваю…'); } const s=await pwaFill(); if(!s||s.cached<s.total) toast(t('Не получилось скачать — проверь сеть')); pwaRefresh(); });
+  if(!PWA.asked) pwaAsk('status').then(()=>{ PWA.asked=true; pwaRefresh(); });
+}
+function pwaUpdateBar(){
+  if($('#updbar')) return;
+  const el=document.createElement('div'); el.className='updbar'; el.id='updbar'; el.setAttribute('role','status');
+  el.innerHTML=`<span>${t('Вышло обновление тренажёра')}</span><button class="btn primary sm" id="updgo">${t('Обновить')}</button>`;
+  document.body.appendChild(el);
+  $('#updgo').onclick=()=>location.reload();
+}
 'use strict';
 /* ============================== базовое ============================== */
 const FILES = 'abcdefgh';
@@ -4648,7 +5062,7 @@ const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 /* ============================== состояние ============================== */
 const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle','cat','storm'];
 const DEFAULTS = {
-  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false},
+  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false, sound:true},
   best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
   acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false,
   prating:800, pzCount:0, pz:{}, review:[], storm:{}
@@ -5005,9 +5419,9 @@ function startSprint(key){
   function answer(v,btn){
     if(locked) return; locked=true;
     const ok=v===q.answer; recAcc(key,ok); if(q.sq) recSq(q.sq,ok);
-    if(ok){ score++; $('#sc').textContent=score; btn.classList.add('ok'); later(next,220); }
+    if(ok){ score++; $('#sc').textContent=score; btn.classList.add('ok'); Sound.play('ok'); later(next,220); }
     else{
-      wrong++; $('#wr').textContent=wrong; btn.classList.add('bad'); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
+      wrong++; $('#wr').textContent=wrong; btn.classList.add('bad'); buzz('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
       qa.querySelector(`.btn[data-v="${q.answer}"]`).classList.add('ok');
       $('#fb').className='fb bad'; $('#fb').textContent=q.explain;
       $('#ex').innerHTML=boardHTML(Object.assign({small:true},q.board));
@@ -5042,8 +5456,8 @@ function startCoords(){
   function tap(e){
     const el=e.target.closest('[data-sq]'); if(!el||locked) return;
     const s=el.dataset.sq; const ok=s===target; locked=true; recAcc('coords',ok); recSq(target,ok);
-    if(ok){ score++; $('#sc').textContent=score; draw({[s]:'hlok'}); later(next,160); }
-    else { wrong++; $('#wr').textContent=wrong; draw({[s]:'hlbad',[target]:'hlok'}); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(err){ /* нет вибро */ } later(next,700); }
+    if(ok){ score++; $('#sc').textContent=score; draw({[s]:'hlok'}); Sound.play('ok'); later(next,160); }
+    else { wrong++; $('#wr').textContent=wrong; draw({[s]:'hlbad',[target]:'hlok'}); buzz('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(err){ /* нет вибро */ } later(next,700); }
   }
   on('c_show','change',e=>{ st.coordsShow=e.target.checked; save(); draw(); });
   on('c_flip','change',e=>{ st.coordsFlip=e.target.checked; save(); draw(); });
@@ -5096,8 +5510,8 @@ function runQuiz(container, qs, accKey, onDone){
     container.querySelectorAll('.opts .btn').forEach(b=>{ b.onclick=()=>{
       container.querySelectorAll('.opts .btn').forEach(x=>{ x.disabled=true; });
       const ok=b.dataset.v===q.answer; recAcc(accKey,ok);
-      if(ok){ correct++; b.classList.add('ok'); marks[q.sq]='hlok'; }
-      else { b.classList.add('bad'); container.querySelectorAll('.opts .btn').forEach(x=>{ if(x.dataset.v===q.answer) x.classList.add('ok'); }); marks[q.sq]='hlbad'; tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } }
+      if(ok){ correct++; b.classList.add('ok'); marks[q.sq]='hlok'; Sound.play('ok'); }
+      else { b.classList.add('bad'); container.querySelectorAll('.opts .btn').forEach(x=>{ if(x.dataset.v===q.answer) x.classList.add('ok'); }); marks[q.sq]='hlbad'; buzz('bad'); try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ } }
       const fb=$('#fb'); fb.className='fb '+(ok?'ok':'bad'); fb.textContent=ok?t('Верно'):q.explain;
       i++; later(show, ok?700:1600);
     }; });
@@ -5161,34 +5575,6 @@ const BOOK = [
   ['Защита Нимцовича','d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6 a3 Bxc3 bxc3 dxc4 Bxc4 Qc7'],
 ];
 /* ============================== встроенный движок (запасной) ============================== */
-const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
-function evalPos(g){
-  let s=0; const b=g.board();
-  for(let i=0;i<8;i++) for(let j=0;j<8;j++){ const p=b[i][j]; if(!p) continue;
-    const r=7-i, f=j; let v=VAL[p.type];
-    const cen=(3.5-Math.abs(f-3.5))+(3.5-Math.abs(r-3.5));
-    if(p.type==='n') v+=cen*6; else if(p.type==='b') v+=cen*3; else if(p.type==='q') v+=cen;
-    else if(p.type==='p'){ const adv=p.color==='w'?r-1:6-r; v+=adv*6+((f===3||f===4)?8:0); }
-    else if(p.type==='k'){ const homeRank=p.color==='w'?r===0:r===7; v+=homeRank?15:-10; }
-    s+= p.color==='w'?v:-v;
-  }
-  return g.turn()==='w'?s:-s;
-}
-function negamax(g,depth,alpha,beta,ply){
-  if(g.in_checkmate()) return -100000+ply;
-  if(g.in_draw()||g.in_stalemate()) return 0;
-  if(depth===0) return evalPos(g);
-  const ms=g.moves({verbose:true}).sort((a,b)=>(b.captured?VAL[b.captured]:0)-(a.captured?VAL[a.captured]:0));
-  let best=-Infinity;
-  for(const m of ms){ g.move(m); const v=-negamax(g,depth-1,-beta,-alpha,ply+1); g.undo(); if(v>best) best=v; if(v>alpha) alpha=v; if(alpha>=beta) break; }
-  return best;
-}
-function builtinMove(fen,depth,noise){
-  const g=new Chess(fen); const ms=shuffle(g.moves({verbose:true}));
-  let best=null,bv=-Infinity;
-  for(const m of ms){ g.move(m); const v=-negamax(g,depth-1,-Infinity,Infinity,1)+(Math.random()*2-1)*noise; g.undo(); if(v>bv){bv=v;best=m;} }
-  return best;
-}
 /* ============================== Stockfish ============================== */
 /* Свой сервер (public/stockfish, GPL-3): WebAssembly там, где он есть, иначе asm.js. Офлайн — из кэша сервис-воркера. */
 function wasmOk(){ try{ return typeof WebAssembly==='object'&&WebAssembly.validate(Uint8Array.of(0,0x61,0x73,0x6d,1,0,0,0)); }catch(e){ return false; } }
@@ -5229,6 +5615,29 @@ const Engine={ worker:null, ready:false, failed:false, waiting:null, queue:Promi
     });
   }
 };
+/* Встроенный движок в отдельном потоке: перебор на глубину 2–3 на телефоне занимает секунды и подвешивал экран.
+   Поток не поднялся или молчит — считаем на странице, но только на глубину 1 (мгновенно). */
+const Builtin={ worker:null, failed:false, seq:0, wait:new Map(),
+  init(){
+    if(this.worker||this.failed) return;
+    try{
+      this.worker=new Worker('/builtin.js');
+      this.worker.onmessage=e=>{ const d=e.data||{}; const w=this.wait.get(d.id); if(w){ this.wait.delete(d.id); w(d.move||null); } };
+      this.worker.onerror=()=>{ this.failed=true; try{ this.worker.terminate(); }catch(e){ /* уже остановлен */ } this.worker=null; for(const w of this.wait.values()) w(undefined); this.wait.clear(); };
+    }catch(e){ this.failed=true; this.worker=null; }
+  },
+  move(fen,depth,noise){
+    this.init();
+    if(!this.worker) return Promise.resolve(builtinMove(fen,1,noise));
+    return new Promise(res=>{
+      const id=++this.seq;
+      // поток считает не дольше 3 с сам; молчит 8 с — завис: завершаем и в следующий раз поднимаем новый
+      const to=setTimeout(()=>{ if(!this.wait.has(id)) return; if(this.worker){ this.worker.terminate(); this.worker=null; } const ws=[...this.wait.values()]; this.wait.clear(); ws.forEach(w=>w(undefined)); },8000);
+      this.wait.set(id,m=>{ clearTimeout(to); res(m===undefined?builtinMove(fen,1,noise):m); });
+      this.worker.postMessage({id,fen,depth,noise});
+    });
+  }
+};
 const LEVELS=[
   {n:1,name:'Новичок',  kind:'b',depth:1,noise:150},
   {n:2,name:'Любитель', kind:'b',depth:2,noise:60},
@@ -5247,10 +5656,10 @@ async function engineMove(g,lvl){
     const uci=await Engine.best(fen,L.skill,L.ms);
     if(uci&&uci!=='(none)') return {from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'};
     await new Promise(r=>setTimeout(r,30));
-    const m=builtinMove(fen,L.fb,10); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
+    const m=await Builtin.move(fen,L.fb,10); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
   }
-  await new Promise(r=>setTimeout(r,350));
-  const m=builtinMove(fen,L.depth,L.noise); return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
+  const [m]=await Promise.all([Builtin.move(fen,L.depth,L.noise),new Promise(r=>setTimeout(r,350))]);
+  return m&&{from:m.from,to:m.to,promotion:m.promotion||'q'};
 }
 /* ============================== «Партия в уме» ============================== */
 function buildLine(plies){
@@ -5328,21 +5737,27 @@ function matchMove(g,input){
   return legal.filter(x=>x.piece===piece&&x.to===m[4]&&(!m[2]||x.from[0]===m[2])&&(!m[3]||x.from[1]===m[3])&&(!m[5]||x.promotion===m[5].toLowerCase()));
 }
 /* голос → строка хода (русские и английские слова) */
-const SP_FILE=Object.assign(Object.create(null),{'а':'a','a':'a','ay':'a','эй':'a','бэ':'b','бе':'b','б':'b','би':'b','b':'b','bee':'b','be':'b','цэ':'c','це':'c','ц':'c','си':'c','c':'c','с':'c','see':'c','sea':'c','дэ':'d','де':'d','д':'d','ди':'d','d':'d','dee':'d','е':'e','э':'e','и':'e','e':'e','ee':'e','эф':'f','еф':'f','ф':'f','f':'f','ef':'f','eff':'f','жэ':'g','же':'g','ж':'g','гэ':'g','ге':'g','г':'g','джи':'g','g':'g','gee':'g','аш':'h','ха':'h','х':'h','эйч':'h','h':'h','aitch':'h','age':'h'});
+const SP_FILE=Object.assign(Object.create(null),{'ай':'a','бы':'b','бэй':'b','сэ':'c','эс':'c','цы':'c','да':'d','дэй':'d','ее':'e','йе':'e','эфф':'f','еф':'f','эв':'f','жи':'g','джей':'g','гы':'g','аж':'h','ашь':'h','ш':'h','хэ':'h','а':'a','a':'a','ay':'a','эй':'a','бэ':'b','бе':'b','б':'b','би':'b','b':'b','bee':'b','be':'b','цэ':'c','це':'c','ц':'c','си':'c','c':'c','с':'c','see':'c','sea':'c','дэ':'d','де':'d','д':'d','ди':'d','d':'d','dee':'d','е':'e','э':'e','и':'e','e':'e','ee':'e','эф':'f','еф':'f','ф':'f','f':'f','ef':'f','eff':'f','жэ':'g','же':'g','ж':'g','гэ':'g','ге':'g','г':'g','джи':'g','g':'g','gee':'g','аш':'h','ха':'h','х':'h','эйч':'h','h':'h','aitch':'h','age':'h'});
 const SP_NUM=Object.assign(Object.create(null),{'1':'1','один':'1','одна':'1','раз':'1','one':'1','won':'1','2':'2','два':'2','две':'2','two':'2','to':'2','too':'2','3':'3','три':'3','three':'3','tree':'3','4':'4','четыре':'4','four':'4','for':'4','5':'5','пять':'5','five':'5','6':'6','шесть':'6','six':'6','7':'7','семь':'7','seven':'7','8':'8','восемь':'8','eight':'8','ate':'8'});
 function parseSpoken(text){
   let x=text.toLowerCase().replace(/ё/g,'е');
-  if(/рокир|castl/.test(x)) return /длин|больш|long|queen/.test(x)?'O-O-O':'O-O';
+  const cs=spokenCastle(text); if(cs) return cs==='any'?'O-O':cs;
   let piece='', promo='';
   const pm=x.match(/(?:превращ\S*|promot\S*|becomes)\s+(?:в\s+|to\s+|a\s+)?(\S+)/);
   if(pm){ const w=pm[1]; promo=/ферз|queen/.test(w)?'Q':/ладь|rook/.test(w)?'R':/слон|bishop/.test(w)?'B':/кон|knight|night/.test(w)?'N':''; x=x.slice(0,pm.index); }
-  if(/корол|king/.test(x)) piece='K'; else if(/ферз|queen/.test(x)) piece='Q'; else if(/ладь|ладей|тура|rook/.test(x)) piece='R'; else if(/слон|bishop/.test(x)) piece='B'; else if(/кон[ьяеё]|конем|лошад|knight|night/.test(x)) piece='N';
-  const toks=x.split(/[\s,.;:!?\-–]+/).filter(Boolean).flatMap(tok=>{ const mm=tok.match(/^([a-zа-я]+)(\d)$/); return mm?[mm[1],mm[2]]:[tok]; });
+  const words=voiceWords(x), lastP=wordPiece(words[words.length-1]||'');
+  piece=spokenPiece(words); let tailPromo='';
+  if(lastP&&!'KP'.includes(lastP)&&!spokenPiece(words.slice(0,-1))){ piece=''; tailPromo=lastP; }   // «е восемь конь»
+  if(piece==='P') piece='';
+  const toks=x.split(/[\s,.;:!?\-–—]+/).filter(Boolean).flatMap(tok=>/\d/.test(tok)?(tok.match(/[a-zа-я]+|\d/g)||[]):[tok]);
   let s=''; for(const tok of toks){ if(SP_FILE[tok]) s+=SP_FILE[tok]; else if(SP_NUM[tok]) s+=SP_NUM[tok]; else s+=' '; }
   const sqs=s.match(/[a-h][1-8]/g)||[];
   if(!sqs.length) return null;
   if(sqs.length>=2 && !piece) return sqs[sqs.length-2]+sqs[sqs.length-1]+(promo?promo.toLowerCase():'');
-  return piece+sqs[sqs.length-1]+(promo?'='+promo:'');
+  const to=sqs[sqs.length-1];
+  if(tailPromo){ if(/[18]$/.test(to)) promo=promo||tailPromo; else piece=tailPromo; }
+  const pf=!piece&&words.some(w=>VOICE_TAKE.test(w))&&s.match(/([a-h])\s+[a-h][1-8]\s*$/);   // «е бьёт дэ пять»
+  return piece+(pf?pf[1]:'')+to+(promo?'='+promo:'');
 }
 
 /* ============================== панель ввода хода (партия и задачи) ============================== */
@@ -5362,7 +5777,7 @@ function bindMoveInput(o){
   const inp=$('#inp'); let kp={piece:'',file:'',rank:''}; let rec=null, recOn=false;
   function kpReset(){ kp={piece:'',file:'',rank:''}; $$('#kp .sel').forEach(x=>x.classList.remove('sel')); }
   function kpShow(){ inp.value=nota(kp.piece+kp.file+kp.rank); }
-  function doMove(mv){ $('#choices').innerHTML=''; inp.value=''; kpReset(); o.onMove(mv); }
+  function doMove(mv){ if(!o.canMove()) return; $('#choices').innerHTML=''; inp.value=''; kpReset(); o.onMove(mv); }
   function submit(raw,fromVoice){
     if(!o.canMove()) return;
     const g=o.g();
@@ -5405,10 +5820,17 @@ function bindMoveInput(o){
     rec.onend=()=>{recOn=false;const m=$('#mic'); if(m) m.classList.remove('on');};
     rec.onerror=e=>{ o.setStatus(e.error==='not-allowed'?t('Нет доступа к микрофону — разреши в настройках браузера'):t('Не расслышал, попробуй ещё раз')); };
     rec.onresult=e=>{
-      const alts=[...e.results[0]].map(a=>a.transcript);
-      for(const a of alts){ const p=parseSpoken(a); if(p&&matchMove(o.g(),p).length){ inp.value=nota(p.replace(/^([a-h][1-8])([a-h][1-8])$/,'$1-$2')); submit(p,true); return; } }
-      const p=parseSpoken(alts[0]||'');
-      if(p){ inp.value=p; submit(p,true); } else o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:alts[0]||''}));
+      if(!o.canMove()) return;   // пока слушали, очередь хода могла смениться
+      const alts=[...e.results[0]].map(a=>a.transcript).filter(Boolean);
+      const r=voicePick(o.g(),alts);
+      if(r.move){ inp.value=nota(r.move.san); doMove(r.move); return; }
+      if(r.choices){
+        o.setStatus(t('Услышал: «{a}». Какой ход?',{a:alts[0]||''}));
+        $('#choices').innerHTML=r.choices.map((m,i)=>`<button class="btn" data-vc="${i}">${esc(nota(m.san))}</button>`).join('');
+        $('#choices').querySelectorAll('button').forEach(b=>{ b.onclick=()=>doMove(r.choices[+b.dataset.vc]); });
+        return;
+      }
+      if(r.said){ inp.value=nota(r.said); o.onError(nota(r.said)); } else o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:alts[0]||''}));
     };
     try{ rec.start(); }catch(e){ o.setStatus(t('Микрофон недоступен')); }
   });
@@ -5515,6 +5937,7 @@ function startPuzzle(){
     g:()=>g, canMove:()=>!done, setStatus,
     onError:x=>miss(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x}),tv('Такого хода нет')),
     onMove:mv=>{
+      if(done) return;
       const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
       if(!res){ miss(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:nota(mv.san)}),tv('Такого хода нет')); return; }
       if(g.in_checkmate()){ finish(true,res); return; }
@@ -5573,7 +5996,7 @@ function startGame(resume){
     me=resume.me; lvl=resume.lvl; mode=resume.mode; peeks=resume.peeks; errors=resume.errors; asked=resume.asked; askedOk=resume.askedOk;
     for(const s of resume.sans){ if(!g.move(s)) break; }
   } else { me=st.color==='r'?(Math.random()<.5?'w':'b'):st.color; lvl=st.level; mode=st.mode; }
-  let busy=false, over=false, alive=true;
+  let busy=false, over=false, alive=true, sel=null;
   if(LEVELS[lvl-1].kind==='sf') Engine.init();
   function persist(){ if(over) return; S.cur={sans:g.history(), me, lvl, mode, peeks, errors, asked, askedOk}; save(); }
   screen(`<div class="top"><button class="back" id="back">← ${t('Выйти')}</button><div class="spacer"></div><span class="pill" id="info"></span></div>
@@ -5596,8 +6019,10 @@ function startGame(resume){
     const h=g.history({verbose:true}); const last=h[h.length-1];
     const hl={}; if(last){ hl[last.from]='last'; hl[last.to]='last'; }
     let v='';
-    if(mode==='full') v=boardHTML({get:getterFromGame(g),flip:me==='b',hl});
-    else if(mode==='empty') v=boardHTML({pieces:false,flip:me==='b'});
+    // доску видно — ходить можно и касанием: фигура, затем поле (в «пустой доске» — поле фигуры, затем поле хода)
+    if(sel&&mode==='full'){ hl[sel]='hl'; g.moves({square:sel,verbose:true}).forEach(m=>{ hl[m.to]=(hl[m.to]?hl[m.to]+' ':'')+'dot'; }); }
+    if(mode==='full') v=boardHTML({get:getterFromGame(g),flip:me==='b',hl,click:!over,id:'gb'});
+    else if(mode==='empty') v=boardHTML({pieces:false,flip:me==='b',hl:sel?{[sel]:'hl'}:{},click:!over,id:'gb'});
     if(mode!=='blind'){
       const ml=h.map((m,k)=>(k%2===0?`<span class="n">${k/2+1}.</span>`:'')+`<span class="m">${nota(m.san)}</span>`).join(' ');
       v+=`<div class="movelist" id="ml">${ml||`<span class="muted">${t('Ходов пока нет')}</span>`}</div>`;
@@ -5605,6 +6030,29 @@ function startGame(resume){
     const lo=lastOpp();
     v+=`<div class="lastmove" aria-live="polite">${lo?nota(lo.san):(g.turn()===me?t('Ваш ход'):'…')}</div>`;
     $('#view').innerHTML=v; const ml=$('#ml'); if(ml) ml.scrollTop=ml.scrollHeight; info();
+    const gb=$('#gb'); if(gb&&!over) gb.querySelectorAll('.sq').forEach(el=>{ el.onclick=()=>tapSq(el.dataset.sq); });
+  }
+  function tapSq(s){
+    if(over) return;
+    if(busy||g.turn()!==me){ setStatus(t('Сейчас ход соперника')); return; }
+    const p=g.get(s);
+    if(sel&&sel!==s){
+      const from=sel, cands=g.moves({verbose:true}).filter(m=>m.from===from&&m.to===s);
+      if(cands.length>1){ sel=null; render(); input.submit(from+s,true); return; }   // превращение: спросить фигуру
+      if(cands.length){ sel=null; userMove({from,to:s}); return; }
+      if(p&&p.color===me){ sel=s; render(); return; }
+      sel=null; render(); setStatus(t('Отсюда так не пойти. Выбери поле фигуры ещё раз.')); return;
+    }
+    if(sel===s){ sel=null; render(); return; }
+    if(p&&p.color===me){ sel=s; render(); }
+    else if(mode==='empty'&&!p) setStatus(t('На {s} нет твоей фигуры.',{s}));
+  }
+  function userMove(mv){
+    if(busy||over||g.turn()!==me) return;
+    const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
+    if(!res) return;
+    sel=null; Sound.move(res); persist(); render();
+    if(!checkEnd()) engineTurn();
   }
   function setStatus(x){ $('#status').textContent=x; }
   function checkEnd(){
@@ -5618,10 +6066,10 @@ function startGame(resume){
     busy=true; setStatus(t('Соперник думает…'));
     const m=await engineMove(g,lvl); if(over||!alive) return;
     let mv=m&&g.move(m);
-    if(!mv){ const b=builtinMove(g.fen(),2,20); mv=b&&g.move(b); } // запоздалый ответ Stockfish от прошлой позиции
+    if(!mv){ const b=builtinMove(g.fen(),1,20); mv=b&&g.move(b); } // запоздалый ответ Stockfish от прошлой позиции
     busy=false;
     if(!mv){ setStatus(t('Ошибка движка — сделай ход ещё раз или начни новую партию')); return; }
-    persist(); render(); speak(sanSpeech(mv.san));
+    persist(); render(); Sound.move(mv); speak(sanSpeech(mv.san));
     if(!checkEnd()) setStatus(g.in_check()?t('Вам шах! Ваш ход'):t('Ваш ход'));
   }
   const input=bindMoveInput({
@@ -5629,16 +6077,11 @@ function startGame(resume){
     canMove:()=>{ if(busy||over) return false; if(g.turn()!==me){ setStatus(t('Сейчас ход соперника')); return false; } return true; },
     setStatus,
     onError:x=>{
-      errors++; info(); persist(); tgHaptic('bad'); try{navigator.vibrate&&navigator.vibrate(80)}catch(e){ /* нет вибро */ }
+      errors++; info(); persist(); buzz('bad'); try{navigator.vibrate&&navigator.vibrate(80)}catch(e){ /* нет вибро */ }
       const vw=$('#view'); vw.classList.remove('flash-bad'); void vw.offsetWidth; vw.classList.add('flash-bad');
       setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет'));
     },
-    onMove:mv=>{
-      const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
-      if(!res) return;
-      persist(); render();
-      if(!checkEnd()) engineTurn();
-    }
+    onMove:userMove
   });
   on('peek','click',()=>{
     if(over) return; peeks++; info(); persist();
@@ -5646,7 +6089,7 @@ function startGame(resume){
     setTimeout(()=>ov.remove(),3000); ov.onclick=()=>ov.remove();
   });
   on('rep','click',()=>{ const lo=lastOpp(); if(lo) speak(sanSpeech(lo.san),true); else setStatus(t('Соперник ещё не ходил')); });
-  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; persist(); render(); });
+  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; sel=null; persist(); render(); });
   on('ask','click',()=>{
     if(over||busy) return;
     const get=getterFromGame(g); const h=g.history({verbose:true});
@@ -5661,7 +6104,7 @@ function startGame(resume){
   });
   on('resign','click',()=>{ if(over) return; askConfirm(t('Сдаться?'),t('Сдаться'),()=>finishGame('lost',t('Вы сдались'))); });
   function finishGame(res,why){
-    over=true; busy=false; S.cur=null; countGame(res); save();
+    over=true; busy=false; S.cur=null; countGame(res); save(); Sound.play(res==='lost'?'bad':'end');
     const titles={won:t('Победа!'),drawn:t('Ничья'),lost:t('Поражение')};
     speak(tv({won:'Победа!',drawn:'Ничья',lost:'Поражение'}[res]));
     const meName=t('Я'), engName=t('Движок, ур. {l}',{l:lvl});
@@ -5730,12 +6173,14 @@ function settingsScreen(){
       <div class="field"><div class="fl">${t('Скорость речи')}</div>${seg('s_rate',[[0.8,'0.8×'],[1,'1×'],[1.2,'1.2×'],[1.4,'1.4×']],st.rate)}</div>
       <label class="sw">${t('Озвучивать ходы соперника')}<input type="checkbox" id="s_voice" ${st.voice?'checked':''}></label>
       <label class="sw">${t('Озвучивать задания упражнений')}<input type="checkbox" id="s_vd" ${st.voiceDrills?'checked':''}></label>
+      <label class="sw">${t('Звуки ходов и ответов')}<input type="checkbox" id="s_snd" ${st.sound?'checked':''}></label>
       <button class="btn sm" id="s_test">🔊 ${t('Проверить голос')}</button>
     </div>
     <h3>${t('Прогресс на другом устройстве')}</h3>
     <div class="card"><p class="muted small">${t('Прогресс хранится только в этом браузере. Сохрани файл и открой его на телефоне или компьютере.')}</p>
       <div class="row"><button class="btn sm wide" id="s_exp">⬇ ${t('Сохранить файл')}</button><button class="btn sm wide" id="s_imp">⬆ ${t('Загрузить файл')}</button></div>
       <input type="file" id="s_file" accept="application/json,.json" hidden></div>
+    ${pwaSettingsHTML()}
     <div class="card"><button class="btn sm ghost wide danger" id="s_reset">${t('Сбросить прогресс')}</button></div>
     <p class="muted small center">${t('Без регистрации и рекламы. Сервер считает только обезличенные числа: сколько раз открыли тренажёр и прошли упражнения.')} <a href="/delete-data#${LANG}">${t('Как удалить данные')}</a></p></div>`);
   bindBack();
@@ -5746,6 +6191,8 @@ function settingsScreen(){
   segBind('s_rate',v=>{ st.rate=+v; save(); settingsScreen(); });
   on('s_voice','change',e=>{st.voice=e.target.checked;save();});
   on('s_vd','change',e=>{st.voiceDrills=e.target.checked;save();});
+  on('s_snd','change',e=>{st.sound=e.target.checked;save(); Sound.play('ok');});
+  pwaBindSettings();
   on('s_test','click',()=>{ if(!hasTTS()) toast(t('Браузер не умеет говорить — попробуй Chrome или Safari')); speak(sanSpeech('Nf3')+'. '+sanSpeech('Bxc6+'),true); });
   on('s_exp','click',()=>{
     const blob=new Blob([JSON.stringify({app:'vslepuyu',v:1,state:S})],{type:'application/json'});
@@ -5775,6 +6222,7 @@ function dailyPlan(){
 }
 /* иконки: тонкая линия 1.8, цвет — currentColor */
 const ICONS={
+  cap:'<path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z"/><path d="M7 11.8V16c1.4 1.3 3.1 2 5 2s3.6-.7 5-2v-4.2M21 9.5V15"/>',
   chart:'<path d="M4 19h16M7 16v-5M12 16V6M17 16v-8"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2"/><circle cx="12" cy="12" r="7.2"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6M12 16.8v.2"/>',
@@ -5824,10 +6272,12 @@ function home(){
   screen(`<header class="hdr"><img class="logo" src="/icon.svg" alt="" width="40" height="40"><div class="brand"><h1 class="wm">${t('Вслепую')}</h1><div class="wm-sub">${t('Тренажёр шахмат без доски')}</div></div><div class="spacer"></div>
       <select id="lang" class="langsel" aria-label="${t('Язык интерфейса')}">${LANGS.map(([k,x])=>`<option value="${k}" ${k===LANG?'selected':''}>${k.toUpperCase()}</option>`).join('')}</select>
       <button class="icon" id="help" aria-label="${t('Как тренироваться')}" title="${t('Как тренироваться')}">${ico('help')}</button><button class="icon" id="prog" aria-label="${t('Прогресс')}" title="${t('Прогресс')}">${ico('chart')}</button><button class="icon" id="set" aria-label="${t('Настройки')}" title="${t('Настройки')}">${ico('gear')}</button></header>
+    <div id="instslot">${pwaBarHTML()}</div>
     <div class="homegrid"><div class="hcol">
     ${hero}
-    <h3>${t('Задачи')}</h3>
+    <h3>${t('Учёба и задачи')}</h3>
     <div class="tiles">
+      <button class="tile wide" id="school">${ico('cap')}<span class="tt">${t('Школа')}</span><span class="ts">${t('6 уровней: от правил до мастера')}</span></button>
       <button class="tile wide" id="cat">${ico('book')}<span class="tt">${t('Задачи по темам')}</span><span class="ts">${t('5000+ задач · твой рейтинг {r}',{r:S.prating})}</span></button>
       <button class="tile gold" id="storm">${ico('bolt')}<span class="tt">${t('Штурм')}</span><span class="ts">${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)?t('рекорд {n}',{n:Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}):t('на скорость')}</span></button>
       <button class="tile" id="rev">${ico('loop')}<span class="tt">${t('Ошибки')}</span><span class="ts">${due?t('{n} на сегодня',{n:due}):t('пока пусто')}</span></button>
@@ -5841,20 +6291,19 @@ function home(){
   if(!nextS) on('next','click',gameSetup);
   on('lang','change',e=>{ S.settings.lang=e.target.value; save(); applyLang(); home(); });
   on('prog','click',progressScreen); on('set','click',settingsScreen); on('help','click',helpScreen);
-  on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen);
+  on('cat','click',()=>catalogScreen()); on('school','click',schoolScreen); on('storm','click',stormSetup); on('rev','click',reviewScreen);
   on('start1','click',startCoords); on('startg','click',gameSetup);
   on('resume','click',()=>startGame(S.cur));
+  pwaBindBar();
 }
 
 /* экспорт для тестов */
-window.__vs={CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 tgInit();
 applyLang();
 if(!openFromLink()) home();
 hit('open'); if(TG.on) hit('tg');
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
-  window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{ /* офлайн-режим необязателен */ }); });
-}
+pwaInit();
 
 </script>
 </body>
