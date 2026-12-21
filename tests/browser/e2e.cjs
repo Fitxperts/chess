@@ -232,7 +232,7 @@ async function waitUp(url) {
     await ctx2.setOffline(false); await p2.reload(); await p2.waitForTimeout(300);
     const sfOn = await p2.evaluate(async () => { const E = window.__vs.Engine; E.init(); for (let i = 0; i < 100 && !E.ready && !E.failed; i++) await new Promise(r => setTimeout(r, 100)); return E.ready && !E.failed; });
     ok(sfOn, 'Stockfish: загрузился в чистом браузере');
-    const cached = await p2.evaluate(async () => { for (let i = 0; i < 100; i++) { if (await caches.match('/stockfish/stockfish.wasm') && await caches.match('/stockfish/stockfish.wasm.js')) return true; await new Promise(r => setTimeout(r, 100)); } return false; });
+    const cached = await p2.evaluate(async () => { for (let i = 0; i < 100; i++) { if (await caches.match('/stockfish/stockfish.wasm', { ignoreSearch: true }) && await caches.match('/stockfish/stockfish.wasm.js', { ignoreSearch: true })) return true; await new Promise(r => setTimeout(r, 100)); } return false; });
     ok(cached, 'Stockfish: движок (wasm.js + wasm) в офлайн-кэше');
     await ctx2.setOffline(true); await p2.reload(); await p2.waitForTimeout(300);
     const sfOff = await p2.evaluate(async () => { const E = window.__vs.Engine; E.init(); for (let i = 0; i < 100 && !E.ready && !E.failed; i++) await new Promise(r => setTimeout(r, 100)); return E.ready && !E.failed && await E.best('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', 20, 200); });

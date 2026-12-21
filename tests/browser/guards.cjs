@@ -31,14 +31,12 @@ let failed = 0; const ok = (c, m) => { if (c) console.log('  ok   ' + m); else {
 
     // обновление при плохой сети: старый набор остаётся
     for (let i = 0; i < 60; i++) { const s = await p2.evaluate(() => window.__vs.pwaAsk('status')); if (s && s.cached >= s.total) break; await p2.waitForTimeout(400); }
-    const left = await p2.evaluate(async () => {
-      const cur = (await caches.keys()).find(k => k.startsWith('vslepuyu-')); const c = await caches.open(cur); const old = await caches.open('vslepuyu-old');
-      const r = await c.match('/puzzles/mate.json'); await old.put('/puzzles/mate.json', r); await c.delete('/puzzles/mate.json'); return (await caches.keys()).length; });
-    await ctx.setOffline(true); await p2.evaluate(() => window.__vs.pwaAsk('fill'));
-    const st = await p2.evaluate(async () => [(await caches.keys()).includes('vslepuyu-old'), await fetch('/puzzles/mate.json').then(r => r.ok).catch(() => false)]);
-    ok(left === 2 && st[0] && st[1], 'неполное обновление без сети: прежний файл на месте и открывается');
-    await ctx.setOffline(false); await p2.evaluate(() => window.__vs.pwaAsk('fill'));
-    ok(!(await p2.evaluate(async () => (await caches.keys()).includes('vslepuyu-old'))), 'набор докачан целиком — старый кэш убран');
+    await p2.evaluate(async () => { const h = await caches.open('vslepuyu-heavy'); const k = (await h.keys()).find(r => r.url.includes('/puzzles/mate.json')); await h.put('/puzzles/mate.json?h=old', await h.match(k)); await h.delete(k); });
+    const has = () => p2.evaluate(async () => { const h = await caches.open('vslepuyu-heavy'); return [!!(await h.match('/puzzles/mate.json?h=old')), await fetch('/puzzles/mate.json').then(r => r.ok).catch(() => false), await window.__vs.pwaAsk('status').then(s => s.cached >= s.total)]; });
+    await ctx.setOffline(true); await p2.evaluate(() => window.__vs.pwaAsk('fill')); const off = await has();
+    ok(off[0] && off[1] && !off[2], 'неполное обновление без сети: прежний файл на месте и открывается — ' + off);
+    await ctx.setOffline(false); await p2.evaluate(() => window.__vs.pwaAsk('fill')); const on = await has();
+    ok(!on[0] && on[1] && on[2], 'набор докачан целиком — старое убрано — ' + on);
   } catch (e) { failed++; console.log('  FAIL исключение: ' + (e && e.stack || e)); } finally { await browser.close(); srv.kill(); fs.rmSync(data, { recursive: true, force: true }); }
   if (failed) { console.log(`ЗАЩИТА: провалов ${failed}`); process.exit(1); }
   console.log('ЗАЩИТА: всё зелёное');

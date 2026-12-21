@@ -54,7 +54,7 @@ const PGN = '[Event "t"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
       ok(await page.locator('.aline').count() === 3, `${name}: после сбоя движок поднялся сам`); await page.click('#a0');
       await page.click('#arev'); await page.waitForFunction(() => !window.__vs.an.reviewing(), null, { timeout: 40000 }).catch(() => {});
       const marks = await page.evaluate(() => window.__vs.an.marks());
-      ok(marks[5] === '??' && marks[0] === '' && marks[6] === '', `${name}: разбор нашёл зевок 3…Кf6?? и не ругает хорошие ходы — ${JSON.stringify(marks)}`);
+      ok(marks[5] === '??' && marks[0] === '' && marks[1] === '' && marks[6] === '', `${name}: разбор нашёл зевок 3…Кf6?? и не ругает хорошие ходы — ${JSON.stringify(marks)} ${await page.evaluate(() => window.__vs.an.evals().join(" "))}`);
       await page.click('#a3'); await page.waitForTimeout(150);
       ok(/Мат/.test(await page.textContent('#alines')) && /1-0/.test(await page.textContent('#evt')), `${name}: на мате шкала и подпись верные`);
 

@@ -593,7 +593,8 @@ const Builtin={ worker:null, failed:false, seq:0, wait:new Map(),
     if(!this.worker) return Promise.resolve(builtinMove(fen,1,noise));
     return new Promise(res=>{
       const id=++this.seq;
-      const to=setTimeout(()=>{ if(this.wait.delete(id)) res(builtinMove(fen,1,noise)); },12000);
+      // поток считает не дольше 3 с сам; молчит 8 с — завис: завершаем и в следующий раз поднимаем новый
+      const to=setTimeout(()=>{ if(!this.wait.has(id)) return; if(this.worker){ this.worker.terminate(); this.worker=null; } const ws=[...this.wait.values()]; this.wait.clear(); ws.forEach(w=>w(undefined)); },8000);
       this.wait.set(id,m=>{ clearTimeout(to); res(m===undefined?builtinMove(fen,1,noise):m); });
       this.worker.postMessage({id,fen,depth,noise});
     });
@@ -702,17 +703,23 @@ const SP_FILE=Object.assign(Object.create(null),{'ай':'a','бы':'b','бэй':
 const SP_NUM=Object.assign(Object.create(null),{'1':'1','один':'1','одна':'1','раз':'1','one':'1','won':'1','2':'2','два':'2','две':'2','two':'2','to':'2','too':'2','3':'3','три':'3','three':'3','tree':'3','4':'4','четыре':'4','four':'4','for':'4','5':'5','пять':'5','five':'5','6':'6','шесть':'6','six':'6','7':'7','семь':'7','seven':'7','8':'8','восемь':'8','eight':'8','ate':'8'});
 function parseSpoken(text){
   let x=text.toLowerCase().replace(/ё/g,'е');
-  if(/рокир|castl|коротк\S*\s*$|длинн\S*\s*$/.test(x)) return /длин|больш|long|queen|ферзев/.test(x)?'O-O-O':'O-O';
+  const cs=spokenCastle(text); if(cs) return cs==='any'?'O-O':cs;
   let piece='', promo='';
   const pm=x.match(/(?:превращ\S*|promot\S*|becomes)\s+(?:в\s+|to\s+|a\s+)?(\S+)/);
   if(pm){ const w=pm[1]; promo=/ферз|queen/.test(w)?'Q':/ладь|rook/.test(w)?'R':/слон|bishop/.test(w)?'B':/кон|knight|night/.test(w)?'N':''; x=x.slice(0,pm.index); }
-  if(/корол|king/.test(x)) piece='K'; else if(/ферз|queen/.test(x)) piece='Q'; else if(/ладь|ладей|тура|rook/.test(x)) piece='R'; else if(/слон|bishop/.test(x)) piece='B'; else if(/кон[ьяеё]|конем|лошад|knight|night/.test(x)) piece='N';
+  const words=voiceWords(x), lastP=wordPiece(words[words.length-1]||'');
+  piece=spokenPiece(words); let tailPromo='';
+  if(lastP&&!'KP'.includes(lastP)&&!spokenPiece(words.slice(0,-1))){ piece=''; tailPromo=lastP; }   // «е восемь конь»
+  if(piece==='P') piece='';
   const toks=x.split(/[\s,.;:!?\-–—]+/).filter(Boolean).flatMap(tok=>/\d/.test(tok)?(tok.match(/[a-zа-я]+|\d/g)||[]):[tok]);
   let s=''; for(const tok of toks){ if(SP_FILE[tok]) s+=SP_FILE[tok]; else if(SP_NUM[tok]) s+=SP_NUM[tok]; else s+=' '; }
   const sqs=s.match(/[a-h][1-8]/g)||[];
   if(!sqs.length) return null;
   if(sqs.length>=2 && !piece) return sqs[sqs.length-2]+sqs[sqs.length-1]+(promo?promo.toLowerCase():'');
-  return piece+sqs[sqs.length-1]+(promo?'='+promo:'');
+  const to=sqs[sqs.length-1];
+  if(tailPromo){ if(/[18]$/.test(to)) promo=promo||tailPromo; else piece=tailPromo; }
+  const pf=!piece&&words.some(w=>VOICE_TAKE.test(w))&&s.match(/([a-h])\s+[a-h][1-8]\s*$/);   // «е бьёт дэ пять»
+  return piece+(pf?pf[1]:'')+to+(promo?'='+promo:'');
 }
 
 /* ============================== панель ввода хода (партия и задачи) ============================== */
@@ -775,7 +782,7 @@ function bindMoveInput(o){
     rec.onend=()=>{recOn=false;const m=$('#mic'); if(m) m.classList.remove('on');};
     rec.onerror=e=>{ o.setStatus(e.error==='not-allowed'?t('Нет доступа к микрофону — разреши в настройках браузера'):t('Не расслышал, попробуй ещё раз')); };
     rec.onresult=e=>{
-      if(!o.canMove()) return;   // услышали не в свой ход — ходить за соперника нельзя
+      if(!o.canMove()) return;   // пока слушали, очередь хода могла смениться
       const alts=[...e.results[0]].map(a=>a.transcript).filter(Boolean);
       const r=voicePick(o.g(),alts);
       if(r.move){ inp.value=nota(r.move.san); doMove(r.move); return; }
@@ -785,8 +792,7 @@ function bindMoveInput(o){
         $('#choices').querySelectorAll('button').forEach(b=>{ b.onclick=()=>doMove(r.choices[+b.dataset.vc]); });
         return;
       }
-      const p=parseSpoken(alts[0]||'');
-      if((r.illegal||p)&&!(p&&matchMove(o.g(),p).length)&&p){ inp.value=nota(p); o.onError(nota(p)); } else o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:alts[0]||''}));
+      if(r.said){ inp.value=nota(r.said); o.onError(nota(r.said)); } else o.setStatus(t('Услышал: «{a}». Не понял ход.',{a:alts[0]||''}));
     };
     try{ rec.start(); }catch(e){ o.setStatus(t('Микрофон недоступен')); }
   });
@@ -893,6 +899,7 @@ function startPuzzle(){
     g:()=>g, canMove:()=>!done, setStatus,
     onError:x=>miss(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x}),tv('Такого хода нет')),
     onMove:mv=>{
+      if(done) return;
       const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
       if(!res){ miss(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:nota(mv.san)}),tv('Такого хода нет')); return; }
       if(g.in_checkmate()){ finish(true,res); return; }
@@ -994,7 +1001,8 @@ function startGame(resume){
     const p=g.get(s);
     if(sel&&sel!==s){
       const from=sel, cands=g.moves({verbose:true}).filter(m=>m.from===from&&m.to===s);
-      if(cands.length){ sel=null; userMove({from,to:s,promotion:'q'}); return; }
+      if(cands.length>1){ sel=null; render(); input.submit(from+s,true); return; }   // превращение: спросить фигуру
+      if(cands.length){ sel=null; userMove({from,to:s}); return; }
       if(p&&p.color===me){ sel=s; render(); return; }
       sel=null; render(); setStatus(t('Отсюда так не пойти. Выбери поле фигуры ещё раз.')); return;
     }
@@ -1044,7 +1052,7 @@ function startGame(resume){
     setTimeout(()=>ov.remove(),3000); ov.onclick=()=>ov.remove();
   });
   on('rep','click',()=>{ const lo=lastOpp(); if(lo) speak(sanSpeech(lo.san),true); else setStatus(t('Соперник ещё не ходил')); });
-  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; persist(); render(); });
+  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; sel=null; persist(); render(); });
   on('ask','click',()=>{
     if(over||busy) return;
     const get=getterFromGame(g); const h=g.history({verbose:true});

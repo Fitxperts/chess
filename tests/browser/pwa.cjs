@@ -135,13 +135,24 @@ async function waitUp(url) {
       // неоднозначное — не угадываем, а даём выбрать
       const amb = V.voicePick(new Chess('4k3/8/8/8/8/8/4K3/R6R w - - 0 1'), ['ладья дэ один']);
       if (!(amb.choices && amb.choices.length === 2) ) out.push('две ладьи на d1: ждали выбор из двух, получили ' + JSON.stringify(amb.move ? amb.move.san : amb));
-      // невозможный ход: сами другой не делаем (раньше «е4» превращалось в Кe4)
-      for (const say of ['е4', 'пешка е4']) { const r = V.voicePick(new Chess('4k3/8/8/8/8/2N5/8/4K3 w - - 0 1'), [say]); if (r.move) out.push(`«${say}» пешкой нельзя, а сделан ${r.move.san}`); }
       const none = V.voicePick(new Chess(pos.start), ['привет как дела']);
       if (!none.none) out.push('посторонняя фраза не должна становиться ходом');
       const bad = V.voicePick(new Chess(pos.start), ['конь эф шесть']);
       if (bad.move) out.push('«конь эф шесть» за белых: такого хода нет, а сделан ' + bad.move.san);
-      return [cases.length, out];
+      // ревью 22.12: невозможный или неточный ход не подменяется другим
+      const at = (fen, ...san) => { const g = new Chess(fen); san.forEach(m => g.move(m)); return g; };
+      const show = r => r.move ? r.move.san : r.choices ? 'выбор:' + r.choices.map(m => m.san).join('/') : 'нет';
+      const st = pos.start;
+      for (const [g, alts, want] of [
+        [at(st, 'e4', 'e6'), ['е четыре'], 'нет'], [at(st, 'e4', 'e5'), ['король е один'], 'нет'], [at(st, 'Nc3', 'e5'), ['ладья а один'], 'нет'], [at(st, 'h3', 'e5'), ['конь же один эф четыре'], 'нет'],
+        [at('8/8/8/8/2K5/8/3Q4/7k w - - 0 1'), ['королева дэ пять'], 'Qd5+'], [at(st, 'e4', 'e5'), ['королева е два'], 'Qe2'],
+        [at('3q3k/8/2N5/8/8/8/8/3Q2K1 w - - 0 1'), ['конь бьёт ферзя дэ восемь'], 'Nxd8'], [at('r6k/8/8/8/8/8/6B1/R5K1 w - - 0 1'), ['слон бьёт ладью на а восемь'], 'Bxa8'],
+        [at('k7/8/8/8/2p5/1P6/8/K7 w - - 0 1'), ['Bc4'], 'нет'], [at(st, 'e4', 'e5', 'd4', 'd5'), ['дэ четыре', 'бэ четыре'], 'выбор:b4'],
+        [at('8/4P2k/8/8/8/8/8/6K1 w - - 0 1'), ['е восемь'], 'выбор:e8=Q/e8=R/e8=B/e8=N'], [at('8/4P2k/8/8/8/8/8/6K1 w - - 0 1'), ['е восемь конь'], 'e8=N'],
+        [at('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), ['рокировка'], 'выбор:O-O/O-O-O'], [at(st), [''], 'нет'],
+      ]) { const got = show(V.voicePick(g, alts)); if (got.split('/').sort().join('/') !== want.split('/').sort().join('/')) out.push(`«${alts[0]}» → ${got}, ждали ${want}`); }
+      if (V.voicePick(at('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), ['ладья на длинную']).move) out.push('«ладья на длинную» не должна становиться рокировкой');
+      return [cases.length + 15, out];
     });
     ok(voice[1].length === 0, `голос: ${voice[0]} фраз распознавателя разобраны в верные ходы ${voice[1].slice(0, 4).join('; ')}`);
 
@@ -157,6 +168,22 @@ async function waitUp(url) {
     await page.waitForFunction(() => document.querySelector('#ml').innerText.trim().split(/\s+/).length >= 2, null, { timeout: 15000 }).catch(() => {});
     ok(/e4/.test(await page.evaluate(() => document.querySelector('#ml').innerText)), 'партия: ход e2–e4 касанием сделан, соперник ответил');
     await page.click('#resign'); await page.click('[data-y]'); await page.waitForTimeout(200);
+
+    // ход в чужую очередь голосом: распознаватель ответил, пока думает соперник
+    await page.goto(base + '/'); await page.evaluate(() => { window.webkitSpeechRecognition = function () { window.__rec = this; this.start = () => this.onstart && this.onstart(); this.stop = this.abort = () => {}; }; window.SpeechRecognition = window.webkitSpeechRecognition; });
+    await page.click('.step[data-run="game"]'); await page.click('#start'); await page.waitForSelector('#gb');
+    await page.click('#mic');
+    await page.evaluate(() => { document.querySelector('#gb [data-sq="e2"]').click(); document.querySelector('#gb [data-sq="e4"]').click(); window.__rec.onresult({ results: [[{ transcript: 'е пять' }]] }); });
+    await page.waitForTimeout(2500);
+    const turn = await page.evaluate(() => window.__vs.state().cur.sans);
+    ok(turn.length === 2 && turn[0] === 'e4', 'голос не ходит за соперника, пока тот думает: ' + turn.join(' '));
+
+    // встроенный движок на глубине 3 отвечает за секунды даже в сложной позиции
+    const ms = await page.evaluate(async () => { const t0 = performance.now(); const m = await window.__vs.Builtin.move('r2q1rk1/ppp2ppp/2npbn2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 6 8', 4, 10); return m ? Math.round(performance.now() - t0) : -1; });
+    ok(ms > 0 && ms < 5000, `встроенный движок укладывается в предел времени (${ms} мс)`);
+
+    // школа: «Назад» до загрузки задач — без ошибок
+    await page.goto(base + '/'); await page.waitForSelector('#school'); await page.evaluate(() => { document.querySelector('#school').click(); document.querySelector('#back').click(); }); await page.waitForTimeout(500);
 
     // школа: 6 уровней, в каждом уроки с задачами своего диапазона Эло (без сети)
     await page.goto(base + '/'); await page.waitForSelector('#school');

@@ -6,11 +6,14 @@
 
 Общие правила работы (коммиты, verify.sh, ревью, сервер) — `CLAUDE.md` репозитория `Fitxperts/claude-setup`.
 
+Образец: https://unichess.ru
+
 ## Устройство
 
 - `src/app.html` — весь интерфейс (HTML, CSS, JS без фреймворков); логика — `src/app.js`, задачи по темам и штурм — `src/catalog.js`. `lib/chess.js` — правила (BSD-2), встраивается сборкой.
 - `python3 build.py` → `index.html`. **index.html коммитится**: `checks/build.sh` в verify.sh падает, если он устарел.
-- `src/sw.js` → `public/sw.js`, `src/engine*.js` → `public/builtin.js` — тоже собирает `build.py` (офлайн-список и версия кэша). `src/pwa.js` — установка, `src/sound.js` — звуки, `src/voice.js` — разбор голосовых ходов, `src/school.js` — уровни, `src/board.js` — фигуры, цвета, стрелки, перетаскивание, `src/analysis.js` — доска анализа (свой поток Stockfish).
+- Сборка пишет ещё `public/sw.js` (из `src/sw.js`) и `public/builtin.js` (движок для потока) — тоже коммитятся. Новый файл, нужный без сети, — в `CORE` или `HEAVY` в `build.py`; правка `serve.py` тоже требует пересборки.
+- `src/voice.js` — голос, `src/sound.js` — звук, `src/pwa.js` — установка и офлайн, `src/school.js` — уровни, `src/board.js` — фигуры, цвета, стрелки, перетаскивание, `src/analysis.js` — доска анализа (свой поток Stockfish).
 - `serve.py` — отдаёт страницу со строгим CSP (хеши встроенных скриптов считаются при старте), `/health`, `/metrics`, `POST /api/hit`, статику из `public/`.
 - Stockfish 10 (GPL-3) — `public/stockfish/`, свой сервер, Web Worker (WASM или asm.js); без него играет встроенный движок.
 - Задачи по темам — `public/puzzles/<раздел>.json` из базы Lichess (CC0): `python3 -I tools/build_puzzles.py lichess_db_puzzle.csv.zst`. Темы в `CATALOG` (src/catalog.js) и `SECTIONS` (tools/build_puzzles.py) должны совпадать — `tests/test_puzzles.py`.

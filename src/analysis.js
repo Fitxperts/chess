@@ -2,13 +2,14 @@
    разбор партии с отметками ошибок. Движок — свой отдельный поток (не тот, что играет), работает без сети. */
 const START_FEN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const Analyzer={ worker:null, ready:false, failed:false, asm:false, busy:false, crashes:0, dog:0, job:null, next:null, onstate:null,
+  /* Contempt по умолчанию приукрашивает оценку той стороне, чей ход: оценка «качалась» и разбор ругал 1.e4 */
   init(){
     if(this.worker||this.failed) return;
     const url=(!this.asm&&wasmOk())?'/stockfish/stockfish.wasm.js':'/stockfish/stockfish.js';
     let w; const bad=()=>{ if(this.worker!==w) return; if(this.ready){ this.crash(); return; } try{ w&&w.terminate(); }catch(e){ /* уже остановлен */ } this.worker=null;
       if(!this.asm&&url.endsWith('wasm.js')){ this.asm=true; this.init(); } else { this.failed=true; this.onstate&&this.onstate(); } };
     try{ w=this.worker=new Worker(url); }catch(e){ this.worker=w=null; bad(); return; }
-    w.onmessage=e=>this.line(String(e.data)); w.onerror=bad; w.postMessage('uci'); w.postMessage('setoption name MultiPV value 3'); w.postMessage('isready');
+    w.onmessage=e=>this.line(String(e.data)); w.onerror=bad; w.postMessage('uci'); w.postMessage('setoption name Contempt value 0'); w.postMessage('setoption name Analysis Contempt value Off'); w.postMessage('isready');
     setTimeout(()=>{ if(!this.ready) bad(); },url.endsWith('wasm.js')?9000:16000);
   },
   /* движок упал или замолчал: один раз поднимаем заново с той же позицией, потом честно говорим «не работает» */
@@ -26,9 +27,9 @@ const Analyzer={ worker:null, ready:false, failed:false, asm:false, busy:false, 
     j.lines[+m[2]-1]={depth:+m[1],mate:m[3]==='mate'?sgn*m[4]:null,cp:m[3]==='cp'?sgn*m[4]:null,pv:m[5].split(' ')};
     if(j.tick&&+m[2]===1) j.tick(j.lines);
   },
-  /* считать позицию; прежний расчёт прерывается. ms — сколько думать */
-  go(fen,ms,tick,done){ this.live=this.next={fen,ms,tick,done,lines:[]}; if(this.busy) this.worker.postMessage('stop'); else this.pump(); },
-  pump(){ if(!this.ready||this.busy||!this.next) return; const j=this.next; this.next=null; this.job=j; this.busy=true; this.worker.postMessage('position fen '+j.fen); this.worker.postMessage('go movetime '+j.ms); clearTimeout(this.dog); this.dog=setTimeout(()=>this.crash(),j.ms+10000); },
+  /* считать позицию; прежний расчёт прерывается. ms — сколько думать; depth — одна линия до этой глубины (ms тогда предел) */
+  go(fen,ms,tick,done,depth){ this.live=this.next={fen,ms,tick,done,depth,lines:[]}; if(this.busy) this.worker.postMessage('stop'); else this.pump(); },
+  pump(){ if(!this.ready||this.busy||!this.next) return; const j=this.next; this.next=null; this.job=j; this.busy=true; this.worker.postMessage('setoption name MultiPV value '+(j.depth?1:3)); this.worker.postMessage('position fen '+j.fen); this.worker.postMessage('go '+(j.depth?'depth '+j.depth+' ':'')+'movetime '+j.ms); clearTimeout(this.dog); this.dog=setTimeout(()=>this.crash(),j.ms+10000); },
   quit(){ clearTimeout(this.dog); this.crashes=0; this.live=this.next=this.job=null; this.onstate=null; if(this.worker) try{ this.worker.terminate(); }catch(e){ /* уже остановлен */ } this.worker=null; this.ready=this.busy=false; this.failed=false; }
 };
 /* оценка в «сантипешках» за белых для сравнения и шкалы; мат — большое число */
@@ -48,7 +49,7 @@ function anFenError(fen){
 }
 function analysisScreen(o){
   o=o||{};
-  let fens=[o.fen||START_FEN], moves=[], marks=[], pos=0, flip=!!o.flip, sel=null, lines=[], reviewing=false, alive=true, run=0;
+  let fens=[o.fen||START_FEN], moves=[], marks=[], pos=0, flip=!!o.flip, sel=null, lines=[], reviewing=false, alive=true, run=0, evals=[];
   const back=o.back||home;
   function load(fen,ucis){ const g=new Chess(fen); fens=[fen]; moves=[]; marks=[]; for(const m of ucis){ const r=typeof m==='string'&&!/^[a-h][1-8][a-h][1-8]/.test(m)?g.move(m,{sloppy:true}):uciMove(g,typeof m==='string'?m:m.from+m.to+(m.promotion||'')); if(!r) break; moves.push(r); fens.push(g.fen()); } }
   if(o.moves) load(fens[0],o.moves);
@@ -110,12 +111,12 @@ function analysisScreen(o){
   }
   /* разбор партии: короткий расчёт каждой позиции, потом отметки ошибок */
   function review(){
-    reviewing=true; const ev=[], my=++run; drawMoves(); const btn=$('#arev'); btn.hidden=false; btn.disabled=true;
+    reviewing=true; const ev=evals=[], my=++run; drawMoves(); const btn=$('#arev'); btn.hidden=false; btn.disabled=true;
     const step=i=>{ if(!alive||my!==run) return; if(i>=fens.length){ finish(); return; }
       btn.textContent=t('Разбираю: {a} из {n}',{a:i,n:moves.length}); const g=new Chess(fens[i]);
       if(g.game_over()){ ev[i]=g.in_checkmate()?(g.turn()==='w'?-10000:10000):0; step(i+1); return; }
-      // медленный телефон или только что поднятый движок за 0,26 с считает слишком мелко — такой ход пересчитываем дольше
-      const look=ms=>Analyzer.go(fens[i],ms,null,ls=>{ if(!alive||my!==run) return; const l=ls[0]; if(ms<1000&&(!l||(l.depth<10&&l.mate===null))){ look(1500); return; } ev[i]=l?anCp(l):(ev[i-1]||0); step(i+1); }); look(260); };
+      // до одной глубины на любом телефоне: по времени под нагрузкой отметки «скакали» и ругали хорошие ходы
+      Analyzer.go(fens[i],5000,null,ls=>{ ev[i]=ls[0]?anCp(ls[0]):(ev[i-1]||0); step(i+1); },14); };
     const finish=()=>{ reviewing=false; btn.disabled=false; btn.textContent=t('Разобрать партию'); marks=moves.map((m,k)=>anMark(ev[k],ev[k+1],m.color==='w'));
       const n=x=>marks.filter(y=>y===x).length; toast(t('Зевков {a}, ошибок {b}, неточностей {c}',{a:n('??'),b:n('?'),c:n('?!')})); const f=marks.findIndex(x=>x==='??'||x==='?'); if(f>=0) pos=f+1; all(); };
     step(0);
@@ -138,7 +139,7 @@ function analysisScreen(o){
   const key=e=>{ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$('.overlay')) return; const k={ArrowLeft:()=>goTo(pos-1),ArrowRight:()=>goTo(pos+1),Home:()=>goTo(0),End:()=>goTo(moves.length)}[e.key]; if(k){ e.preventDefault(); k(); } };
   document.addEventListener('keydown',key); cleanups.push(()=>{ alive=false; document.removeEventListener('keydown',key); Analyzer.quit(); });
   Analyzer.onstate=()=>{ if(!alive) return; if(Analyzer.failed&&reviewing){ stopReview(); drawMoves(); } drawLines(); }; Analyzer.init(); bar(0,'0.0'); all();
-  window.__vs.an={fens:()=>fens,pos:()=>pos,marks:()=>marks,lines:()=>lines,reviewing:()=>reviewing};
+  window.__vs.an={fens:()=>fens,pos:()=>pos,marks:()=>marks,lines:()=>lines,reviewing:()=>reviewing,evals:()=>evals};
 }
 /* расстановка позиции */
 function setupScreen(fen,o){

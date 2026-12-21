@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-cp -r src lib public build.py "$tmp/"
+cp -r src lib public build.py serve.py "$tmp/"
 python3 -I "$tmp/build.py" >/dev/null
 for f in index.html public/sw.js public/builtin.js; do
   if ! cmp -s "$tmp/$f" "$f"; then

@@ -34,6 +34,7 @@ function schoolScreen(){
   screen(`<div class="col">${topBar(t('Школа'))}<p class="muted">${t('Шесть уровней: от правил до задач мастера. Проходи по порядку или начни со своего.')}</p><div id="scl"><div class="card empty">${t('Загружаю задачи…')}</div></div></div>`);
   bindBack();
   schoolLoad().then(all=>{
+    if(!$('#scl')) return;
     const prog=SCHOOL.map(lv=>schoolLevelProgress(lv,all));
     const next=Math.max(0,prog.findIndex(([d,n])=>d<n));
     $('#scl').innerHTML=`<button class="btn primary wide" id="sgo">${t('Продолжить: {l}',{l:t(SCHOOL[next].title)})}</button><div class="path" style="margin-top:12px">${SCHOOL.map((lv,i)=>{ const [d,n]=prog[i];
@@ -41,7 +42,8 @@ function schoolScreen(){
     const open=i=>{ if(SCHOOL[i].course){ courseFromSchool=true; courseScreen(); } else schoolLevel(i,all); };
     on('sgo','click',()=>open(next));
     $$('#scl .step').forEach(b=>{ b.onclick=()=>open(+b.dataset.lv); });
-  }).catch(()=>{ $('#scl').innerHTML=`<div class="card empty">${t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')}</div>`; });
+  }).catch(()=>{ if(!$('#scl')) return;
+    $('#scl').innerHTML=`<div class="card empty">${t('Не удалось загрузить задачи. Проверь интернет и открой раздел ещё раз.')}</div><button class="btn wide" id="sre">${t('Ещё раз')}</button>`; on('sre','click',schoolScreen); });
 }
 function schoolLevel(i,all){
   const lv=SCHOOL[i]; if(!lv||lv.course){ schoolScreen(); return; }

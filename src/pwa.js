@@ -2,7 +2,8 @@
    Android/Chrome/Edge: ловим beforeinstallprompt и показываем свою кнопку «Установить» — так ставится настоящее
    приложение со своим значком, а не ярлык сайта. iPhone и встроенные браузеры (Telegram, Instagram) этого события
    не дают — там показываем честную инструкцию. Состояние «всё ли скачано для режима полёта» спрашиваем у сервис-воркера. */
-const PWA={ ev:null, installed:false, reg:null, hadController:false, status:null };
+const PAGE_VERSION='__PAGE__';   // хеш страницы, подставляет build.py
+const PWA={ asked:false, ev:null, installed:false, reg:null, hadController:false, status:null };
 function pwaStandalone(){ try{ return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true; }catch(e){ return false; } }
 function pwaPlatform(){ const ua=navigator.userAgent||''; if(/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return 'ios'; return /android/i.test(ua)?'android':'desk'; }
 function pwaInApp(){ return TG.on||/Telegram|Instagram|FBAN|FBAV|MicroMessenger|; wv\)/i.test(navigator.userAgent||''); }
@@ -13,23 +14,33 @@ function pwaInit(){
   window.addEventListener('appinstalled',()=>{ PWA.ev=null; PWA.installed=true; pwaRefresh(); toast(t('Приложение установлено — значок на главном экране')); });
   if(!pwaSupported()) return;
   PWA.hadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(PWA.hadController) pwaUpdateBar(); PWA.hadController=true; });
-  const reg=()=>{ navigator.serviceWorker.register('/sw.js').then(r=>{ PWA.reg=r; }).catch(()=>{ /* офлайн-режим необязателен */ }); };
-  if(document.readyState==='complete') reg(); else window.addEventListener('load',reg);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(PWA.hadController) pwaAsk('status').then(s=>{ if(s&&s.page!==PAGE_VERSION) pwaUpdateBar(); }); PWA.hadController=true; });
   // прошлый раз набор скачался не целиком — тихо докачать
   setTimeout(()=>{ if(navigator.onLine!==false) pwaAsk('status').then(s=>{ if(s&&s.cached<s.total) pwaAsk('fill'); }); },8000);
+  const reg=()=>{ navigator.serviceWorker.register('/sw.js').then(r=>{ PWA.reg=r; }).catch(()=>{ /* офлайн-режим необязателен */ }); };
+  if(document.readyState==='complete') reg(); else window.addEventListener('load',reg);
 }
 /* спросить сервис-воркер: сколько файлов из нужных без сети уже скачано; type 'fill' — докачать */
 function pwaAsk(type){
   return new Promise(res=>{
     if(!pwaSupported()){ res(null); return; }
-    const to=setTimeout(()=>res(null),type==='fill'?60000:4000);
+    const to=setTimeout(()=>res(null),4000);
     navigator.serviceWorker.ready.then(r=>{
       const sw=r.active; if(!sw){ clearTimeout(to); res(null); return; }
       const ch=new MessageChannel(); ch.port1.onmessage=e=>{ clearTimeout(to); PWA.status=e.data; res(e.data); };
       sw.postMessage({type},[ch.port2]);
     }).catch(()=>{ clearTimeout(to); res(null); });
   });
+}
+/* докачка: воркер качает в фоне, а мы спрашиваем, сколько готово; полминуты без движения — сдаёмся */
+async function pwaFill(){
+  pwaAsk('fill'); let last=-1, still=0, s=null;
+  while(still<15){
+    await new Promise(r=>setTimeout(r,2000)); s=await pwaAsk('status');
+    if(s&&s.cached>=s.total) return s;
+    if(s&&s.cached>last){ last=s.cached; still=0; } else still++;
+  }
+  return s;
 }
 function pwaCanOffer(){ return !pwaStandalone()&&!PWA.installed&&(!!PWA.ev||pwaPlatform()!=='desk'); }
 /* плашка на главной */
@@ -65,7 +76,7 @@ function pwaHelp(){
 }
 function pwaOfflineText(s){
   if(!pwaSupported()) return t('Этот браузер не умеет работать без сети. Открой в Chrome или Safari.');
-  if(!s) return t('Проверяю, всё ли скачано для работы без сети…');
+  if(!s) return PWA.asked?t('Ещё скачивается или не получилось. Проверь сеть и нажми «Скачать для работы без сети».'):t('Проверяю, всё ли скачано для работы без сети…');
   if(s.cached>=s.total) return t('Всё скачано: тренажёр, задачи и движок работают без сети, в том числе в режиме полёта.');
   return t('Для работы без сети скачано {a} из {n} файлов.',{a:s.cached,n:s.total});
 }
@@ -74,14 +85,14 @@ function pwaSettingsHTML(){
   const inst=pwaStandalone()||PWA.installed, s=PWA.status;
   return `<div id="pwacard"><h3>${t('Приложение и работа без сети')}</h3><div class="card">
     <p class="small" id="offst">${pwaOfflineText(s)}</p>
-    ${s&&s.cached<s.total?`<button class="btn sm wide" id="s_fill">⬇ ${t('Скачать для работы без сети')}</button>`:''}
+    ${(s?s.cached<s.total:PWA.asked&&pwaSupported())?`<button class="btn sm wide" id="s_fill">⬇ ${t('Скачать для работы без сети')}</button>`:''}
     ${inst?`<p class="muted small">${t('Открыто как приложение.')}</p>`:`<button class="btn sm wide" id="s_inst">${t('Установить как приложение')}</button>`}
   </div></div>`;
 }
 function pwaBindSettings(){
   on('s_inst','click',pwaInstall);
-  on('s_fill','click',async()=>{ const b=$('#s_fill'); if(b){ b.disabled=true; b.textContent=t('Скачиваю…'); } const s=await pwaAsk('fill'); if(!s) toast(t('Не получилось скачать — проверь сеть')); pwaRefresh(); });
-  if(!PWA.status) pwaAsk('status').then(s=>{ const el=$('#offst'); if(el&&s) pwaRefresh(); });
+  on('s_fill','click',async()=>{ const b=$('#s_fill'); if(b){ b.disabled=true; b.textContent=t('Скачиваю…'); } const s=await pwaFill(); if(!s||s.cached<s.total) toast(t('Не получилось скачать — проверь сеть')); pwaRefresh(); });
+  if(!PWA.asked) pwaAsk('status').then(()=>{ PWA.asked=true; pwaRefresh(); });
 }
 function pwaUpdateBar(){
   if($('#updbar')) return;
