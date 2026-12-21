@@ -49,7 +49,7 @@ function openFromLink(){
   if(o==='daily'){ dailyPuzzle(); return true; }
   if(o==='catalog'){ catalogScreen(); return true; }
   if(o==='game'){ if(S.cur) startGame(S.cur); else gameSetup(); return true; }
-  if(o==='install'){ home(); setTimeout(()=>{ if(pwaCanOffer()) pwaInstall(); },1200); return true; }
+  if(o==='install'){ home(); setTimeout(pwaOfferNow,600); return true; }
   const m=/^pz\.([a-z]{1,12})\.([a-z0-9-]{1,16})\.([A-Za-z0-9_-]{1,20})$/.exec(o);
   if(m&&m[2]==='rules'){ courseScreen(); return true; }   // задания курса открываются только из урока
   if(m&&findTopic(m[1],m[2])){

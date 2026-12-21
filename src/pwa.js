@@ -68,8 +68,9 @@ function pwaBindBar(){ on('instGo','click',pwaInstall); }
 async function pwaInstall(){
   const P=pwaPlatform();
   if(PWA.prompt){
-    const e=PWA.prompt; PWA.prompt=null;
-    try{ e.prompt(); const r=await e.userChoice; if(r&&r.outcome==='accepted'){ hit('install'); return; } }catch(err){ /* окно не открылось — покажем подсказку */ }
+    // окно установки Chrome открывается только по нажатию человека; событие одноразовое — сбрасываем после показа
+    const e=PWA.prompt;
+    try{ await e.prompt(); PWA.prompt=null; await e.userChoice; return; }catch(err){ /* окно не открылось — покажем подсказку */ }
   }
   pwaHelp(P);
 }
@@ -100,5 +101,14 @@ function pwaSettingsHTML(){
     <p class="small" id="offst">${pwaOfflineText()}</p>
     ${inst?`<p class="muted small">${t('Открыто как приложение.')}</p>`:TG.on?`<p class="muted small">${t('В Telegram тренажёр открывается внутри чата. Чтобы поставить как приложение, открой ссылку в Chrome или Safari.')}</p>`:`<button class="btn sm wide" id="s_inst">📲 ${t('Установить как приложение')}</button>`}
   </div>`;
+}
+/* пришли из встроенного браузера по «Открыть в Chrome»: одно окно с кнопкой — системная установка требует нажатия */
+function pwaOfferNow(){
+  if(!pwaCanOffer()) return;
+  const box=document.createElement('div'); box.className='modal'; box.id='instAsk';
+  box.innerHTML=`<div class="card"><h3>${t('Установить «Вслепую»')}</h3><p>${t('Поставь как приложение: своя иконка, работает без интернета.')}</p><div class="row"><button class="btn primary wide" id="instYes">${t('Установить')}</button><button class="btn wide" id="instNo">${t('Не сейчас')}</button></div></div>`;
+  document.body.appendChild(box);
+  document.getElementById('instYes').onclick=()=>{ box.remove(); pwaInstall(); };
+  document.getElementById('instNo').onclick=()=>box.remove();
 }
 function pwaBindSettings(){ on('s_inst','click',pwaInstall); pwaOfflineCheck(); }

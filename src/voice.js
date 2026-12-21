@@ -9,21 +9,21 @@ const VX_FILE = Object.assign(Object.create(null), {
   'а':'a','a':'a','ай':'a','эй':'a','ей':'a','ay':'a','aa':'a','ah':'a',
   'бэ':'b','бе':'b','б':'b','би':'b','вэ':'b','ве':'b','бы':'b','b':'b','bee':'b','be':'b','bi':'b',
   'цэ':'c','це':'c','ц':'c','си':'c','с':'c','се':'c','сэ':'c','сы':'c','це-':'c','c':'c','see':'c','sea':'c','si':'c','she':'c',
-  'дэ':'d','де':'d','д':'d','ди':'d','где':'d','тэ':'d','те':'d','d':'d','dee':'d','de':'d','di':'d','the':'d',
+  'дэ':'d','де':'d','д':'d','ди':'d','где':'d','тэ':'d','те':'d','d':'d','dee':'d','de':'d','di':'d',
   'е':'e','э':'e','йе':'e','ие':'e','и':'e','ее':'e','e':'e','ee':'e','eh':'e',
   'эф':'f','еф':'f','ф':'f','ефф':'f','эфф':'f','f':'f','ef':'f','eff':'f','if':'f',
   'жэ':'g','же':'g','ж':'g','гэ':'g','ге':'g','г':'g','джи':'g','джей':'g','g':'g','gee':'g','ji':'g','jee':'g','geez':'g',
   'аш':'h','ха':'h','х':'h','эйч':'h','наш':'h','ваш':'h','аж':'h','ош':'h','h':'h','aitch':'h','age':'h','eight-h':'h','etch':'h',
 });
 const VX_RANK = Object.assign(Object.create(null), {
-  '1':'1','один':'1','одна':'1','одну':'1','раз':'1','первая':'1','первой':'1','one':'1','won':'1','first':'1',
-  '2':'2','два':'2','две':'2','второй':'2','вторая':'2','tu':'2','two':'2','to':'2','too':'2','second':'2',
-  '3':'3','три':'3','тре':'3','третья':'3','third':'3','three':'3','tree':'3','free':'3',
-  '4':'4','четыре':'4','четыри':'4','четвёртая':'4','four':'4','for':'4','fore':'4','fourth':'4',
+  '1':'1','один':'1','одна':'1','одну':'1','раз':'1','первая':'1','первой':'1','one':'1','first':'1',
+  '2':'2','два':'2','две':'2','второй':'2','вторая':'2','tu':'2','two':'2','second':'2',
+  '3':'3','три':'3','тре':'3','третья':'3','third':'3','three':'3','tree':'3',
+  '4':'4','четыре':'4','четыри':'4','четвёртая':'4','four':'4','fourth':'4',
   '5':'5','пять':'5','пяти':'5','пятая':'5','five':'5','fife':'5','fifth':'5',
-  '6':'6','шесть':'6','шест':'6','шестая':'6','six':'6','sex':'6','sixth':'6',
+  '6':'6','шесть':'6','шест':'6','шестая':'6','six':'6','sixth':'6',
   '7':'7','семь':'7','сем':'7','седьмая':'7','seven':'7','seventh':'7',
-  '8':'8','восемь':'8','восем':'8','восьмая':'8','eight':'8','ate':'8','eighth':'8',
+  '8':'8','восемь':'8','восем':'8','восьмая':'8','eight':'8','eighth':'8',
 });
 const VX_PIECE = [
   [/^(корол|king)/, 'k'], [/^(ферз|дам|queen)/, 'q'], [/^(лад|тур|rook|ruk)/, 'r'],
@@ -70,42 +70,49 @@ function vxSquares(seq){
   }
   return sq;
 }
+/* оценка хода по разобранной фразе. Нечёткость — только в звуках (словарь выше) и в выборе среди вариантов
+   распознавателя. Сам ход должен совпасть строго: поле назначения целиком, названная фигура, поле «откуда»,
+   если оно названо. Иначе null — лучше «нет такого хода», чем сделать за человека другой ход. */
 function vxScore(m,p){
-  if(p.castle) return (m.flags.includes(p.castle==='q'?'q':'k'))?10:-10;
-  const sq=vxSquares(p.seq); if(!sq.length) return -10;
-  let s=0;
+  if(p.castle) return (m.flags.includes(p.castle==='q'?'q':'k'))?10:null;
+  const sq=vxSquares(p.seq); if(!sq.length) return null;
   const to=sq[sq.length-1], from=sq.length>1?sq[sq.length-2]:null;
-  // поле назначения — главное
-  if(to.f&&to.r) s+= (to.f===m.to[0]?3:0)+(to.r===m.to[1]?3:0)-((to.f!==m.to[0]&&to.r!==m.to[1])?4:0);
-  else if(to.f) s+= to.f===m.to[0]?2:-2; else if(to.r) s+= to.r===m.to[1]?2:-2;
+  if(!(to.f&&to.r)||to.f!==m.to[0]||to.r!==m.to[1]) return null;
+  let s=6;
   if(from){
-    if(from.f&&from.r) s+= (from.f===m.from[0]?1.5:0)+(from.r===m.from[1]?1.5:0);
-    else if(from.f) s+= from.f===m.from[0]?1:-0.5; else if(from.r) s+= from.r===m.from[1]?1:-0.5;
+    if(from.f&&from.r){ if(from.f!==m.from[0]||from.r!==m.from[1]) return null; s+=3; }
+    else if(from.f){ if(from.f!==m.from[0]) return null; s+=1; }
+    else if(from.r){ if(from.r!==m.from[1]) return null; s+=1; }
   }
   // «а восемь ферзь» — фигура после поля: превращение, а для обычного хода — «на е4 конём»
   if(!p.promo&&p.tail&&m.promotion) p={...p,promo:p.tail};
   else if(p.tail&&!p.pieces.length) p={...p,pieces:[p.tail]};
-  if(p.pieces.length){
-    const named=p.pieces[0];
-    if(named===m.piece) s+=2.5; else s-=3;
-  } else if(!from && m.piece!=='p') s-=1.5;   // «е четыре» без фигуры — скорее пешка
-  if(p.cap) s+= m.captured?0.5:-0.5;
-  if(m.promotion) s+= p.promo? (p.promo===m.promotion?1.5:-2) : (m.promotion==='q'?0:-1);
+  if(p.pieces.length){ if(p.pieces[0]!==m.piece) return null; s+=2; }
+  else if(!from&&m.piece!=='p') s-=1;   // «е четыре» без фигуры — скорее пешка
+  if(p.cap&&!m.captured) return null;
+  if(m.promotion){ if(p.promo&&p.promo!==m.promotion) return null; if(!p.promo&&m.promotion!=='q') s-=1; }
   return s;
 }
+// сомнение в фразе: «е4 или д4», «сыграю е4, нет, стоп» — ход не делаем
+const VX_DOUBT=/(^|\s)(или|нет|не|стоп|подожди|отмена|or|no|not|wait|cancel)(\s|$)/;
 /* лучшие ходы по всем вариантам распознавателя: [{m, score}] по убыванию */
 function vxRank(g,alts){
   const legal=g.moves({verbose:true}); const best=new Map();
   alts.forEach((a,i)=>{
-    const p=vxParse(a); const w=i===0?0.3:0;   // первый вариант распознавателя чуть надёжнее
-    for(const m of legal){ const sc=vxScore(m,p)+w; const k=m.from+m.to+(m.promotion||''); if(!best.has(k)||best.get(k).score<sc) best.set(k,{m,score:sc}); }
+    const p=vxParse(a); if(VX_DOUBT.test(p.words)) return;
+    const w=i===0?0.3:0;   // первый вариант распознавателя чуть надёжнее
+    for(const m of legal){ const sc=vxScore(m,p); if(sc===null) continue; const k=m.from+m.to+(m.promotion||''); if(!best.has(k)||best.get(k).score<sc+w) best.set(k,{m,score:sc+w}); }
   });
   return [...best.values()].sort((a,b)=>b.score-a.score);
 }
-/* решение: один ход, выбор из нескольких или «не понял» */
+/* решение: один ход, выбор из нескольких, «такого хода нет» (поле услышано, а хода нет) или «не понял» */
 function vxDecide(g,alts){
   const r=vxRank(g,alts);
-  if(!r.length||r[0].score<4) return {kind:'none'};
+  if(!r.length){
+    const p=vxParse(alts[0]||''); const sq=vxSquares(p.seq).filter(x=>x.f&&x.r);
+    if(!VX_DOUBT.test(p.words)&&(p.castle||sq.length)) return {kind:'illegal', text:(p.pieces[0]&&p.pieces[0]!=='p'?p.pieces[0].toUpperCase():'')+sq.map(x=>x.f+x.r).join('-')||(p.castle==='q'?'O-O-O':'O-O')};
+    return {kind:'none'};
+  }
   const close=r.filter(x=>x.score>=r[0].score-0.75).slice(0,3);
   if(close.length===1) return {kind:'one', move:r[0].m};
   return {kind:'choose', moves:close.map(x=>x.m)};
@@ -135,5 +142,5 @@ const VX_PHRASES={ru:['конь','слон','ладья','ферзь','коро�
 /* настройка распознавателя: на телефоне без сети — локально, если язык скачан; подсказки слов */
 function vxSetup(rec){
   if(VLOCAL.state==='available'&&(navigator.onLine===false||S.settings.voiceLocal)) try{ rec.processLocally=true; }catch(e){ /* старый браузер */ }
-  if(typeof window.SpeechRecognitionPhrase==='function') try{ rec.phrases=VX_PHRASES[VL==='en'?'en':'ru'].map(p=>new SpeechRecognitionPhrase(p,2)); }catch(e){ /* подсказки не поддерживаются */ }
+  if(rec.processLocally&&typeof window.SpeechRecognitionPhrase==='function') try{ rec.phrases=VX_PHRASES[VL==='en'?'en':'ru'].map(p=>new SpeechRecognitionPhrase(p,2)); }catch(e){ /* подсказки не поддерживаются */ }
 }

@@ -5,7 +5,7 @@
    Задачи: из кэша, а свежую копию подтягиваем в фоне. Шрифты и движок: из кэша.
    Счётчики (/api/, /metrics, /health) не кэшируются.
    CACHE поднимать при каждом изменении файлов из PRECACHE (тест tests/test_server.py сверяет список). */
-const CACHE = 'vslepuyu-12d4fc67ee79';
+const CACHE = 'vslepuyu-bd8f774245c0';
 const PAGE_WAIT_MS = 3500;
 const SECTIONS = ['basics', 'tactics', 'mate', 'endgame', 'openings', 'strategy'];
 const FONTS = ['onest-cyrillic', 'onest-latin-ext', 'onest-latin', 'unbounded-cyrillic', 'unbounded-latin'];
@@ -54,7 +54,7 @@ function fromCache(key) { return caches.match(key, { ignoreSearch: true }); }
 
 function networkFirst(e, key) {
   const net = fetch(e.request).then(r => {
-    if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); return r; }
+    if (r.ok && (r.headers.get('content-type') || '').startsWith('text/html')) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); return r; }
     return fromCache(key).then(hit => hit || r);
   });
   // слабая связь: не ждём сеть дольше PAGE_WAIT_MS, отдаём сохранённую копию (сеть всё равно обновит кэш)
@@ -69,7 +69,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   const p = url.pathname;
   if (/^\/(api|metrics|health)/.test(p)) return;
-  if (p === '/' || p === '/index.html' || (req.mode === 'navigate' && !p.startsWith('/delete-data'))) {
+  // под ключом '/' — только сама страница приложения; другие файлы, открытые как страница, идут мимо кэша
+  if (p === '/' || p === '/index.html') {
     e.respondWith(networkFirst(e, '/'));
     return;
   }

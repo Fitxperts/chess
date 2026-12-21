@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = (ROOT / 'src' / 'app.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'catalog.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'tg.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'course.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'pwa.js').read_text(encoding='utf-8')
+APP = (ROOT / 'src' / 'app.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'catalog.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'tg.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'course.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'pwa.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'courses.js').read_text(encoding='utf-8')
 I18N = (ROOT / 'src' / 'i18n.js').read_text(encoding='utf-8')
 CYR = re.compile('[А-Яа-яЁё]')
 
@@ -18,6 +18,9 @@ def ui_keys() -> set[str]:
     keys |= set(re.findall(r"name:'([^']*)'", APP))
     keys |= set(re.findall(r"desc:'([^']*)'", APP))
     keys |= set(re.findall(r"text:'([^']*)'", APP))   # уроки курса
+    keys |= set(re.findall(r"(?<![\w])q:'([^']*\?)'", APP))   # вопросы курсов
+    keys |= set(re.findall(r"(?<![\w])why:'([^']*)'", APP))   # объяснения
+    keys |= set(re.findall(r"\['(?:yes|no)','([^']*)'\]", APP))
     keys |= set(re.findall(r"\['([^']*\?)','[a-h][1-8]'\]", APP))   # вопросы «где стоит…»
     keys |= set(re.findall(r"(?:escape|castle|ep|promo|pawncap|mate):'([^']*)'", APP))   # задания с целью
     keys |= set(re.findall(r"\['(?:mate|stalemate|play)','([^']*)'\]", APP))   # ответы «мат / пат / игра»

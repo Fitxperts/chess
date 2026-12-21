@@ -17,11 +17,14 @@ const cases=[
  ['rnbqkbnr/ppp2ppp/8/3pp3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3',['е бьёт дэ пять','е бьет д5'],'exd5'],
  ['8/P7/8/8/8/8/6k1/4K3 w - - 0 1',['а восемь ферзь'],'a8=Q+'],
  ['8/P7/8/8/8/8/6k1/4K3 w - - 0 1',['а восемь превращение в коня'],'a8=N'],
- ['', ['knight f three'],'Nf3'],['',['e two e four'],'e4'],['',['pawn to d four'],'d4'],
+ ['', ['knight f three'],'Nf3'],
+ ['', ['ферзь дэ один дэ три'],'illegal'], ['rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',['конь е5'],'illegal'],
+ ['rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',['конь бьёт е пять'],'illegal'], ['',['bishop to c4'],'illegal'],
+ ['',['сыграю е4 нет стоп'],null], ['',['е четыре или дэ четыре'],null], ['',['пешка бьёт е4'],'illegal'],['',['e two e four'],'e4'],['',['pawn to d four'],'d4'],
 ];
 let fail=0;
 for(const [fen,alts,want] of cases){ const g=fen?new ctx.Chess(fen):new ctx.Chess(); const d=ctx.vxDecide(g,alts);
-  const got=d.kind==='one'?d.move.san:d.kind==='choose'?'?'+d.moves.map(m=>m.san).join('/'):null;
+  const got=d.kind==='one'?d.move.san:d.kind==='choose'?'?'+d.moves.map(m=>m.san).join('/'):d.kind==='illegal'?'illegal':null;
   const ok=got===want; if(!ok){ fail++; console.log('FAIL',alts[0],'→',got,'(want',want+')'); } }
 console.log(fail?'голос: '+fail+' провалов':'голос: '+cases.length+' фраз — все ходы верные');
 const cmds=['повтори','позиция','сдаюсь','стоп','ходы'].map(x=>ctx.vxCommand(x)).join(',');

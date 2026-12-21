@@ -24,7 +24,7 @@ const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle','cat','storm'];
 const DEFAULTS = {
   settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, voiceLocal:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false},
-  best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
+  best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0,wonBy:{}},
   acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false,
   prating:800, pzCount:0, pz:{}, review:[], storm:{}
 };
@@ -59,6 +59,7 @@ function sanitizeState(s){
     if(isCount(s.levels.puzzle2)) st.levels.puzzle2=Math.min(8,Math.max(1,s.levels.puzzle2));
   }
   if(isObj(s.games)) for(const k of ['played','won','drawn','lost']) if(isCount(s.games[k])) st.games[k]=s.games[k];
+  if(isObj(s.games)&&isObj(s.games.wonBy)) for(const k of ['full','empty','list','blind']) if(isCount(s.games.wonBy[k])) st.games.wonBy[k]=s.games.wonBy[k];
   if(isObj(s.puzzles)) for(const k of ['solved','tried']) if(isCount(s.puzzles[k])) st.puzzles[k]=s.puzzles[k];
   if(Array.isArray(s.m2seen)) st.m2seen=[...new Set(s.m2seen.filter(i=>Number.isInteger(i)&&i>=0&&i<MATE2.length))].slice(-200);
   if(Array.isArray(s.days)) st.days=s.days.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)).slice(-500);
@@ -220,9 +221,11 @@ let voices={};
 function pickVoices(){ try{ const v=speechSynthesis.getVoices(); voices={ru:v.find(x=>/^ru/i.test(x.lang))||null, en:v.find(x=>/^en/i.test(x.lang))||null}; }catch(e){ voices={}; } }
 try{ pickVoices(); speechSynthesis.onvoiceschanged=pickVoices; }catch(e){ /* нет синтеза речи */ }
 const hasTTS = () => typeof speechSynthesis!=='undefined';
+const TTS={at:0,end:0};   // когда приложение начало и закончило говорить — чтобы «без рук» не слышал сам себя
+function ttsBusy(){ const now=Date.now(); return (window.speechSynthesis&&speechSynthesis.speaking)||now-TTS.at<400||now-TTS.end<700; }
 function speak(text,force){
   if(!(S.settings.voice||force)||!hasTTS()) return;
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=VL==='en'?'en-US':'ru-RU'; if(voices[VL]) u.voice=voices[VL]; u.rate=S.settings.rate; speechSynthesis.speak(u); }catch(e){ /* браузер без голоса */ }
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=VL==='en'?'en-US':'ru-RU'; if(voices[VL]) u.voice=voices[VL]; u.rate=S.settings.rate; TTS.at=Date.now(); u.onend=u.onerror=()=>{ TTS.end=Date.now(); }; speechSynthesis.speak(u); }catch(e){ /* браузер без голоса */ }
 }
 const FILE_SP = {ru:['а','бэ','цэ','дэ','е','эф','жэ','аш'], en:['ay','bee','see','dee','ee','ef','gee','aitch']};
 const RANK_SP = {ru:['один','два','три','четыре','пять','шесть','семь','восемь'], en:['one','two','three','four','five','six','seven','eight']};
@@ -791,10 +794,12 @@ function bindMoveInput(o){
   /* ход по всем вариантам распознавателя (src/voice.js): один — делаем, несколько похожих — спрашиваем */
   function voiceAlts(alts){
     const heard=alts[0]||'';
+    if(handsFree&&(ttsBusy()||(o.canListen&&!o.canListen()))) return;   // это говорило само приложение или сейчас не наш ход
     const cmd=o.onCommand&&vxCommand(heard);
     if(cmd){ if(cmd==='stop') setHandsFree(false); else o.onCommand(cmd); return; }
     if(!o.canMove()) return;
     const d=vxDecide(o.g(),alts);
+    if(d.kind==='illegal'){ o.onError(nota(d.text)); return; }
     if(d.kind==='one'){ inp.value=nota(d.move.san); doMove(d.move); return; }
     if(d.kind==='choose'){
       o.setStatus(t('Услышал: «{a}». Какой ход?',{a:heard}));
@@ -815,7 +820,7 @@ function bindMoveInput(o){
       if(e.error==='not-allowed'||e.error==='service-not-allowed'){ setHandsFree(false); o.setStatus(t('Нет доступа к микрофону — разреши в настройках браузера')); }
       else if(e.error==='network'||e.error==='language-not-supported'){ setHandsFree(false); o.setStatus(VLOCAL.state==='downloadable'?t('Без интернета голос заработает, если скачать его в Настройках → «Голос без интернета».'):t('Распознавание голоса в этом браузере работает только с интернетом. Без сети вводи ходы кнопками или текстом.')); }
       else if(e.error==='no-speech'||e.error==='aborted'){ if(!handsFree) o.setStatus(t('Не расслышал, попробуй ещё раз')); }
-      else o.setStatus(t('Не расслышал, попробуй ещё раз'));
+      else { setHandsFree(false); o.setStatus(e.error==='audio-capture'?t('Микрофон занят другим приложением.'):t('Не расслышал, попробуй ещё раз')); }
     };
     rec.onresult=e=>voiceAlts([...e.results[0]].map(a=>a.transcript));
     try{ rec.start(); }catch(e){ recOn=false; o.setStatus(t('Микрофон недоступен')); }
@@ -823,20 +828,21 @@ function bindMoveInput(o){
   // в режиме «без рук» слушаем снова, когда приложение договорило (иначе распознаватель слышит сам себя)
   function relisten(){
     if(!handsFree||!alive) return;
-    if(window.speechSynthesis&&speechSynthesis.speaking){ setTimeout(relisten,250); return; }
-    setTimeout(()=>{ if(handsFree&&alive&&!recOn) listen(); },250);
+    if(ttsBusy()||(o.canListen&&!o.canListen())){ setTimeout(relisten,250); return; }
+    setTimeout(()=>{ if(handsFree&&alive&&!recOn&&!ttsBusy()) listen(); else if(handsFree&&alive&&!recOn) relisten(); },250);
   }
   function setHandsFree(onOff){
     handsFree=!!onOff&&!!SR; const b=$('#hf'); if(b) b.classList.toggle('on',handsFree);
     const m=$('#mic'); if(m) m.classList.toggle('on',handsFree);
-    if(handsFree){ o.setStatus(t('Режим «без рук»: говори ход или команду — «повтори», «позиция», «ходы», «подсмотреть», «сдаюсь», «стоп».')); relisten(); }
+    if(handsFree){ o.setStatus(t('Режим «без рук»: говори ход или команду — «повтори», «позиция», «ходы», «подсмотреть», «сдаюсь», «стоп».')); if(S.settings.voiceLocal&&!VLOCAL.checked) vxLocalCheck().then(relisten); else relisten(); }
     else { try{ rec&&rec.abort(); }catch(e){ /* уже остановлен */ } }
   }
   on('mic','click',()=>{
     if(!SR) return;
     if(handsFree){ setHandsFree(false); return; }
     if(recOn){ try{rec.stop()}catch(e){ /* уже остановлен */ } return; }
-    listen();
+    // голос на телефоне без интернета: состояние проверяем по нажатию (после перезагрузки оно не помнится)
+    if(S.settings.voiceLocal&&!VLOCAL.checked) vxLocalCheck().then(listen); else listen();
   });
   cleanups.push(()=>{ alive=false; handsFree=false; try{rec&&rec.abort()}catch(e){ /* уже закрыт */ } });
   return {submit, kpReset, setHandsFree, handsFree:()=>handsFree, hasVoice:!!SR};
@@ -990,7 +996,7 @@ function gameSetup(){
   on('start','click',()=>{ if(S.cur) askConfirm(t('Начать новую? Незаконченная партия засчитается как поражение.'),t('Начать'),()=>{ countGame('lost'); S.cur=null; save(); startGame(null); }); else startGame(null); });
   on('resume','click',()=>startGame(S.cur));
 }
-function countGame(res){ S.games.played++; S.games[res]++; recAcc('game',res==='won'); logDone('game'); }
+function countGame(res,mode){ S.games.played++; S.games[res]++; if(res==='won'&&mode&&['full','empty','list','blind'].includes(mode)){ S.games.wonBy=S.games.wonBy||{}; S.games.wonBy[mode]=(S.games.wonBy[mode]||0)+1; } recAcc('game',res==='won'); logDone('game'); }
 function startGame(resume){
   const st=S.settings;
   const g=new Chess();
@@ -999,7 +1005,7 @@ function startGame(resume){
     me=resume.me; lvl=resume.lvl; mode=resume.mode; peeks=resume.peeks; errors=resume.errors; asked=resume.asked; askedOk=resume.askedOk;
     for(const s of resume.sans){ if(!g.move(s)) break; }
   } else { me=st.color==='r'?(Math.random()<.5?'w':'b'):st.color; lvl=st.level; mode=st.mode; }
-  let busy=false, over=false, alive=true;
+  let busy=false, over=false, alive=true, resignAsk=0;
   if(LEVELS[lvl-1].kind==='sf') Engine.init();
   function persist(){ if(over) return; S.cur={sans:g.history(), me, lvl, mode, peeks, errors, asked, askedOk}; save(); }
   screen(`<div class="top"><button class="back" id="back">← ${t('Выйти')}</button><div class="spacer"></div><span class="pill" id="info"></span></div>
@@ -1066,12 +1072,15 @@ function startGame(resume){
       persist(); render();
       if(!checkEnd()) engineTurn();
     },
+    canListen:()=>!busy&&!over&&g.turn()===me,
     onCommand:cmd=>{
       if(cmd==='repeat'){ const lo=lastOpp(); speak(lo?sanSpeech(lo.san):tv('Соперник ещё не ходил'),true); }
       else if(cmd==='position') speak(tv('Белые')+': '+pieceListSpeech(g,'w')+'. '+tv('Чёрные')+': '+pieceListSpeech(g,'b'),true);
       else if(cmd==='moves'){ const h=g.history(); speak(h.length?h.slice(-6).map(sanSpeech).join(', '):tv('Ходов пока нет'),true); }
       else if(cmd==='peek') $('#peek').click();
-      else if(cmd==='resign'){ if(!over){ input.setHandsFree(false); finishGame('lost',t('Вы сдались')); } }
+      else if(cmd==='resign'){ if(over) return;
+        if(Date.now()-resignAsk<10000){ input.setHandsFree(false); finishGame('lost',t('Вы сдались')); }
+        else { resignAsk=Date.now(); speak(tv('Точно сдаёшься? Скажи «сдаюсь» ещё раз.'),true); setStatus(t('Точно сдаёшься? Скажи «сдаюсь» ещё раз.')); } }
     }
   });
   if(!input.hasVoice) $('#hf').style.display='none';
@@ -1097,7 +1106,7 @@ function startGame(resume){
   });
   on('resign','click',()=>{ if(over) return; askConfirm(t('Сдаться?'),t('Сдаться'),()=>finishGame('lost',t('Вы сдались'))); });
   function finishGame(res,why){
-    over=true; busy=false; S.cur=null; countGame(res); save();
+    over=true; busy=false; S.cur=null; countGame(res,peeks===0?mode:'full'); save();
     const titles={won:t('Победа!'),drawn:t('Ничья'),lost:t('Поражение')};
     speak(tv({won:'Победа!',drawn:'Ничья',lost:'Поражение'}[res]));
     const meName=t('Я'), engName=t('Движок, ур. {l}',{l:lvl});
@@ -1184,7 +1193,7 @@ function settingsScreen(){
       :VLOCAL.checked?`<div class="muted small">${t('В этом браузере голос распознаётся только с интернетом. Без сети ходы вводятся кнопками и текстом — всё остальное работает.')}</div>`
       :`<button class="btn sm wide" id="s_vchk">🎙 ${t('Проверить, можно ли голос без интернета')}</button>`);
     on('s_vloc','change',e=>{ st.voiceLocal=e.target.checked; save(); });
-    on('s_vdl','click',()=>{ vxLocalInstall().then(ok=>{ toast(ok?t('Голос скачан — работает без интернета'):t('Не получилось скачать голос. Попробуй позже по Wi-Fi.')); vloc(); }); vloc(); }); };
+    on('s_vdl','click',()=>{ vxLocalInstall().then(ok=>{ if(ok){ st.voiceLocal=true; save(); } toast(ok?t('Голос скачан — работает без интернета'):t('Не получилось скачать голос. Попробуй позже по Wi-Fi.')); vloc(); }); vloc(); }); };
   on('vloc','click',e=>{ if(e.target&&e.target.id==='s_vchk'){ vxLocalCheck().then(vloc); } });
   vloc();
   const segBind=(id,fn)=>$$(`#${id} button`).forEach(b=>{ b.onclick=()=>{ fn(b.dataset.v); }; });
@@ -1277,6 +1286,7 @@ function home(){
     ${hero}
     <h3>${t('Задачи')}</h3>
     <div class="tiles">
+      <button class="tile wide" id="learn">${ico('chart')}<span class="tt">${t('Обучение')}</span><span class="ts">${t('7 курсов: от правил до игры вслепую')}</span></button>
       <button class="tile wide" id="cat">${ico('book')}<span class="tt">${t('Задачи по темам')}</span><span class="ts">${t('5000+ задач · твой рейтинг {r}',{r:S.prating})}</span></button>
       <button class="tile gold" id="storm">${ico('bolt')}<span class="tt">${t('Штурм')}</span><span class="ts">${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)?t('рекорд {n}',{n:Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}):t('на скорость')}</span></button>
       <button class="tile" id="rev">${ico('loop')}<span class="tt">${t('Ошибки')}</span><span class="ts">${due?t('{n} на сегодня',{n:due}):t('пока пусто')}</span></button>
@@ -1290,14 +1300,14 @@ function home(){
   if(!nextS) on('next','click',gameSetup);
   on('lang','change',e=>{ S.settings.lang=e.target.value; save(); applyLang(); home(); });
   on('prog','click',progressScreen); on('set','click',settingsScreen); on('help','click',helpScreen);
-  on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen);
+  on('cat','click',()=>catalogScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen); on('learn','click',coursesScreen);
   on('start1','click',startCoords); on('startg','click',gameSetup);
   on('resume','click',()=>startGame(S.cur));
   pwaBindBar();
 }
 
 /* экспорт для тестов */
-window.__vs={CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={CATALOG,COURSE,COURSES,lessonItems,loadAll,seeCap,genSee,genSave,genMatePlay,genSquare,BLIND_GOALS,blindMedals,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,BOOK,builtinMove,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 tgInit();
 applyLang();
 if(!openFromLink()) home();
