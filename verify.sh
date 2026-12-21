@@ -64,6 +64,12 @@ if [ -f tools/lesson_checks.py ]; then
   check python3 -I tools/lesson_checks.py .
 fi
 
+# ---------- Образец: матрица функций ----------
+if [ -f tools/obrazets_check.py ]; then
+  step "Образец и матрица функций"
+  check python3 -I tools/obrazets_check.py .
+fi
+
 # ---------- 6. Проект собирается ----------
 if [ -f Dockerfile ] && command -v docker >/dev/null 2>&1; then
   step "Сборка образа"

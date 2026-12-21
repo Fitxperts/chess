@@ -3,7 +3,7 @@
    При установке скачивается всё, что нужно без сети: страница, значки, шрифты, задачи по темам и движок Stockfish.
    Дальше всё отдаётся из кэша сразу (без ожидания сети), новая версия докачивается в фоне.
    Счётчики (/api/, /metrics, /health) не кэшируются. */
-const VERSION = 'dea2a1e52761';
+const VERSION = '4390afc4d3e0';
 const CACHE = 'vslepuyu-' + VERSION;
 const CORE = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/delete-data", "/builtin.js", "/fonts/onest-cyrillic-wght-normal.woff2", "/fonts/onest-latin-wght-normal.woff2", "/fonts/onest-latin-ext-wght-normal.woff2", "/fonts/unbounded-cyrillic-wght-normal.woff2", "/fonts/unbounded-latin-wght-normal.woff2"];
 const EXTRA = ["/puzzles/basics.json", "/puzzles/tactics.json", "/puzzles/mate.json", "/puzzles/endgame.json", "/puzzles/openings.json", "/puzzles/strategy.json"];

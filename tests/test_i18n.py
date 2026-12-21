@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = (ROOT / 'src' / 'app.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'catalog.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'tg.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'course.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'school.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'pwa.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'voice.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'sound.js').read_text(encoding='utf-8')
+APP = (ROOT / 'src' / 'app.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'catalog.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'tg.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'course.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'school.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'board.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'analysis.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'pwa.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'voice.js').read_text(encoding='utf-8') + (ROOT / 'src' / 'sound.js').read_text(encoding='utf-8')
 I18N = (ROOT / 'src' / 'i18n.js').read_text(encoding='utf-8')
 CYR = re.compile('[А-Яа-яЁё]')
 
@@ -27,6 +27,7 @@ def ui_keys() -> set[str]:
     keys |= {m.group(2) for m in re.finditer(r"(full|empty|list|blind):'([^']*)'", APP)}
     keys |= set(re.findall(r"\['([^']*)','(?:e4|d4|c4) ", APP))
     keys |= set(re.findall(r"\['[wbr]','([^']*)'\]", APP))
+    keys |= set(re.findall(r"\['(?:night|wood|green|grey)','([^']*)'\]", APP))   # цвета доски
     keys |= {m.group(2) for m in re.finditer(r"(won|drawn|lost):'([^']*)'", APP)}
     return {k for k in keys if CYR.search(k)}
 

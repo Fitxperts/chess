@@ -23,7 +23,7 @@ CORE = {
 EXTRA = {f'/puzzles/{s}.json': f'public/puzzles/{s}.json'
          for s in ('basics', 'tactics', 'mate', 'endgame', 'openings', 'strategy')}
 ENGINE = ('public/stockfish/stockfish.js', 'public/stockfish/stockfish.wasm.js', 'public/stockfish/stockfish.wasm')
-APP_JS = ('mate2solve.js', 'mate2.js', 'catalog.js', 'course.js', 'school.js', 'tg.js', 'engine.js', 'sound.js', 'voice.js', 'pwa.js', 'app.js')
+APP_JS = ('mate2solve.js', 'mate2.js', 'catalog.js', 'course.js', 'school.js', 'tg.js', 'engine.js', 'board.js', 'analysis.js', 'sound.js', 'voice.js', 'pwa.js', 'app.js')
 
 
 def read(*parts: str) -> str:
@@ -36,6 +36,7 @@ def inline(js: str) -> str:
 
 def build_page() -> str:
     out = read('src', 'app.html')
+    out = out.replace('<!--PIECES-->', read('src', 'pieces.svg').strip())
     for marker, js in (('/*CHESSJS*/', read('lib', 'chess.js')), ('/*I18N*/', read('src', 'i18n.js')),
                        ('/*APPJS*/', ''.join(read('src', f) for f in APP_JS))):
         assert out.count(marker) == 1, marker
