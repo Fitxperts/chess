@@ -15,6 +15,8 @@ function pwaInit(){
   if(!pwaSupported()) return;
   PWA.hadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(PWA.hadController) pwaAsk('status').then(s=>{ if(s&&s.page!==PAGE_VERSION) pwaUpdateBar(); }); PWA.hadController=true; });
+  // прошлый раз набор скачался не целиком — тихо докачать
+  setTimeout(()=>{ if(navigator.onLine!==false) pwaAsk('status').then(s=>{ if(s&&s.cached<s.total) pwaAsk('fill'); }); },8000);
   const reg=()=>{ navigator.serviceWorker.register('/sw.js').then(r=>{ PWA.reg=r; }).catch(()=>{ /* офлайн-режим необязателен */ }); };
   if(document.readyState==='complete') reg(); else window.addEventListener('load',reg);
 }

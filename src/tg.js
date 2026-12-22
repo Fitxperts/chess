@@ -49,6 +49,7 @@ function openFromLink(){
   if(o==='daily'){ dailyPuzzle(); return true; }
   if(o==='catalog'){ catalogScreen(); return true; }
   if(o==='school'){ schoolScreen(); return true; }
+  if(o==='analysis'){ analysisScreen(); return true; }
   const m=/^pz\.([a-z]{1,12})\.([a-z0-9-]{1,16})\.([A-Za-z0-9_-]{1,20})$/.exec(o);
   if(m&&m[2]==='rules'){ courseScreen(); return true; }   // задания курса открываются только из урока
   if(m&&findTopic(m[1],m[2])){

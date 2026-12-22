@@ -17,7 +17,7 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
   const base = `http://127.0.0.1:${PORT}`;
   const browser = await chromium.launch();
   try {
-    for (let i = 0; i < 50; i++) { try { if ((await fetch(base + '/health')).ok) break; } catch (e) { /* стартует */ } await new Promise(r => setTimeout(r, 100)); }
+    for (let i = 0; i < 50; i++) { try { const r = await fetch(base + '/health'); await r.text(); if (r.ok) break; } catch (e) { /* стартует */ } await new Promise(r => setTimeout(r, 100)); }
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU' });
     const p = await ctx.newPage();
     const errs = [];
@@ -26,7 +26,7 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
     await p.goto(base + '/');
     await p.click('#cat'); await p.waitForSelector('.tcard');
     ok(await p.locator('.tab').count() === 6, 'каталог: 6 разделов');
-    ok(await p.locator('.tcard').count() === 11, '«Шахматы с нуля»: 11 тем (с курсом)');
+    ok(await p.locator('.tcard').count() === 14, '«Шахматы с нуля»: темы с курсом, разменами, «спаси фигуру» и матом тяжёлыми');
 
     // все задачи легальны, у каждой темы есть задачи
     const [total, bad] = await p.evaluate(async () => {
@@ -38,11 +38,14 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
           for (const it of items || []) {
             n++;
             if (it.gen === 'stars') { if (window.__vs.starsMinMoves(it.p, it.start, it.stars) !== it.limit) out.push(it.id); continue; }
-            if (it.gen === 'tap' || it.gen === 'quiz') continue;
+            if (it.gen === 'tap') continue;
+            if (it.gen === 'quiz') { if (it.hl) { const g = new Chess(it.fen + ' 0 1'); const v = window.__vs.seeCap(g, it.hl); if ((v > 0) !== (it.answer === 'yes')) out.push('размен ' + it.id); } continue; }
+            if (it.gen === 'mateplay') { const g = new Chess(it.fen + ' 0 1'); if (g.in_check() || g.game_over()) out.push('мат-позиция ' + it.id); continue; }
             const g = new Chess(it.fen + ' 0 1'); let okm = true;
             for (const u of it.moves) if (!g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] })) { okm = false; break; }
             if (!okm) out.push(it.id);
             if (it.gen === 'check' && !g.in_check()) out.push('нет шаха ' + it.id);
+            if (it.goal === 'save' && !savedAfter(g)) out.push('не спасает ' + it.id);
           }
         }
       }
@@ -174,6 +177,44 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
     await p.goto(base + '/'); await p.click('.step[data-run="puzzle"]'); await p.click('#pk [data-k="3"]'); await p.waitForSelector('.tcard');
     ok(await p.evaluate(() => window.__vs.state().settings.pzView) === 'list' && /Тактика/.test(await p.textContent('.tab.on')), 'ступень «Слепые задачи» → «По темам» в слепом виде');
 
+    // обучение: 7 курсов, в каждом уроке есть задания, ответы проверяются правилами
+    const crs = await p.evaluate(async () => {
+      const vs = window.__vs; const all = await vs.loadAll(); const out = []; let n = 0;
+      for (const c of vs.COURSES) { if (!c.lessons) continue;
+        for (const l of c.lessons) { const items = vs.lessonItems(c, l, all); if (items.length < 2) out.push('мало заданий ' + c.id + ':' + l.id); n += items.length;
+          for (const it of items) { const g = new Chess(it.fen + ' 0 1');
+            if (it.gen === 'quiz' && it.sanOpts) { if (!it.opts.every(([m]) => g.move(m) && g.undo())) out.push('ход вне правил ' + it.id); if (!it.opts.some(([m]) => m === it.answer)) out.push('нет ответа ' + it.id); }
+            else if (it.gen === 'quiz' && it.hl && /^k-sq/.test(it.id)) { /* правило квадрата: проверяем перебором ниже */ }
+            else if (it.gen === 'mateplay') { if (g.in_check() || g.game_over()) out.push('мат-позиция ' + it.id); }
+            else if (it.moves) { const u = it.moves[0]; const r = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); if (!r) out.push('ход ' + it.id);
+              else if (it.goal === 'nomate' && hasMateIn1(g)) out.push('мат не отбит ' + it.id); }
+          } } }
+      // правило квадрата: король догоняет пешку ⇔ ответ «да» (проверка честной гонкой: пешка бежит прямо, король — кратчайшим путём)
+      for (let i = 1; i <= 8; i++) { const it = vs.genSquare(i); if (!it) { out.push('квадрат ' + i); continue; }
+        const g = new Chess(it.fen + ' 0 1'); const pawn = it.hl; let pf = pawn.charCodeAt(0) - 97, pr = +pawn[1]; let k = g.board(); let bk = null;
+        for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { const x = k[r][f]; if (x && x.type === 'k' && x.color === 'b') bk = [f, 7 - r]; }
+        let kf = bk[0], kr = bk[1] + 1; let caught = false;
+        for (let step = 0; step < 12 && !caught; step++) { // ход чёрных, потом белых
+          kf += Math.sign(pf - kf); kr += Math.sign(8 - kr); if (Math.max(Math.abs(kf - pf), Math.abs(kr - pr)) <= 1 && kr >= pr) { caught = true; break; }
+          pr += (pr === 2 ? 2 : 1); if (pr >= 8) break; if (kf === pf && kr === pr) { caught = true; break; } }
+        if (caught !== (it.answer === 'yes')) out.push('квадрат ответ ' + it.id); }
+      return [n, out];
+    });
+    ok(crs[0] > 120 && !crs[1].length, `обучение: ${crs[0]} заданий в курсах, все проверены ${crs[1].slice(0, 5).join(',')}`);
+    await p.goto(base + '/'); await p.click('#school'); await p.waitForSelector('#crs .step');
+    ok(await p.locator('#crs .step').count() === 6, 'школа: 6 курсов с объяснением на 4 уровнях');
+    await p.click('#crs .step[data-c="mates"]'); await p.click('#cl .step[data-l="0"]'); await p.waitForSelector('#lgo'); await p.click('#lgo');
+    await p.waitForSelector('#mpv');
+    ok(/двумя ладьями/.test(await p.textContent('.coach')), 'мат двумя ладьями: задание против движка открылось');
+    // играем вслепую случайным легальным ходом: соперник отвечает, счётчик ходов растёт
+    const mpMove = await p.evaluate(() => { const g = window.__vs.mp.g(); const m = g.moves({ verbose: true }).find(x => !x.captured); return m.san; });
+    await p.fill('#inp', mpMove); await p.click('#send'); await p.waitForTimeout(2500);
+    ok(await p.evaluate(() => window.__vs.mp.made() === 1 && window.__vs.mp.g().history().length >= 2), 'мат против движка: ход сделан, соперник ответил');
+    await p.goto(base + '/'); await p.click('#school'); await p.waitForSelector('#crs .step'); await p.click('#crs .step[data-c="blind"]');
+    ok(await p.locator('[data-run]').count() === 9 && await p.locator('.medal').count() === 9, 'слепая игра шаг за шагом: 9 ступеней с медалями');
+
+    // регресс: шах, после которого фигура всё равно теряется, — не спасение (ревью 22.12)
+    ok(await p.evaluate(() => { const g = new Chess('8/2N5/6B1/2k4b/6N1/8/8/7K w - - 0 1'); g.move('Na6+'); return !savedAfter(g); }), '«Спаси фигуру»: шах с потерей фигуры не засчитан');
     // Telegram Mini App: мост к клиенту, язык из Telegram, системная «Назад», ссылки из бота
     const tctx = await browser.newContext({ viewport: { width: 390, height: 760 }, locale: 'ru-RU' });
     await tctx.addInitScript(() => { window.__tgEv = []; window.TelegramWebviewProxy = { postEvent: (n, d) => window.__tgEv.push([n, d]) }; });

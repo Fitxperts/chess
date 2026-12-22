@@ -29,6 +29,8 @@ async function status() {
 async function clean() {
   const names = await caches.keys();
   await Promise.all(names.filter(k => k.startsWith('vslepuyu-') && k !== CACHE && k !== HEAVY).map(k => caches.delete(k)));
+  // прежние шрифты, задачи и движок держим, пока новые не скачаны все: обновление при плохой сети не должно оставить без движка
+  const s = await status(); if (s.cached < s.total) return;
   const h = await caches.open(HEAVY), keep = new Set(Object.keys(HASH).map(hkey));
   await Promise.all((await h.keys()).map(r => { const u = new URL(r.url); return keep.has(u.pathname + u.search) ? null : h.delete(r); }));
 }
@@ -42,7 +44,7 @@ self.addEventListener('message', e => {
   const port = e.ports && e.ports[0];
   if (!port || !e.data) return;
   if (e.data.type === 'status') e.waitUntil(status().then(s => port.postMessage(s)));
-  if (e.data.type === 'fill') e.waitUntil(fill().then(status).then(s => port.postMessage(s)));
+  if (e.data.type === 'fill') e.waitUntil(fill().then(clean).then(status).then(s => port.postMessage(s)));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -58,6 +60,6 @@ self.addEventListener('fetch', e => {
     return fetch(req).then(r => {
       if (r.ok) { const copy = r.clone(); e.waitUntil(c.put(key, copy)); }
       return r;
-    });
+    }).catch(async err => { const old = heavy && await c.match(path, { ignoreSearch: true }); if (old) return old; throw err; });   // нет сети — прежняя версия файла
   })));
 });

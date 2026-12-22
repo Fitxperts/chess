@@ -23,8 +23,8 @@ const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 /* ============================== состояние ============================== */
 const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle','cat','storm'];
 const DEFAULTS = {
-  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false, sound:true},
-  best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
+  settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false, sound:true, theme:'dark', board:'night', dots:true, autonext:false, confetti:true},
+  best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0,wonBy:{}},
   acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false,
   prating:800, pzCount:0, pz:{}, review:[], storm:{}
 };
@@ -46,6 +46,8 @@ function sanitizeState(s){
   if(![1,2].includes(st.settings.pzKind)) st.settings.pzKind=1;
   if(!['full','empty','list','blind'].includes(st.settings.pzView)) st.settings.pzView='full';
   if(![0,3,5].includes(st.settings.stormMin)) st.settings.stormMin=3;
+  if(!['dark','light'].includes(st.settings.theme)) st.settings.theme='dark';
+  if(!BOARD_THEMES.some(x=>x[0]===st.settings.board)) st.settings.board='night';
   if(Number.isInteger(s.prating)&&s.prating>=100&&s.prating<=3200) st.prating=s.prating;
   if(isCount(s.pzCount)) st.pzCount=s.pzCount;
   if(isObj(s.pz)) for(const [k,v] of Object.entries(s.pz).slice(-6000)) if(/^[A-Za-z0-9_-]{1,20}$/.test(k)&&[1,2,3].includes(v)) st.pz[k]=v;
@@ -59,6 +61,7 @@ function sanitizeState(s){
     if(isCount(s.levels.puzzle2)) st.levels.puzzle2=Math.min(8,Math.max(1,s.levels.puzzle2));
   }
   if(isObj(s.games)) for(const k of ['played','won','drawn','lost']) if(isCount(s.games[k])) st.games[k]=s.games[k];
+  if(isObj(s.games)&&isObj(s.games.wonBy)) for(const k of ['full','empty','list','blind']) if(isCount(s.games.wonBy[k])) st.games.wonBy[k]=s.games.wonBy[k];
   if(isObj(s.puzzles)) for(const k of ['solved','tried']) if(isCount(s.puzzles[k])) st.puzzles[k]=s.puzzles[k];
   if(Array.isArray(s.m2seen)) st.m2seen=[...new Set(s.m2seen.filter(i=>Number.isInteger(i)&&i>=0&&i<MATE2.length))].slice(-200);
   if(Array.isArray(s.days)) st.days=s.days.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)).slice(-500);
@@ -71,7 +74,7 @@ function sanitizeState(s){
   if(isObj(s.sq)) for(const q of ALL_SQ) if(Array.isArray(s.sq[q])&&s.sq[q].length===2&&s.sq[q].every(isCount)) st.sq[q]=s.sq[q].slice();
   if(isObj(s.cur)&&Array.isArray(s.cur.sans)&&s.cur.sans.every(x=>typeof x==='string'&&x.length<10)&&['w','b'].includes(s.cur.me)&&Number.isInteger(s.cur.lvl)&&s.cur.lvl>=1&&s.cur.lvl<=8){
     st.cur={sans:s.cur.sans.slice(0,600), me:s.cur.me, lvl:s.cur.lvl, mode:['full','empty','list','blind'].includes(s.cur.mode)?s.cur.mode:'empty',
-      peeks:isCount(s.cur.peeks)?s.cur.peeks:0, errors:isCount(s.cur.errors)?s.cur.errors:0, asked:isCount(s.cur.asked)?s.cur.asked:0, askedOk:isCount(s.cur.askedOk)?s.cur.askedOk:0};
+      peeks:isCount(s.cur.peeks)?s.cur.peeks:0, errors:isCount(s.cur.errors)?s.cur.errors:0, asked:isCount(s.cur.asked)?s.cur.asked:0, askedOk:isCount(s.cur.askedOk)?s.cur.askedOk:0, vmin:isCount(s.cur.vmin)&&s.cur.vmin<4?s.cur.vmin:0};
   }
   st.seenIntro = s.seenIntro===true;
   return st;
@@ -170,7 +173,7 @@ const doneToday = key => ((S.log[today()]||{})[key]||0);
 let timers=[], cleanups=[];
 function later(fn,ms){ const id=setTimeout(fn,ms); timers.push(id); return id; }
 function every(fn,ms){ const id=setInterval(fn,ms); timers.push(id); return id; }
-function resetScreen(){
+function resetScreen(){ dragReset();
   timers.forEach(x=>{clearTimeout(x);clearInterval(x);}); timers=[];
   cleanups.forEach(f=>{try{f()}catch(e){ /* экран уже закрыт */ }}); cleanups=[];
   try{ speechSynthesis.cancel(); }catch(e){ /* нет синтеза речи */ }
@@ -255,7 +258,6 @@ function nota(san){
 const PIECE_LETTER = {ru:{K:'Кр',Q:'Ф',R:'Л',B:'С',N:'К'}, en:{K:'K',Q:'Q',R:'R',B:'B',N:'N'}};
 
 /* ============================== доска ============================== */
-function pieceSpan(p){ return `<span class="pc ${p.color}" aria-hidden="true">${GLYPH[p.type]}</span>`; }
 function boardHTML(o={}){
   const get=o.get||(()=>null), flip=!!o.flip, hl=o.hl||{}, coords=o.coords!==false, pieces=o.pieces!==false;
   let h=`<div class="board${o.small?' small':''}${o.click?' click':''}" ${o.id?`id="${o.id}"`:''} role="grid" aria-label="${t('Шахматная доска')}">`;
@@ -265,7 +267,7 @@ function boardHTML(o={}){
     h+=`<div class="sq ${(f+r)%2===1?'l':'d'}${hl[s]?' '+hl[s]:''}" data-sq="${s}"${o.click?' role="gridcell"':''}>${p?pieceSpan(p):''}`+
        `${coords&&fi===0?`<span class="cr">${r+1}</span>`:''}${coords&&ri===7?`<span class="cf">${FILES[f]}</span>`:''}</div>`;
   }
-  return h+'</div>';
+  return h+arrowsSVG(o.arrows,flip)+'</div>';
 }
 const getterFromMap = m => s => (own(m,s)?m[s]:null);
 const getterFromGame = g => s => g.get(s);
@@ -731,7 +733,7 @@ function parseSpoken(text){
 function moveInputHTML(){
   const L=PIECE_LETTER[notation()];
   return `<div id="choices" class="choices"></div>
-    <div class="inputrow"><input id="inp" placeholder="${t('Кf3, e4, 0-0 или «конь эф три»')}" aria-label="${t('Ход')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button class="btn mic" id="mic" title="${t('Сказать ход')}" aria-label="${t('Сказать ход')}">🎤</button><button class="btn primary" id="send">${t('Ход')}</button></div>
+    <div class="inputrow"><input id="inp" placeholder="${t('Кf3, e4, 0-0 или «конь эф три»')}" aria-label="${t('Ход')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button class="btn mic" id="mic" title="${t('Сказать ход')}" aria-label="${t('Сказать ход')}">${ico('mic')}</button><button class="btn primary" id="send">${t('Ход')}</button></div>
     <div class="kp" id="kp">
       <div class="r r6">${[['K',L.K],['Q',L.Q],['R',L.R],['B',L.B],['N',L.N],['',t('пешка')]].map(([v,x])=>`<button class="btn" data-pc="${v}">${x}</button>`).join('')}</div>
       <div class="r r8">${FILES.split('').map(f=>`<button class="btn" data-f="${f}">${f}</button>`).join('')}</div>
@@ -874,7 +876,7 @@ function startPuzzle(){
     <div id="pzv"><div class="hidden-board slim">${t('Доска спрятана.')}<br>${t('Представь позицию.')}</div></div>
     <div class="status" id="status" aria-live="polite">${kind===2?t('Первый ход: после него мат неизбежен'):t('Твой ход: найди мат')}</div>
     ${moveInputHTML()}
-    <div class="tools"><button class="btn sm" id="peek">👁 ${t('Подсмотреть (3 с)')}</button><button class="btn sm" id="rep">🔁 ${t('Прочитать позицию')}</button><button class="btn sm ghost" id="skip" style="grid-column:span 2">${t('Показать решение')}</button></div></div>`);
+    <div class="tools"><button class="btn sm" id="peek">${ico('eye')} ${t('Подсмотреть (3 с)')}</button><button class="btn sm" id="rep">${ico('ear')} ${t('Прочитать позицию')}</button><button class="btn sm ghost" id="skip" style="grid-column:span 2">${t('Показать решение')}</button></div></div>`);
   bindBack(); bindKind();
   const setStatus=x=>{ $('#status').textContent=x; };
   const showLine=()=>{ const el=$('#pzline'); el.hidden=!line.length; el.textContent=line.length?t('Ходы: {m}',{m:lineText(line)}):''; };
@@ -953,32 +955,36 @@ function gameSetup(){
   on('start','click',()=>{ if(S.cur) askConfirm(t('Начать новую? Незаконченная партия засчитается как поражение.'),t('Начать'),()=>{ countGame('lost'); S.cur=null; save(); startGame(null); }); else startGame(null); });
   on('resume','click',()=>startGame(S.cur));
 }
-function countGame(res){ S.games.played++; S.games[res]++; recAcc('game',res==='won'); logDone('game'); }
+function countGame(res,mode){ S.games.played++; S.games[res]++; if(res==='won'&&mode&&['full','empty','list','blind'].includes(mode)){ S.games.wonBy=S.games.wonBy||{}; S.games.wonBy[mode]=(S.games.wonBy[mode]||0)+1; } recAcc('game',res==='won'); logDone('game'); }
 function startGame(resume){
   const st=S.settings;
   const g=new Chess();
-  let me, lvl, mode, peeks=0, errors=0, asked=0, askedOk=0;
+  let me, lvl, mode, peeks=0, errors=0, asked=0, askedOk=0, vmin=3;   // vmin — самый «видимый» режим за партию (индекс в MODES)
+  // медаль слепой игры даётся по самому «видимому» режиму за всю партию, а не по режиму в конце
+  const seeMode=()=>{ const i=MODES.findIndex(m=>m[0]===mode); if(i>=0&&i<vmin) vmin=i; };
   if(resume){
-    me=resume.me; lvl=resume.lvl; mode=resume.mode; peeks=resume.peeks; errors=resume.errors; asked=resume.asked; askedOk=resume.askedOk;
+    me=resume.me; lvl=resume.lvl; mode=resume.mode; peeks=resume.peeks; errors=resume.errors; asked=resume.asked; askedOk=resume.askedOk; vmin=resume.vmin===undefined?0:resume.vmin;
     for(const s of resume.sans){ if(!g.move(s)) break; }
   } else { me=st.color==='r'?(Math.random()<.5?'w':'b'):st.color; lvl=st.level; mode=st.mode; }
+  seeMode();
   let busy=false, over=false, alive=true, sel=null;
   if(LEVELS[lvl-1].kind==='sf') Engine.init();
-  function persist(){ if(over) return; S.cur={sans:g.history(), me, lvl, mode, peeks, errors, asked, askedOk}; save(); }
-  screen(`<div class="top"><button class="back" id="back">← ${t('Выйти')}</button><div class="spacer"></div><span class="pill" id="info"></span></div>
+  function persist(){ if(over) return; S.cur={sans:g.history(), me, lvl, mode, peeks, errors, asked, askedOk, vmin}; save(); }
+  screen(`<div class="top"><button class="back" id="back">← ${t('Выйти')}</button><div class="spacer"></div><span class="pill" id="info"></span><button class="icon sm" id="gear" aria-label="${t('Настройки доски')}" title="${t('Настройки доски')}">${ico('gear')}</button></div>
     <div class="gwrap"><div class="gleft"><div id="view"></div></div>
     <div class="gright">
     <div class="status" id="status" aria-live="polite"></div>
-    ${moveInputHTML()}
+    <div id="mi">${moveInputHTML()}</div>
     <div class="tools">
-      <button class="btn sm" id="peek">👁 ${t('Подсмотреть (3 с)')}</button>
-      <button class="btn sm" id="ask">❓ ${t('Проверь меня')}</button>
-      <button class="btn sm" id="rep">🔁 ${t('Повторить ход')}</button>
+      <button class="btn sm" id="peek">${ico('eye')} ${t('Подсмотреть (3 с)')}</button>
+      <button class="btn sm" id="ask">${ico('help')} ${t('Проверь меня')}</button>
+      <button class="btn sm" id="rep">${ico('ear')} ${t('Повторить ход')}</button>
       <button class="btn sm" id="vis">${t('Вид')}: <span id="vn"></span></button>
-      <button class="btn sm bad" id="resign" style="grid-column:span 2">${t('Сдаться')}</button>
+      <button class="btn sm ghost danger" id="resign" style="grid-column:span 2">${t('Сдаться')}</button>
     </div></div></div>`,'wide');
   on('back','click',()=>{ persist(); if(!over&&g.history().length) toast(t('Партия сохранена — продолжишь с главной')); home(); });
   cleanups.push(()=>{ alive=false; });
+  on('gear','click',e=>boardMenu(e.currentTarget,render));
   function info(){ $('#info').textContent=`${me==='w'?t('Вы белыми'):t('Вы чёрными')} · ${t('ур.')} ${lvl} · 👁 ${peeks} · ✗ ${errors}`; $('#vn').textContent=t(MODES.find(m=>m[0]===mode)[1]); }
   function lastOpp(){ const h=g.history({verbose:true}); for(let i=h.length-1;i>=0;i--) if(h[i].color!==me) return h[i]; return null; }
   function render(){
@@ -986,7 +992,7 @@ function startGame(resume){
     const hl={}; if(last){ hl[last.from]='last'; hl[last.to]='last'; }
     let v='';
     // доску видно — ходить можно и касанием: фигура, затем поле (в «пустой доске» — поле фигуры, затем поле хода)
-    if(sel&&mode==='full'){ hl[sel]='hl'; g.moves({square:sel,verbose:true}).forEach(m=>{ hl[m.to]=(hl[m.to]?hl[m.to]+' ':'')+'dot'; }); }
+    if(sel&&mode==='full'){ hl[sel]='hl'; if(st.dots) g.moves({square:sel,verbose:true}).forEach(m=>{ hl[m.to]=(hl[m.to]?hl[m.to]+' ':'')+'dot'; }); }
     if(mode==='full') v=boardHTML({get:getterFromGame(g),flip:me==='b',hl,click:!over,id:'gb'});
     else if(mode==='empty') v=boardHTML({pieces:false,flip:me==='b',hl:sel?{[sel]:'hl'}:{},click:!over,id:'gb'});
     if(mode!=='blind'){
@@ -994,8 +1000,8 @@ function startGame(resume){
       v+=`<div class="movelist" id="ml">${ml||`<span class="muted">${t('Ходов пока нет')}</span>`}</div>`;
     }
     const lo=lastOpp();
-    v+=`<div class="lastmove" aria-live="polite">${lo?nota(lo.san):(g.turn()===me?t('Ваш ход'):'…')}</div>`;
-    $('#view').innerHTML=v; const ml=$('#ml'); if(ml) ml.scrollTop=ml.scrollHeight; info();
+    v+=`<div class="lastmove" aria-live="polite">${lo?nota(lo.san):(g.turn()===me?'':'…')}</div>`;
+    $('#view').innerHTML=v; $('#mi').classList.toggle('nokp',mode==='full'); const ml=$('#ml'); if(ml) ml.scrollTop=ml.scrollHeight; info();
     const gb=$('#gb'); if(gb&&!over) gb.querySelectorAll('.sq').forEach(el=>{ el.onclick=()=>tapSq(el.dataset.sq); });
   }
   function tapSq(s){
@@ -1055,7 +1061,7 @@ function startGame(resume){
     setTimeout(()=>ov.remove(),3000); ov.onclick=()=>ov.remove();
   });
   on('rep','click',()=>{ const lo=lastOpp(); if(lo) speak(sanSpeech(lo.san),true); else setStatus(t('Соперник ещё не ходил')); });
-  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; sel=null; persist(); render(); });
+  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; seeMode(); sel=null; persist(); render(); });
   on('ask','click',()=>{
     if(over||busy) return;
     const get=getterFromGame(g); const h=g.history({verbose:true});
@@ -1070,7 +1076,7 @@ function startGame(resume){
   });
   on('resign','click',()=>{ if(over) return; askConfirm(t('Сдаться?'),t('Сдаться'),()=>finishGame('lost',t('Вы сдались'))); });
   function finishGame(res,why){
-    over=true; busy=false; S.cur=null; countGame(res); save(); Sound.play(res==='lost'?'bad':'end');
+    over=true; busy=false; S.cur=null; countGame(res,peeks===0?MODES[vmin][0]:'full'); save(); Sound.play(res==='lost'?'bad':'end'); if(res==='won') confetti();
     const titles={won:t('Победа!'),drawn:t('Ничья'),lost:t('Поражение')};
     speak(tv({won:'Победа!',drawn:'Ничья',lost:'Поражение'}[res]));
     const meName=t('Я'), engName=t('Движок, ур. {l}',{l:lvl});
@@ -1082,9 +1088,9 @@ function startGame(resume){
       <div class="stats"><div class="stat"><b>${peeks}</b><span>${t('подсмотров')}</span></div><div class="stat"><b>${errors}</b><span>${t('невозможных ходов')}</span></div><div class="stat"><b>${asked?askedOk+'/'+asked:'—'}</b><span>${t('проверок')}</span></div></div>
       <p class="muted small">${peeks===0&&errors===0?t('Чистая слепая партия. Попробуй режим сложнее или соперника сильнее.'):t('Цель — партия без подсмотров и невозможных ходов. Каждый ✗ — место, где картинка в голове разошлась с доской.')}</p>
       <h3>${t('Запись (PGN)')}</h3><textarea class="pgn" readonly aria-label="PGN">${esc(pgn)}</textarea>
-      <div class="row" style="margin-top:8px"><button class="btn sm wide" id="cp">${t('Скопировать PGN')}</button><button class="btn sm wide" id="sh">↗ ${t('Поделиться')}</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm wide" id="cp">${t('Скопировать PGN')}</button><button class="btn sm wide" id="anl">${t('Разбор партии')}</button><button class="btn sm wide" id="sh">↗ ${t('Поделиться')}</button></div>
       <div class="row" style="margin-top:10px"><button class="btn primary wide" id="again">${t('Новая партия')}</button><button class="btn wide" id="hm">${t('Домой')}</button></div></div>`);
-    bindBack(); on('again','click',gameSetup); on('hm','click',home);
+    bindBack(); on('again','click',gameSetup); on('hm','click',home); on('anl','click',()=>analysisScreen({moves:h,flip:me==='b',fromStart:true}));
     on('cp','click',async()=>{ try{ await navigator.clipboard.writeText(pgn); toast(t('PGN скопирован')); }catch(e){ $('textarea.pgn').select(); toast(t('Выдели и скопируй вручную')); } });
     on('sh','click',()=>share(t('Сыграл вслепую против движка уровня {l}: {r}, {p} подсмотров.',{l:lvl,r:titles[res],p:peeks})));
   }
@@ -1118,7 +1124,7 @@ function progressScreen(){
   const weak=ALL_SQ.filter(s=>S.sq[s]&&S.sq[s][1]>0).sort((a,b)=>(S.sq[b][1]/(S.sq[b][0]+S.sq[b][1]))-(S.sq[a][1]/(S.sq[a][0]+S.sq[a][1]))).slice(0,6);
   screen(`<div class="col">${topBar(t('Прогресс'))}
     <div class="stats"><div class="stat"><b>${streak()}</b><span>${pl(streak(),'день|дня|дней')} ${t('подряд')}</span></div><div class="stat"><b>${S.puzzles.solved}</b><span>${t('задач решено')}</span></div><div class="stat"><b>${S.games.won}/${S.games.played}</b><span>${t('побед в партиях')}</span></div></div>
-    <div class="stats"><div class="stat"><b>★ ${S.prating}</b><span>${t('рейтинг в задачах')}</span></div><div class="stat"><b>${Object.entries(S.pz).filter(([k,v])=>v!==3&&!k.startsWith('c-')).length}</b><span>${t('задач по темам')}</span></div><div class="stat"><b>${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}</b><span>${t('рекорд штурма')}</span></div></div>
+    <div class="stats"><div class="stat"><b>★ ${S.prating}</b><span>${t('рейтинг в задачах')}</span></div><div class="stat"><b>${Object.entries(S.pz).filter(([k,v])=>v!==3&&!k.startsWith('c-')&&!k.startsWith('k-')).length}</b><span>${t('задач по темам')}</span></div><div class="stat"><b>${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}</b><span>${t('рекорд штурма')}</span></div></div>
     <h3>${t('Точность по упражнениям')}</h3><div class="card">${rows}</div>
     <h3>${t('Последние 14 дней')}</h3><div class="card"><div class="days">${bars}</div></div>
     <h3>${t('Карта слабых полей')}</h3>
@@ -1142,6 +1148,9 @@ function settingsScreen(){
       <label class="sw">${t('Звуки ходов и ответов')}<input type="checkbox" id="s_snd" ${st.sound?'checked':''}></label>
       <button class="btn sm" id="s_test">🔊 ${t('Проверить голос')}</button>
     </div>
+    <h3>${t('Вид')}</h3><div class="card"><div class="field"><div class="fl">${t('Тема')}</div>${seg('s_theme',[['dark',t('Тёмная')],['light',t('Светлая')]],st.theme)}</div>
+      <div class="field"><div class="fl">${t('Цвет доски')}</div>${seg('s_board',BOARD_THEMES.map(([k,x])=>[k,t(x)]),st.board)}</div>
+      <label class="sw">${t('Показывать возможные ходы')}<input type="checkbox" id="s_dots" ${st.dots?'checked':''}></label></div>
     <h3>${t('Прогресс на другом устройстве')}</h3>
     <div class="card"><p class="muted small">${t('Прогресс хранится только в этом браузере. Сохрани файл и открой его на телефоне или компьютере.')}</p>
       <div class="row"><button class="btn sm wide" id="s_exp">⬇ ${t('Сохранить файл')}</button><button class="btn sm wide" id="s_imp">⬆ ${t('Загрузить файл')}</button></div>
@@ -1155,6 +1164,8 @@ function settingsScreen(){
   segBind('s_vl',v=>{ st.voiceLang=v; save(); applyLang(); settingsScreen(); });
   segBind('s_not',v=>{ st.notation=v; save(); settingsScreen(); });
   segBind('s_rate',v=>{ st.rate=+v; save(); settingsScreen(); });
+  const look=k=>v=>{ st[k]=v; save(); applyLook(); $$(`#s_${k} button`).forEach(b=>b.classList.toggle('on',b.dataset.v===v)); };
+  segBind('s_theme',look('theme')); segBind('s_board',look('board')); on('s_dots','change',e=>{ st.dots=e.target.checked; save(); });
   on('s_voice','change',e=>{st.voice=e.target.checked;save();});
   on('s_vd','change',e=>{st.voiceDrills=e.target.checked;save();});
   on('s_snd','change',e=>{st.sound=e.target.checked;save(); Sound.play('ok');});
@@ -1173,12 +1184,12 @@ function settingsScreen(){
     rd.onload=()=>{
       let data=null; try{ data=JSON.parse(String(rd.result)); }catch(err){ data=null; }
       if(!isObj(data)||data.app!=='vslepuyu'||!isObj(data.state)){ toast(t('Это не файл прогресса «Вслепую»')); return; }
-      askConfirm(t('Заменить текущий прогресс прогрессом из файла?'),t('Заменить'),()=>{ S=sanitizeState(data.state); save(); applyLang(); toast(t('Прогресс загружен')); home(); });
+      askConfirm(t('Заменить текущий прогресс прогрессом из файла?'),t('Заменить'),()=>{ S=sanitizeState(data.state); save(); applyLang(); applyLook(); toast(t('Прогресс загружен')); home(); });
     };
     rd.onerror=()=>toast(t('Не удалось прочитать файл'));
     rd.readAsText(f);
   });
-  on('s_reset','click',()=>askConfirm(t('Удалить весь прогресс?'),t('Удалить'),()=>{ try{localStorage.removeItem('vslepuyu_v1')}catch(e){ /* нечего удалять */ } S=sanitizeState(null); save(); applyLang(); home(); }));
+  on('s_reset','click',()=>askConfirm(t('Удалить весь прогресс?'),t('Удалить'),()=>{ try{localStorage.removeItem('vslepuyu_v1')}catch(e){ /* нечего удалять */ } S=sanitizeState(null); save(); applyLang(); applyLook(); home(); }));
 }
 
 /* ============================== главная ============================== */
@@ -1188,6 +1199,8 @@ function dailyPlan(){
 }
 /* иконки: тонкая линия 1.8, цвет — currentColor */
 const ICONS={
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+  scale:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   cap:'<path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z"/><path d="M7 11.8V16c1.4 1.3 3.1 2 5 2s3.6-.7 5-2v-4.2M21 9.5V15"/>',
   chart:'<path d="M4 19h16M7 16v-5M12 16V6M17 16v-8"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2"/><circle cx="12" cy="12" r="7.2"/>',
@@ -1245,6 +1258,7 @@ function home(){
     <div class="tiles">
       <button class="tile wide" id="school">${ico('cap')}<span class="tt">${t('Школа')}</span><span class="ts">${t('6 уровней: от правил до мастера')}</span></button>
       <button class="tile wide" id="cat">${ico('book')}<span class="tt">${t('Задачи по темам')}</span><span class="ts">${t('5000+ задач · твой рейтинг {r}',{r:S.prating})}</span></button>
+      <button class="tile wide" id="anl">${ico('scale')}<span class="tt">${t('Анализ')}</span><span class="ts">${t('Доска, оценка Stockfish и разбор партий')}</span></button>
       <button class="tile gold" id="storm">${ico('bolt')}<span class="tt">${t('Штурм')}</span><span class="ts">${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)?t('рекорд {n}',{n:Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}):t('на скорость')}</span></button>
       <button class="tile" id="rev">${ico('loop')}<span class="tt">${t('Ошибки')}</span><span class="ts">${due?t('{n} на сегодня',{n:due}):t('пока пусто')}</span></button>
     </div>
@@ -1257,16 +1271,21 @@ function home(){
   if(!nextS) on('next','click',gameSetup);
   on('lang','change',e=>{ S.settings.lang=e.target.value; save(); applyLang(); home(); });
   on('prog','click',progressScreen); on('set','click',settingsScreen); on('help','click',helpScreen);
-  on('cat','click',()=>catalogScreen()); on('school','click',schoolScreen); on('storm','click',stormSetup); on('rev','click',reviewScreen);
+  on('cat','click',()=>catalogScreen()); on('school','click',schoolScreen); on('anl','click',()=>analysisScreen()); on('storm','click',stormSetup); on('rev','click',reviewScreen);
   on('start1','click',startCoords); on('startg','click',gameSetup);
   on('resume','click',()=>startGame(S.cur));
   pwaBindBar();
 }
 
 /* экспорт для тестов */
-window.__vs={memoryQuestions,SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={memoryQuestions,COURSES,lessonItems,loadAll,seeCap,genSee,genSave,genMatePlay,genSquare,BLIND_GOALS,blindMedals,explainMove,Analyzer,anMark,anFenError,analysisScreen,SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 tgInit();
 applyLang();
 if(!openFromLink()) home();
 hit('open'); if(TG.on) hit('tg');
-pwaInit();
+applyLook(); dragInit(); pwaInit();
+/* приложение и открытая вкладка делят одно хранилище: берём чужие изменения, чтобы не затереть прогресс */
+function syncState(){ let raw=null; try{ raw=localStorage.getItem('vslepuyu_v1'); }catch(e){ raw=null; } if(raw&&raw!==JSON.stringify(S)){ S=loadState(); applyLook(); } }
+window.addEventListener('storage',e=>{ if(e.key==='vslepuyu_v1') syncState(); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') syncState(); });
+

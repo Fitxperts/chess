@@ -237,27 +237,35 @@ function tapPlayer(item,ctx,nav){
 /* ---------- «мат, пат или игра» ---------- */
 function quizPlayer(item,ctx,nav){
   const g=new Chess(item.fen+' 0 1'); let errors=0, done=false; const view=S.settings.pzView;
-  const opts=[['mate','Мат'],['stalemate','Пат'],['play','Игра продолжается']];
+  // свой вопрос и варианты (курсы) или «мат, пат или игра» (правила)
+  const custom=!!item.opts;
+  const opts=custom?item.opts.map(([k,x])=>[k,item.sanOpts?nota(x):t(x)]):[['mate',t('Мат')],['stalemate',t('Пат')],['play',t('Игра продолжается')]];
+  const side=item.side||'b';
+  const prompt=custom?t(item.q,item.qv||{}):t('Ходят чёрные. Что на доске?');
+  const hl={}; if(item.hl) hl[item.hl]='hl';
   screen(`<div class="top"><button class="back" id="back">← ${t('Назад')}</button><div class="spacer"></div><span class="pill">${t('задача {i} из {n}',{i:nav.i+1,n:nav.n})}</span></div>
     <div class="gwrap"><div class="gleft"><div id="qv"></div></div><div class="gright">
-    <div class="card coach"><div class="muted small">${t(ctx.lesson.title)}</div><div>${t('Ходят чёрные. Что на доске?')}</div></div>
+    <div class="card coach"><div class="muted small">${t(ctx.lesson?ctx.lesson.title:'Задача')}</div><div>${esc(prompt)}</div></div>
     <div class="status" id="status" aria-live="polite"></div>
-    <div class="row wrap" id="qa">${opts.map(([k,x])=>`<button class="btn wide" data-a="${k}">${t(x)}</button>`).join('')}</div><div id="after"></div></div></div>`,'wide');
+    <div class="row wrap" id="qa">${opts.map(([k,x])=>`<button class="btn wide" data-a="${esc(k)}">${esc(x)}</button>`).join('')}</div><div id="after"></div></div></div>`,'wide');
   on('back','click',nav.back);
   const setStatus=x=>{ $('#status').textContent=x; };
-  const read=()=>speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+tv('Ход чёрных.'),true);
+  const turnSay=side==='w'?tv('Ход белых.'):tv('Ход чёрных.');
+  const read=()=>speak(tv('Белые: ')+pieceListSpeech(g,'w')+'. '+tv('Чёрные: ')+pieceListSpeech(g,'b')+'. '+turnSay,true);
   if(view==='blind') $('#qv').innerHTML=`<div class="hidden-board slim">${t('Доска спрятана.')}<br>${t('Позиция — кнопкой «Прочитать позицию».')}</div><button class="btn wide" id="qrep" style="margin-top:8px">${ico('ear')} ${t('Прочитать позицию')}</button>`;
   else if(view==='list'||view==='empty') $('#qv').innerHTML=`<div class="card plist"><div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div></div>`;
-  else $('#qv').innerHTML=boardHTML({get:getterFromGame(g)});
+  else $('#qv').innerHTML=boardHTML({get:getterFromGame(g),flip:side==='b'&&custom,hl});
   on('qrep','click',read);
   if(view==='blind') read();
   $$('#qa button').forEach(b=>{ b.onclick=()=>{
     if(done) return;
     if(b.dataset.a===item.answer){ done=true; recordPuzzle(item,ctx.sec,ctx.tid,errors?2:1); buzz('ok'); b.classList.add('primary');
-      const why={mate:t('Король под шахом, и уйти некуда — мат.'),stalemate:t('Шаха нет, но ходов у чёрных тоже нет — пат, ничья.'),play:t('У чёрных есть ходы — партия продолжается.')}[item.answer];
+      const why=custom?t(item.why,item.whyv||{}):{mate:t('Король под шахом, и уйти некуда — мат.'),stalemate:t('Шаха нет, но ходов у чёрных тоже нет — пат, ничья.'),play:t('У чёрных есть ходы — партия продолжается.')}[item.answer];
       setStatus(t('Верно!')+' '+why); speak(tv('Верно!')+' '+why);
-      $('#qv').innerHTML=boardHTML({get:getterFromGame(g)});
+      $('#qv').innerHTML=boardHTML({get:getterFromGame(g),flip:side==='b'&&custom,hl});
       afterSolved(ctx,nav); return; }
-    errors++; buzz('bad'); b.disabled=true; setStatus(t('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?')); speak(tv('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?'));
+    errors++; buzz('bad'); b.disabled=true;
+    if(custom){ const why=t(item.why,item.whyv||{}); setStatus(t('Нет.')+' '+why); speak(tv('Нет.')+' '+why); }
+    else { setStatus(t('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?')); speak(tv('Нет. Посмотри: есть ли шах и есть ли у чёрных ходы?')); }
   }; });
 }

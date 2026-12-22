@@ -15,6 +15,9 @@ const CATALOG = [
     {id:'st-p', gen:'stars', p:'p', title:'Пешка', desc:'Пешка идёт вперёд; с начального поля — на одно или два поля.'},
     {id:'check', gen:'check', title:'Шах', desc:'Объяви шах королю соперника одним ходом.'},
     {id:'hanging', title:'Съешь фигуру соперника', desc:'Найди фигуру, которую соперник оставил без защиты, и забери её.'},
+    {id:'count', gen:'see', title:'Считай нападения и защиты', desc:'Выгодно ли брать? Посчитай, сколько бьёт и сколько защищает.'},
+    {id:'save', gen:'save', title:'Не оставляй фигуру под боем', desc:'Твоя фигура под ударом — спаси её.'},
+    {id:'heavymate', gen:'mateplay', title:'Мат тяжёлыми фигурами', desc:'Ладьи и ферзь против короля: мат «лесенкой» против защищающегося соперника.'},
     {id:'firstmate', title:'Первый мат', desc:'Поставь мат в один ход.'},
     {id:'onemove', title:'Лучший ход', desc:'Один точный ход решает задачу.'},
   ]},
@@ -99,7 +102,18 @@ const ELO=[[0,600],[600,800],[800,1000],[1000,1200],[1200,1400],[1400,1600],[160
 const eloLabel = i => ELO[i][1]>=9999?ELO[i][0]+'+':`${ELO[i][0]}–${ELO[i][1]}`;
 const eloOf = r => { for(let i=0;i<ELO.length;i++) if(r>=ELO[i][0]&&r<ELO[i][1]) return i; return ELO.length-1; };
 const PZ_ID = /^[A-Za-z0-9_-]{1,20}$/;
-const GEN_COUNT = {stars:8, check:12};
+const GEN_COUNT = {stars:8, check:12, see:12, save:10, mateplay:6};
+const LAZY_GEN = new Set(['see','save','mateplay']);
+/* id и рейтинг задач генераторов без построения позиций — для карточек и прогресса */
+function genMeta(gen){
+  const out=[]; for(let i=1;i<=GEN_COUNT[gen];i++){
+    if(gen==='see') out.push({id:'g-see-'+i, rating:450+i*20});
+    else if(gen==='save') out.push({id:'g-sv-'+i, rating:350+i*20});
+    else if(gen==='mateplay'){ const n=Math.ceil(i/2); out.push({id:'k-mp-'+(i%2?'krr':'kqr')+'-'+n, rating:500+n*30}); }
+  }
+  return out;
+}
+const topicList=(tp,topics)=>LAZY_GEN.has(tp.gen)?genMeta(tp.gen):topics[tp.id];
 const STORM_MODES=[[3,'3 минуты'],[5,'5 минут'],[0,'Без лимита']];
 
 /* ---------- детерминированный случай: задача N темы всегда одна и та же ---------- */
@@ -171,7 +185,7 @@ const genCache=new Map();
 function genTopicItems(tp){
   if(genCache.has(tp.id)) return genCache.get(tp.id);
   const out=[];
-  for(let i=1;i<=GEN_COUNT[tp.gen];i++){ const x=tp.gen==='stars'?genStars(tp.p,i):genCheck(i); if(x) out.push(x); }
+  for(let i=1;i<=GEN_COUNT[tp.gen];i++){ const x=tp.gen==='stars'?genStars(tp.p,i):tp.gen==='see'?genSee(i):tp.gen==='save'?genSave(i):tp.gen==='mateplay'?genMatePlay(i%2?'krr':'kqr',Math.ceil(i/2)):genCheck(i); if(x) out.push(x); }
   genCache.set(tp.id,out); return out;
 }
 
@@ -188,7 +202,11 @@ function loadSection(sec){
       topics[tp.id]=raw.filter(x=>Array.isArray(x)&&PZ_ID.test(x[0])&&typeof x[1]==='string'&&typeof x[2]==='string'&&Number.isInteger(x[3]))
         .map(x=>({id:x[0], fen:x[1], moves:x[2].split(' '), rating:x[3], pre:true}));
     }
-    for(const tp of s.topics) if(tp.gen) topics[tp.id]=tp.gen==='course'?courseAll(topics):genTopicItems(tp);
+    // тяжёлые генераторы (размены, спаси фигуру, мат тяжёлыми) — по первому обращению к теме, а не при открытии раздела
+    for(const tp of s.topics) if(tp.gen){
+      if(LAZY_GEN.has(tp.gen)){ let v=null; Object.defineProperty(topics,tp.id,{enumerable:true,configurable:true,get(){ if(!v) v=genTopicItems(tp); return v; }}); }
+      else topics[tp.id]=tp.gen==='course'?courseAll(topics):genTopicItems(tp);
+    }
     return topics;
   }).catch(e=>{ secCache.delete(sec); throw e; });
   secCache.set(sec,p); return p;
@@ -239,17 +257,17 @@ function catalogScreen(sec){
   on('storm','click',stormSetup); on('daily','click',dailyPuzzle); on('rev','click',reviewScreen);
   loadSection(s.id).then(topics=>{
     if(!$('#cards')||catSec!==s.id) return;
-    const counts=ELO.map((_,i)=>s.topics.filter(tp=>topics[tp.id].some(x=>eloOf(x.rating)===i)).length);
+    const counts=ELO.map((_,i)=>s.topics.filter(tp=>topicList(tp,topics).some(x=>eloOf(x.rating)===i)).length);
     const myB=eloOf(S.prating);
     $('#elo').innerHTML=`<button class="chip${catElo<0?' on':''}" data-e="-1">${t('Все уровни')}</button>`+ELO.map((_,i)=>counts[i]?`<button class="chip${catElo===i?' on':''}" data-e="${i}">${eloLabel(i)}${i===myB?' ★':''} <i>${counts[i]}</i></button>`:'').join('');
     $$('#elo .chip').forEach(b=>{ b.onclick=()=>{ catElo=+b.dataset.e; catalogScreen(); }; });
     const cards=s.topics.map(tp=>{
-      let items=topics[tp.id]; if(catElo>=0) items=items.filter(x=>eloOf(x.rating)===catElo);
+      let items=topicList(tp,topics); if(catElo>=0) items=items.filter(x=>eloOf(x.rating)===catElo);
       if(!items.length) return '';
       const done=items.filter(x=>pzStatus(x.id)===1||pzStatus(x.id)===2).length, pct=Math.round(done*100/items.length);
       const lo=eloOf(items[0].rating), hi=eloOf(items[items.length-1].rating);
       const range=tp.gen?t('для новичков'):lo===hi?eloLabel(lo):`${ELO[lo][0]}–${ELO[hi][1]>=9999?ELO[hi][0]+'+':ELO[hi][1]}`;
-      return `<button class="card tcard" data-t="${tp.id}"><div class="tt">${t(tp.title)}</div><div class="meta"><span>${items.length} ${pl(items.length,'задача|задачи|задач')} · ${range}</span><div class="spacer"></div><div class="pbar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div></button>`;
+      return `<button class="card tcard" data-t="${tp.id}">${items[0].fen?miniBoard(items[0].fen):topicIcon(tp.p)}<div class="tb"><div class="tt">${t(tp.title)}</div><div class="meta"><span>${items.length} ${pl(items.length,'задача|задачи|задач')} · ${range}</span><div class="spacer"></div><div class="pbar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div></div></button>`;
     }).join('');
     $('#cards').innerHTML=cards||`<div class="card empty">${t('На этом уровне задач нет — выбери другой.')}</div>`;
     $$('.tcard').forEach(b=>{ b.onclick=()=>{ if(b.dataset.t==='rules'){ courseFromSchool=false; courseScreen(); } else topicScreen(s.id,b.dataset.t); }; });
@@ -260,7 +278,8 @@ function topicScreen(sec,tid){
   const tp=findTopic(sec,tid); if(!tp){ catalogScreen(); return; }
   screen(`<div class="col catw">${topBar(t(tp.title))}<p class="muted">${t(tp.desc)}</p><div id="tl"><div class="card empty">${t('Загружаю задачи…')}</div></div></div>`,'wide');
   bindBack(()=>catalogScreen(sec));
-  loadSection(sec).then(topics=>{
+  loadSection(sec).then(topics=>new Promise(r=>setTimeout(()=>r(topics),LAZY_GEN.has(tp.gen)?30:0))).then(topics=>{
+    if(!$('#tl')) return;
     let items=topics[tid]; if(catElo>=0&&!tp.gen) items=items.filter(x=>eloOf(x.rating)===catElo);
     const done=items.filter(x=>pzStatus(x.id)===1||pzStatus(x.id)===2).length;
     const firstOpen=Math.max(0,items.findIndex(x=>pzStatus(x.id)!==1&&pzStatus(x.id)!==2));
@@ -276,22 +295,23 @@ function topicScreen(sec,tid){
 function playList(items,i,ctx){
   const it=items[i]; if(!it){ (ctx.allDone&&!ctx.allDone())?ctx.back():ctx.done?ctx.done():ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid); return; }
   const nav={i, n:items.length, prev:i>0?()=>playList(items,i-1,ctx):null, next:()=>playList(items,i+1,ctx), back:()=>ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid)};
-  if(it.gen==='stars') starsPlayer(it,ctx,nav); else if(it.gen==='tap') tapPlayer(it,ctx,nav); else if(it.gen==='quiz') quizPlayer(it,ctx,nav); else puzzlePlayer(it,ctx,nav);
+  if(it.gen==='stars') starsPlayer(it,ctx,nav); else if(it.gen==='mateplay') matePlayer(it,ctx,nav); else if(it.gen==='tap') tapPlayer(it,ctx,nav); else if(it.gen==='quiz') quizPlayer(it,ctx,nav); else puzzlePlayer(it,ctx,nav);
 }
 
 /* ============================== решатель задачи ============================== */
 function puzzlePlayer(item,ctx,nav){
   const tp=ctx.lesson?{title:ctx.lesson.title,desc:ctx.lesson.text}:ctx.sec?findTopic(ctx.sec,ctx.tid):null;
   const g=new Chess(item.fen+' 0 1');
-  let view=ctx.view||S.settings.pzView, idx=0, me='w', flip=false, errors=0, hints=0, peeks=0, done=false, sel=null, busy=true, lastMv=null;
+  let view=ctx.view||S.settings.pzView, idx=0, me='w', flip=false, errors=0, hints=0, peeks=0, done=false, sel=null, busy=true, lastMv=null, arrow=null;
   const goalCheck=item.gen==='check';
-  const GOAL_OK={escape:()=>true, castle:r=>/[kq]/.test(r.flags), ep:r=>r.flags.includes('e'), promo:r=>!!r.promotion, pawncap:r=>r.piece==='p'&&!!r.captured};
-  const GOAL_TEXT={escape:'Король под шахом. Сделай ход, который спасает от шаха.', castle:'Сделай рокировку.', ep:'Возьми пешку на проходе.', promo:'Проведи пешку в ферзи.', pawncap:'Возьми фигуру пешкой.', mate:'Поставь мат в один ход.'};
+  const GOAL_OK={escape:()=>true, castle:r=>/[kq]/.test(r.flags), ep:r=>r.flags.includes('e'), promo:r=>!!r.promotion, pawncap:r=>r.piece==='p'&&!!r.captured,
+    save:(r,gg)=>savedAfter(gg), nomate:(r,gg)=>!hasMateIn1(gg)};
+  const GOAL_TEXT={escape:'Король под шахом. Сделай ход, который спасает от шаха.', castle:'Сделай рокировку.', ep:'Возьми пешку на проходе.', promo:'Проведи пешку в ферзи.', pawncap:'Возьми фигуру пешкой.', mate:'Поставь мат в один ход.', save:'Фигура под боем. Спаси её — и ничего не оставь под ударом.', nomate:'Соперник грозит матом в один ход. Защитись.'};
   window.__vs.pp={item, idx:()=>idx, busy:()=>busy, done:()=>done};
   const title=tp?t(tp.title):ctx.title||t('Задача');
-  screen(`<div class="top"><button class="back" id="back">← ${t('Назад')}</button><div class="spacer"></div><span class="pill" id="pzinfo"></span></div>
+  screen(`<div class="top"><button class="back" id="back">← ${t('Назад')}</button><div class="spacer"></div><span class="muted small" id="ptm" role="timer" style="margin-right:8px">0:00</span><span class="pill" id="pzinfo"></span></div>
     <div class="gwrap"><div class="gleft"><div id="pv0"></div>
-      <div class="row pznav">${nav.prev?`<button class="btn sm" id="prv" aria-label="${t('Предыдущая задача')}">←</button>`:''}<span class="muted small">${title} · ${t('задача {i} из {n}',{i:nav.i+1,n:nav.n})}</span><div class="spacer"></div><button class="btn sm" id="flip" title="${t('Повернуть доску')}" aria-label="${t('Повернуть доску')}">${ico('flip')}</button><button class="btn sm" id="nxt" aria-label="${t('Следующая задача')}">→</button></div></div>
+      <div class="row pznav">${nav.prev?`<button class="btn sm" id="prv" aria-label="${t('Предыдущая задача')}">←</button>`:''}<span class="muted small">${title} · ${t('задача {i} из {n}',{i:nav.i+1,n:nav.n})}</span><div class="spacer"></div><button class="btn sm" id="flip" title="${t('Повернуть доску')}" aria-label="${t('Повернуть доску')}">${ico('flip')}</button><button class="btn sm" id="gear" title="${t('Настройки доски')}" aria-label="${t('Настройки доски')}">${ico('gear')}</button><button class="btn sm" id="nxt" aria-label="${t('Следующая задача')}">→</button></div></div>
     <div class="gright">
       <div class="card coach"><div class="muted small">${t('Комментарий к ходу')}</div><div id="coach"></div></div>
       ${viewSeg('pvs',view)}
@@ -301,15 +321,16 @@ function puzzlePlayer(item,ctx,nav){
       <button class="linkbtn" id="sol">${t('Показать решение')}</button>
       <div id="after"></div></div></div>`,'wide');
   on('back','click',nav.back); on('nxt','click',nav.next); if(nav.prev) on('prv','click',nav.prev);
+  const t0=Date.now(); every(()=>{ if(!done){ const n=Math.floor((Date.now()-t0)/1000); $('#ptm').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); } },1000);
   const setStatus=x=>{ $('#status').textContent=x; };
   const coach=x=>{ $('#coach').textContent=x; };
   function info(){ $('#pzinfo').textContent=`${item.gen?'':'★ '+item.rating+' · '}✗ ${errors}${hints?' · 💡 '+hints:''}${view!=='full'&&peeks?' · 👁 '+peeks:''}`; }
   function lastText(){ return lastMv?t('Последний ход: {m}',{m:(lastMv.color==='w'?'':'… ')+nota(lastMv.san)}):''; }
   function render(){
     const hl={}; if(lastMv){ hl[lastMv.from]='last'; hl[lastMv.to]='last'; }
-    if(sel){ hl[sel]='hl'; if(view==='full') g.moves({square:sel,verbose:true}).forEach(m=>{ hl[m.to]=(hl[m.to]?hl[m.to]+' ':'')+'dot'; }); }
+    if(sel){ hl[sel]='hl'; if(view==='full'&&S.settings.dots) g.moves({square:sel,verbose:true}).forEach(m=>{ hl[m.to]=(hl[m.to]?hl[m.to]+' ':'')+'dot'; }); }
     let v='';
-    if(view==='full'||view==='empty') v=boardHTML({get:getterFromGame(g),pieces:view==='full',flip,hl,click:!done,id:'pzb'});
+    if(view==='full'||view==='empty') v=boardHTML({get:getterFromGame(g),pieces:view==='full',flip,hl,click:!done,id:'pzb',arrows:arrow});
     else if(view==='list') v=`<div class="card plist"><div><span class="muted">${t('Белые')}:</span> <b>${pieceListHTML(g,'w')}</b></div><div><span class="muted">${t('Чёрные')}:</span> <b>${pieceListHTML(g,'b')}</b></div></div>`;
     else v=`<div class="hidden-board slim">${t('Доска спрятана.')}<br>${t('Позиция — кнопкой «Прочитать позицию».')}</div>`;
     if(view!=='full') v+=`<div class="lastmove small" aria-live="polite">${esc(lastText())}</div>`;
@@ -332,20 +353,20 @@ function puzzlePlayer(item,ctx,nav){
   }
   function try_(mv){
     if(done||busy) return;
-    sel=null;
+    sel=null; arrow=null;
     const res=g.move({from:mv.from,to:mv.to,promotion:mv.promotion||'q'});
     if(!res){ errors++; setStatus(t('Такого хода нет')); render(); return; }
     const uci=res.from+res.to+(res.promotion||'');
     const exp=item.moves[idx];
     const last=idx>=item.moves.length-1;
-    const ok=goalCheck?g.in_check():GOAL_OK[item.goal]?GOAL_OK[item.goal](res):(uci===exp||(last&&g.in_checkmate()));
+    const ok=goalCheck?g.in_check():GOAL_OK[item.goal]?GOAL_OK[item.goal](res,g):(uci===exp||(last&&g.in_checkmate()));
     if(!ok){
       g.undo(); errors++; render(); Sound.play('bad');
       try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }
       setStatus(t('Ход {m} не лучший. Попробуй ещё.',{m:nota(res.san)})); speak(tv('Не лучший ход'));
       return;
     }
-    lastMv=res; idx++; Sound.move(res);
+    lastMv=res; idx++; Sound.move(res); if(!item.gen) coach(nota(res.san)+' — '+explainMove(g,res));
     if(goalCheck||GOAL_OK[item.goal]||idx>=item.moves.length||g.in_checkmate()){ finish(true); return; }
     busy=true; render(); setStatus(t('Верно! Соперник отвечает…'));
     later(()=>{ const r=uciMove(g,item.moves[idx]); idx++; lastMv=r; busy=false; render(); Sound.move(r);
@@ -361,23 +382,24 @@ function puzzlePlayer(item,ctx,nav){
     render();
     const sol=lineFrom(item);
     setStatus(solved?(status===1?t('Решено с первого раза!'):t('Решено.'))+(item.gen?'':' '+t('Рейтинг: {r}',{r:S.prating})):t('Решение: {m}',{m:sol}));
-    speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.')); tgHaptic(solved?'ok':'bad');
+    speak(solved?tv('Верно! Задача решена.'):tv('Решение показано.')); tgHaptic(solved?'ok':'bad'); Sound.play(solved?'end':'bad'); if(status===1) confetti();
+    if(solved&&S.settings.autonext) later(nav.next,1300);
     $('#mi').style.display='none'; $('.tools').style.display='none'; $('#sol').style.display='none';
-    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div>${ctx.sec&&!item.gen?`<button class="linkbtn" id="shz">${t('Отправить задачу другу')}</button>`:''}`;
-    on('nx2','click',nav.next); on('bk2','click',nav.back);
+    $('#after').innerHTML=`<div class="row" style="margin-top:10px"><button class="btn primary wide" id="nx2">${t('Следующая задача')}</button><button class="btn wide" id="bk2">${t('К списку')}</button></div><button class="btn sm wide" id="anl" style="margin-top:8px">${t('Открыть в анализе')}</button>${ctx.sec&&!item.gen?`<button class="linkbtn" id="shz">${t('Отправить задачу другу')}</button>`:''}`;
+    on('nx2','click',nav.next); on('bk2','click',nav.back); on('anl','click',()=>analysisScreen({fen:item.fen+' 0 1',moves:g.history({verbose:true}),flip,fromStart:true,back:()=>puzzlePlayer(item,ctx,nav)}));
     on('shz','click',()=>shareLink(t('Реши задачу вслепую — сможешь?'),'?open=pz.'+ctx.sec+'.'+ctx.tid+'.'+item.id));
   }
   function lineFrom(it){ const gg=new Chess(it.fen+' 0 1'); const out=[]; it.moves.forEach((u,k)=>{ const r=uciMove(gg,u); if(r&&!(it.pre&&k===0)) out.push(nota(r.san)); }); return out.join(' '); }
   bindMoveInput({ g:()=>g, canMove:()=>!done&&!busy, setStatus, onError:x=>{ errors++; info(); setStatus(t('Хода «{m}» в этой позиции нет. Проверь, где стоят фигуры.',{m:x})); speak(tv('Такого хода нет')); }, onMove:mv=>try_(mv) });
   $$('#pvs button').forEach(b=>{ b.onclick=()=>{ if(done) return; view=b.dataset.v; S.settings.pzView=view; save(); $$('#pvs button').forEach(x=>x.classList.toggle('on',x===b)); render(); if(view==='blind') readOut(); }; });
-  on('flip','click',()=>{ flip=!flip; render(); });
+  on('flip','click',()=>{ flip=!flip; render(); }); on('gear','click',e=>boardMenu(e.currentTarget,render,'solve'));
   on('rep','click',readOut);
   on('peek','click',()=>{ if(done) return; peeks++; info(); const ov=overlay(`<div class="muted">${t('Подсмотр')} · ${peeks}</div>${boardHTML({get:getterFromGame(g),flip})}<div class="muted small">${t('Запоминай, через 3 секунды скроется')}</div>`); setTimeout(()=>ov.remove(),3000); ov.onclick=()=>ov.remove(); });
   on('hint','click',()=>{
     if(done||busy) return; hints++; info();
     const u=item.moves[idx]; const p=g.get(u.slice(0,2));
     if(goalCheck||hints===1){ const nm=p?cap(pname(p.type)):''; setStatus(t('Подсказка: ходит {p} с {s}.',{p:nm,s:u.slice(0,2)})); speak(tv('Подсказка: ')+(p?PNAME[VL][p.type]:'')+' '+sqSpeech(u.slice(0,2))); if(view==='full'){ sel=u.slice(0,2); render(); } }
-    else { const gg=new Chess(g.fen()); const r=uciMove(gg,u); setStatus(t('Подсказка: {m}',{m:r?nota(r.san):u})); }
+    else { const gg=new Chess(g.fen()); const r=uciMove(gg,u); setStatus(t('Подсказка: {m}',{m:r?nota(r.san):u})); if(view==='full'){ sel=null; arrow=[[u.slice(0,2),u.slice(2,4),'hint']]; render(); } }
   });
   on('rst','click',()=>puzzlePlayer(item,ctx,nav));
   on('sol','click',()=>{ if(!done) finish(false); });
