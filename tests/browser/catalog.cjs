@@ -17,7 +17,7 @@ const ok = (cond, msg) => { if (cond) console.log('  ok   ' + msg); else { faile
   const base = `http://127.0.0.1:${PORT}`;
   const browser = await chromium.launch();
   try {
-    for (let i = 0; i < 50; i++) { try { if ((await fetch(base + '/health')).ok) break; } catch (e) { /* стартует */ } await new Promise(r => setTimeout(r, 100)); }
+    for (let i = 0; i < 50; i++) { try { const r = await fetch(base + '/health'); await r.text(); if (r.ok) break; } catch (e) { /* стартует */ } await new Promise(r => setTimeout(r, 100)); }
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU' });
     const p = await ctx.newPage();
     const errs = [];

@@ -13,7 +13,7 @@ const PGN = '[Event "t"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'vs-'));
   const srv = spawn('python3', ['-I', path.join(ROOT, 'serve.py')], { env: { ...process.env, HOST: '127.0.0.1', PORT: String(PORT), DATA_DIR: data }, stdio: 'ignore' });
   const base = `http://localhost:${PORT}`;
-  for (let i = 0; i < 80; i++) { try { const r = await fetch(base + '/health', { signal: AbortSignal.timeout(1000) }); if (r.ok) break; } catch (e) { /* ещё стартует */ } await new Promise(r => setTimeout(r, 100)); }
+  for (let i = 0; i < 80; i++) { try { const r = await fetch(base + '/health', { signal: AbortSignal.timeout(1000) }); await r.text(); if (r.ok) break; } catch (e) { /* ещё стартует */ } await new Promise(r => setTimeout(r, 100)); }
   const browser = await chromium.launch();
   try {
     for (const [name, viewport] of [['телефон', { width: 390, height: 844 }], ['компьютер', { width: 1280, height: 860 }]]) {
