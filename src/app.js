@@ -24,7 +24,7 @@ const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 const DRILL_KEYS = ['coords','color','diag','knight','attack','memory','mental','puzzle','cat','storm'];
 const DEFAULTS = {
   settings:{lang:'', voiceLang:'', voice:true, voiceDrills:false, notation:'', pace:3000, rate:1.0, mode:'empty', level:3, color:'w', coordsShow:false, coordsFlip:false, pzKind:1, pzView:'full', stormMin:3, stormBlind:false, sound:true, theme:'dark', board:'night', dots:true, autonext:false, confetti:true},
-  best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0},
+  best:{}, levels:{memory:3, mental:4, puzzle:1, puzzle2:1}, days:[], log:{}, games:{played:0,won:0,drawn:0,lost:0,wonBy:{}},
   acc:{}, sq:{}, puzzles:{solved:0, tried:0}, m2seen:[], cur:null, seenIntro:false,
   prating:800, pzCount:0, pz:{}, review:[], storm:{}
 };
@@ -61,6 +61,7 @@ function sanitizeState(s){
     if(isCount(s.levels.puzzle2)) st.levels.puzzle2=Math.min(8,Math.max(1,s.levels.puzzle2));
   }
   if(isObj(s.games)) for(const k of ['played','won','drawn','lost']) if(isCount(s.games[k])) st.games[k]=s.games[k];
+  if(isObj(s.games)&&isObj(s.games.wonBy)) for(const k of ['full','empty','list','blind']) if(isCount(s.games.wonBy[k])) st.games.wonBy[k]=s.games.wonBy[k];
   if(isObj(s.puzzles)) for(const k of ['solved','tried']) if(isCount(s.puzzles[k])) st.puzzles[k]=s.puzzles[k];
   if(Array.isArray(s.m2seen)) st.m2seen=[...new Set(s.m2seen.filter(i=>Number.isInteger(i)&&i>=0&&i<MATE2.length))].slice(-200);
   if(Array.isArray(s.days)) st.days=s.days.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)).slice(-500);
@@ -73,7 +74,7 @@ function sanitizeState(s){
   if(isObj(s.sq)) for(const q of ALL_SQ) if(Array.isArray(s.sq[q])&&s.sq[q].length===2&&s.sq[q].every(isCount)) st.sq[q]=s.sq[q].slice();
   if(isObj(s.cur)&&Array.isArray(s.cur.sans)&&s.cur.sans.every(x=>typeof x==='string'&&x.length<10)&&['w','b'].includes(s.cur.me)&&Number.isInteger(s.cur.lvl)&&s.cur.lvl>=1&&s.cur.lvl<=8){
     st.cur={sans:s.cur.sans.slice(0,600), me:s.cur.me, lvl:s.cur.lvl, mode:['full','empty','list','blind'].includes(s.cur.mode)?s.cur.mode:'empty',
-      peeks:isCount(s.cur.peeks)?s.cur.peeks:0, errors:isCount(s.cur.errors)?s.cur.errors:0, asked:isCount(s.cur.asked)?s.cur.asked:0, askedOk:isCount(s.cur.askedOk)?s.cur.askedOk:0};
+      peeks:isCount(s.cur.peeks)?s.cur.peeks:0, errors:isCount(s.cur.errors)?s.cur.errors:0, asked:isCount(s.cur.asked)?s.cur.asked:0, askedOk:isCount(s.cur.askedOk)?s.cur.askedOk:0, vmin:isCount(s.cur.vmin)&&s.cur.vmin<4?s.cur.vmin:0};
   }
   st.seenIntro = s.seenIntro===true;
   return st;
@@ -949,18 +950,21 @@ function gameSetup(){
   on('start','click',()=>{ if(S.cur) askConfirm(t('Начать новую? Незаконченная партия засчитается как поражение.'),t('Начать'),()=>{ countGame('lost'); S.cur=null; save(); startGame(null); }); else startGame(null); });
   on('resume','click',()=>startGame(S.cur));
 }
-function countGame(res){ S.games.played++; S.games[res]++; recAcc('game',res==='won'); logDone('game'); }
+function countGame(res,mode){ S.games.played++; S.games[res]++; if(res==='won'&&mode&&['full','empty','list','blind'].includes(mode)){ S.games.wonBy=S.games.wonBy||{}; S.games.wonBy[mode]=(S.games.wonBy[mode]||0)+1; } recAcc('game',res==='won'); logDone('game'); }
 function startGame(resume){
   const st=S.settings;
   const g=new Chess();
-  let me, lvl, mode, peeks=0, errors=0, asked=0, askedOk=0;
+  let me, lvl, mode, peeks=0, errors=0, asked=0, askedOk=0, vmin=3;   // vmin — самый «видимый» режим за партию (индекс в MODES)
+  // медаль слепой игры даётся по самому «видимому» режиму за всю партию, а не по режиму в конце
+  const seeMode=()=>{ const i=MODES.findIndex(m=>m[0]===mode); if(i>=0&&i<vmin) vmin=i; };
   if(resume){
-    me=resume.me; lvl=resume.lvl; mode=resume.mode; peeks=resume.peeks; errors=resume.errors; asked=resume.asked; askedOk=resume.askedOk;
+    me=resume.me; lvl=resume.lvl; mode=resume.mode; peeks=resume.peeks; errors=resume.errors; asked=resume.asked; askedOk=resume.askedOk; vmin=resume.vmin===undefined?0:resume.vmin;
     for(const s of resume.sans){ if(!g.move(s)) break; }
   } else { me=st.color==='r'?(Math.random()<.5?'w':'b'):st.color; lvl=st.level; mode=st.mode; }
+  seeMode();
   let busy=false, over=false, alive=true, sel=null;
   if(LEVELS[lvl-1].kind==='sf') Engine.init();
-  function persist(){ if(over) return; S.cur={sans:g.history(), me, lvl, mode, peeks, errors, asked, askedOk}; save(); }
+  function persist(){ if(over) return; S.cur={sans:g.history(), me, lvl, mode, peeks, errors, asked, askedOk, vmin}; save(); }
   screen(`<div class="top"><button class="back" id="back">← ${t('Выйти')}</button><div class="spacer"></div><span class="pill" id="info"></span><button class="icon sm" id="gear" aria-label="${t('Настройки доски')}" title="${t('Настройки доски')}">${ico('gear')}</button></div>
     <div class="gwrap"><div class="gleft"><div id="view"></div></div>
     <div class="gright">
@@ -1052,7 +1056,7 @@ function startGame(resume){
     setTimeout(()=>ov.remove(),3000); ov.onclick=()=>ov.remove();
   });
   on('rep','click',()=>{ const lo=lastOpp(); if(lo) speak(sanSpeech(lo.san),true); else setStatus(t('Соперник ещё не ходил')); });
-  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; sel=null; persist(); render(); });
+  on('vis','click',()=>{ const i=MODES.findIndex(m=>m[0]===mode); mode=MODES[(i+1)%MODES.length][0]; seeMode(); sel=null; persist(); render(); });
   on('ask','click',()=>{
     if(over||busy) return;
     const get=getterFromGame(g); const h=g.history({verbose:true});
@@ -1067,7 +1071,7 @@ function startGame(resume){
   });
   on('resign','click',()=>{ if(over) return; askConfirm(t('Сдаться?'),t('Сдаться'),()=>finishGame('lost',t('Вы сдались'))); });
   function finishGame(res,why){
-    over=true; busy=false; S.cur=null; countGame(res); save(); Sound.play(res==='lost'?'bad':'end'); if(res==='won') confetti();
+    over=true; busy=false; S.cur=null; countGame(res,peeks===0?MODES[vmin][0]:'full'); save(); Sound.play(res==='lost'?'bad':'end'); if(res==='won') confetti();
     const titles={won:t('Победа!'),drawn:t('Ничья'),lost:t('Поражение')};
     speak(tv({won:'Победа!',drawn:'Ничья',lost:'Поражение'}[res]));
     const meName=t('Я'), engName=t('Движок, ур. {l}',{l:lvl});
@@ -1115,7 +1119,7 @@ function progressScreen(){
   const weak=ALL_SQ.filter(s=>S.sq[s]&&S.sq[s][1]>0).sort((a,b)=>(S.sq[b][1]/(S.sq[b][0]+S.sq[b][1]))-(S.sq[a][1]/(S.sq[a][0]+S.sq[a][1]))).slice(0,6);
   screen(`<div class="col">${topBar(t('Прогресс'))}
     <div class="stats"><div class="stat"><b>${streak()}</b><span>${pl(streak(),'день|дня|дней')} ${t('подряд')}</span></div><div class="stat"><b>${S.puzzles.solved}</b><span>${t('задач решено')}</span></div><div class="stat"><b>${S.games.won}/${S.games.played}</b><span>${t('побед в партиях')}</span></div></div>
-    <div class="stats"><div class="stat"><b>★ ${S.prating}</b><span>${t('рейтинг в задачах')}</span></div><div class="stat"><b>${Object.entries(S.pz).filter(([k,v])=>v!==3&&!k.startsWith('c-')).length}</b><span>${t('задач по темам')}</span></div><div class="stat"><b>${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}</b><span>${t('рекорд штурма')}</span></div></div>
+    <div class="stats"><div class="stat"><b>★ ${S.prating}</b><span>${t('рейтинг в задачах')}</span></div><div class="stat"><b>${Object.entries(S.pz).filter(([k,v])=>v!==3&&!k.startsWith('c-')&&!k.startsWith('k-')).length}</b><span>${t('задач по темам')}</span></div><div class="stat"><b>${Math.max(S.storm.b3||0,S.storm.b5||0,S.storm.b0||0)}</b><span>${t('рекорд штурма')}</span></div></div>
     <h3>${t('Точность по упражнениям')}</h3><div class="card">${rows}</div>
     <h3>${t('Последние 14 дней')}</h3><div class="card"><div class="days">${bars}</div></div>
     <h3>${t('Карта слабых полей')}</h3>
@@ -1269,7 +1273,7 @@ function home(){
 }
 
 /* экспорт для тестов */
-window.__vs={explainMove,Analyzer,anMark,anFenError,analysisScreen,SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={COURSES,lessonItems,loadAll,seeCap,genSee,genSave,genMatePlay,genSquare,BLIND_GOALS,blindMedals,explainMove,Analyzer,anMark,anFenError,analysisScreen,SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 tgInit();
 applyLang();
 if(!openFromLink()) home();

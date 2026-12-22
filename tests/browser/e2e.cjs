@@ -147,6 +147,12 @@ async function waitUp(url) {
     await page.click('#lv button[data-l="1"]'); await page.click('#cl button[data-c="w"]'); await page.click('#md button[data-k="empty"]');
     await page.click('#start'); await page.waitForTimeout(200);
     await page.fill('#inp', 'e4'); await page.click('#send'); await page.waitForTimeout(1300);
+    // регресс (ревью 22.12): медаль слепой игры — по самому видимому режиму за партию
+    const vm = () => page.evaluate(() => JSON.parse(localStorage.getItem('vslepuyu_v1')).cur.vmin);
+    ok(await vm() === 1, 'партия на пустой доске: самый видимый режим — «Пустая доска»');
+    await page.click('#vis'); await page.click('#vis'); await page.click('#vis'); await page.waitForTimeout(100);
+    ok(await vm() === 0, 'показал доску хоть раз — партия уже не «вслепую»');
+    await page.click('#vis'); await page.waitForTimeout(100);   // обратно на пустую доску
     await page.click('#kp [data-pc="N"]'); await page.click('#kp [data-f="f"]'); await page.click('#kp [data-r="3"]'); await page.click('#kp [data-c="go"]');
     await page.waitForTimeout(1300);
     const moves = await page.evaluate(() => document.querySelector('#ml').innerText);

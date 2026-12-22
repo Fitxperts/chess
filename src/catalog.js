@@ -15,6 +15,9 @@ const CATALOG = [
     {id:'st-p', gen:'stars', p:'p', title:'Пешка', desc:'Пешка идёт вперёд; с начального поля — на одно или два поля.'},
     {id:'check', gen:'check', title:'Шах', desc:'Объяви шах королю соперника одним ходом.'},
     {id:'hanging', title:'Съешь фигуру соперника', desc:'Найди фигуру, которую соперник оставил без защиты, и забери её.'},
+    {id:'count', gen:'see', title:'Считай нападения и защиты', desc:'Выгодно ли брать? Посчитай, сколько бьёт и сколько защищает.'},
+    {id:'save', gen:'save', title:'Не оставляй фигуру под боем', desc:'Твоя фигура под ударом — спаси её.'},
+    {id:'heavymate', gen:'mateplay', title:'Мат тяжёлыми фигурами', desc:'Ладьи и ферзь против короля: мат «лесенкой» против защищающегося соперника.'},
     {id:'firstmate', title:'Первый мат', desc:'Поставь мат в один ход.'},
     {id:'onemove', title:'Лучший ход', desc:'Один точный ход решает задачу.'},
   ]},
@@ -99,7 +102,18 @@ const ELO=[[0,600],[600,800],[800,1000],[1000,1200],[1200,1400],[1400,1600],[160
 const eloLabel = i => ELO[i][1]>=9999?ELO[i][0]+'+':`${ELO[i][0]}–${ELO[i][1]}`;
 const eloOf = r => { for(let i=0;i<ELO.length;i++) if(r>=ELO[i][0]&&r<ELO[i][1]) return i; return ELO.length-1; };
 const PZ_ID = /^[A-Za-z0-9_-]{1,20}$/;
-const GEN_COUNT = {stars:8, check:12};
+const GEN_COUNT = {stars:8, check:12, see:12, save:10, mateplay:6};
+const LAZY_GEN = new Set(['see','save','mateplay']);
+/* id и рейтинг задач генераторов без построения позиций — для карточек и прогресса */
+function genMeta(gen){
+  const out=[]; for(let i=1;i<=GEN_COUNT[gen];i++){
+    if(gen==='see') out.push({id:'g-see-'+i, rating:450+i*20});
+    else if(gen==='save') out.push({id:'g-sv-'+i, rating:350+i*20});
+    else if(gen==='mateplay'){ const n=Math.ceil(i/2); out.push({id:'k-mp-'+(i%2?'krr':'kqr')+'-'+n, rating:500+n*30}); }
+  }
+  return out;
+}
+const topicList=(tp,topics)=>LAZY_GEN.has(tp.gen)?genMeta(tp.gen):topics[tp.id];
 const STORM_MODES=[[3,'3 минуты'],[5,'5 минут'],[0,'Без лимита']];
 
 /* ---------- детерминированный случай: задача N темы всегда одна и та же ---------- */
@@ -171,7 +185,7 @@ const genCache=new Map();
 function genTopicItems(tp){
   if(genCache.has(tp.id)) return genCache.get(tp.id);
   const out=[];
-  for(let i=1;i<=GEN_COUNT[tp.gen];i++){ const x=tp.gen==='stars'?genStars(tp.p,i):genCheck(i); if(x) out.push(x); }
+  for(let i=1;i<=GEN_COUNT[tp.gen];i++){ const x=tp.gen==='stars'?genStars(tp.p,i):tp.gen==='see'?genSee(i):tp.gen==='save'?genSave(i):tp.gen==='mateplay'?genMatePlay(i%2?'krr':'kqr',Math.ceil(i/2)):genCheck(i); if(x) out.push(x); }
   genCache.set(tp.id,out); return out;
 }
 
@@ -188,7 +202,11 @@ function loadSection(sec){
       topics[tp.id]=raw.filter(x=>Array.isArray(x)&&PZ_ID.test(x[0])&&typeof x[1]==='string'&&typeof x[2]==='string'&&Number.isInteger(x[3]))
         .map(x=>({id:x[0], fen:x[1], moves:x[2].split(' '), rating:x[3], pre:true}));
     }
-    for(const tp of s.topics) if(tp.gen) topics[tp.id]=tp.gen==='course'?courseAll(topics):genTopicItems(tp);
+    // тяжёлые генераторы (размены, спаси фигуру, мат тяжёлыми) — по первому обращению к теме, а не при открытии раздела
+    for(const tp of s.topics) if(tp.gen){
+      if(LAZY_GEN.has(tp.gen)){ let v=null; Object.defineProperty(topics,tp.id,{enumerable:true,configurable:true,get(){ if(!v) v=genTopicItems(tp); return v; }}); }
+      else topics[tp.id]=tp.gen==='course'?courseAll(topics):genTopicItems(tp);
+    }
     return topics;
   }).catch(e=>{ secCache.delete(sec); throw e; });
   secCache.set(sec,p); return p;
@@ -239,12 +257,12 @@ function catalogScreen(sec){
   on('storm','click',stormSetup); on('daily','click',dailyPuzzle); on('rev','click',reviewScreen);
   loadSection(s.id).then(topics=>{
     if(!$('#cards')||catSec!==s.id) return;
-    const counts=ELO.map((_,i)=>s.topics.filter(tp=>topics[tp.id].some(x=>eloOf(x.rating)===i)).length);
+    const counts=ELO.map((_,i)=>s.topics.filter(tp=>topicList(tp,topics).some(x=>eloOf(x.rating)===i)).length);
     const myB=eloOf(S.prating);
     $('#elo').innerHTML=`<button class="chip${catElo<0?' on':''}" data-e="-1">${t('Все уровни')}</button>`+ELO.map((_,i)=>counts[i]?`<button class="chip${catElo===i?' on':''}" data-e="${i}">${eloLabel(i)}${i===myB?' ★':''} <i>${counts[i]}</i></button>`:'').join('');
     $$('#elo .chip').forEach(b=>{ b.onclick=()=>{ catElo=+b.dataset.e; catalogScreen(); }; });
     const cards=s.topics.map(tp=>{
-      let items=topics[tp.id]; if(catElo>=0) items=items.filter(x=>eloOf(x.rating)===catElo);
+      let items=topicList(tp,topics); if(catElo>=0) items=items.filter(x=>eloOf(x.rating)===catElo);
       if(!items.length) return '';
       const done=items.filter(x=>pzStatus(x.id)===1||pzStatus(x.id)===2).length, pct=Math.round(done*100/items.length);
       const lo=eloOf(items[0].rating), hi=eloOf(items[items.length-1].rating);
@@ -260,7 +278,8 @@ function topicScreen(sec,tid){
   const tp=findTopic(sec,tid); if(!tp){ catalogScreen(); return; }
   screen(`<div class="col catw">${topBar(t(tp.title))}<p class="muted">${t(tp.desc)}</p><div id="tl"><div class="card empty">${t('Загружаю задачи…')}</div></div></div>`,'wide');
   bindBack(()=>catalogScreen(sec));
-  loadSection(sec).then(topics=>{
+  loadSection(sec).then(topics=>new Promise(r=>setTimeout(()=>r(topics),LAZY_GEN.has(tp.gen)?30:0))).then(topics=>{
+    if(!$('#tl')) return;
     let items=topics[tid]; if(catElo>=0&&!tp.gen) items=items.filter(x=>eloOf(x.rating)===catElo);
     const done=items.filter(x=>pzStatus(x.id)===1||pzStatus(x.id)===2).length;
     const firstOpen=Math.max(0,items.findIndex(x=>pzStatus(x.id)!==1&&pzStatus(x.id)!==2));
@@ -276,7 +295,7 @@ function topicScreen(sec,tid){
 function playList(items,i,ctx){
   const it=items[i]; if(!it){ (ctx.allDone&&!ctx.allDone())?ctx.back():ctx.done?ctx.done():ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid); return; }
   const nav={i, n:items.length, prev:i>0?()=>playList(items,i-1,ctx):null, next:()=>playList(items,i+1,ctx), back:()=>ctx.back?ctx.back():topicScreen(ctx.sec,ctx.tid)};
-  if(it.gen==='stars') starsPlayer(it,ctx,nav); else if(it.gen==='tap') tapPlayer(it,ctx,nav); else if(it.gen==='quiz') quizPlayer(it,ctx,nav); else puzzlePlayer(it,ctx,nav);
+  if(it.gen==='stars') starsPlayer(it,ctx,nav); else if(it.gen==='mateplay') matePlayer(it,ctx,nav); else if(it.gen==='tap') tapPlayer(it,ctx,nav); else if(it.gen==='quiz') quizPlayer(it,ctx,nav); else puzzlePlayer(it,ctx,nav);
 }
 
 /* ============================== решатель задачи ============================== */
@@ -285,8 +304,9 @@ function puzzlePlayer(item,ctx,nav){
   const g=new Chess(item.fen+' 0 1');
   let view=ctx.view||S.settings.pzView, idx=0, me='w', flip=false, errors=0, hints=0, peeks=0, done=false, sel=null, busy=true, lastMv=null, arrow=null;
   const goalCheck=item.gen==='check';
-  const GOAL_OK={escape:()=>true, castle:r=>/[kq]/.test(r.flags), ep:r=>r.flags.includes('e'), promo:r=>!!r.promotion, pawncap:r=>r.piece==='p'&&!!r.captured};
-  const GOAL_TEXT={escape:'Король под шахом. Сделай ход, который спасает от шаха.', castle:'Сделай рокировку.', ep:'Возьми пешку на проходе.', promo:'Проведи пешку в ферзи.', pawncap:'Возьми фигуру пешкой.', mate:'Поставь мат в один ход.'};
+  const GOAL_OK={escape:()=>true, castle:r=>/[kq]/.test(r.flags), ep:r=>r.flags.includes('e'), promo:r=>!!r.promotion, pawncap:r=>r.piece==='p'&&!!r.captured,
+    save:(r,gg)=>savedAfter(gg), nomate:(r,gg)=>!hasMateIn1(gg)};
+  const GOAL_TEXT={escape:'Король под шахом. Сделай ход, который спасает от шаха.', castle:'Сделай рокировку.', ep:'Возьми пешку на проходе.', promo:'Проведи пешку в ферзи.', pawncap:'Возьми фигуру пешкой.', mate:'Поставь мат в один ход.', save:'Фигура под боем. Спаси её — и ничего не оставь под ударом.', nomate:'Соперник грозит матом в один ход. Защитись.'};
   window.__vs.pp={item, idx:()=>idx, busy:()=>busy, done:()=>done};
   const title=tp?t(tp.title):ctx.title||t('Задача');
   screen(`<div class="top"><button class="back" id="back">← ${t('Назад')}</button><div class="spacer"></div><span class="muted small" id="ptm" role="timer" style="margin-right:8px">0:00</span><span class="pill" id="pzinfo"></span></div>
@@ -339,7 +359,7 @@ function puzzlePlayer(item,ctx,nav){
     const uci=res.from+res.to+(res.promotion||'');
     const exp=item.moves[idx];
     const last=idx>=item.moves.length-1;
-    const ok=goalCheck?g.in_check():GOAL_OK[item.goal]?GOAL_OK[item.goal](res):(uci===exp||(last&&g.in_checkmate()));
+    const ok=goalCheck?g.in_check():GOAL_OK[item.goal]?GOAL_OK[item.goal](res,g):(uci===exp||(last&&g.in_checkmate()));
     if(!ok){
       g.undo(); errors++; render(); Sound.play('bad');
       try{navigator.vibrate&&navigator.vibrate(60)}catch(e){ /* нет вибро */ }

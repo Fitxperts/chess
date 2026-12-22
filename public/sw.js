@@ -2,8 +2,8 @@
    CACHE — страница и её мелочи, своя копия на каждую версию. HEAVY — шрифты, задачи, движок: ключ «путь?h=хеш»,
    поэтому обновление страницы их заново не качает. Всё отдаётся из кэша сразу, новая версия ставится в фоне.
    Счётчики (/api/, /metrics, /health) не кэшируются. */
-const VERSION = '339e273b74a6';
-const PAGE = 'ea190ed596ed';
+const VERSION = '4b456f68c1ae';
+const PAGE = 'ae58f9dad686';
 const CACHE = 'vslepuyu-' + VERSION;
 const HEAVY = 'vslepuyu-heavy';
 const CORE = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/delete-data", "/builtin.js"];
