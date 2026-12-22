@@ -480,6 +480,15 @@ function runQuiz(container, qs, accKey, onDone){
   show();
 }
 /* ============================== упражнение «Запомни позицию» ============================== */
+/* ровно 3 вопроса о разных полях: при 2–3 фигурах случайные повторы раньше оставляли 2 вопроса */
+function memoryQuestions(get){
+  const qs=[], used=new Set();
+  for(let k=0;k<400&&qs.length<3;k++){
+    const q=(k%2===1)?qWhere(get):qWhatOn(get);
+    if(q&&!used.has(q.sq)){ used.add(q.sq); qs.push(q); }
+  }
+  return qs;
+}
 function startMemory(){
   const N=S.levels.memory; const map={}; const sqs=shuffle(ALL_SQ).slice(0,N);
   let wk=false,bk=false;
@@ -498,11 +507,7 @@ function startMemory(){
   const pb=$('#pb'); requestAnimationFrame(()=>{ pb.style.transition=`width ${showMs}ms linear`; pb.style.width='0%'; });
   later(()=>{
     $('#bd').innerHTML=`<div class="hidden-board">${t('Доска спрятана.')}<br>${t('Представь позицию.')}</div>`; $('#pb').parentNode.style.visibility='hidden';
-    const qs=[]; const used=new Set();
-    for(let k=0;k<12&&qs.length<3;k++){
-      const q = (k%2===1) ? qWhere(get) : qWhatOn(get);
-      if(q && !used.has(q.sq)){ used.add(q.sq); qs.push(q); }
-    }
+    const qs=memoryQuestions(get);
     runQuiz($('#qz'), qs, 'memory', (correct,marks)=>{
       let msg;
       if(correct===qs.length){ S.levels.memory=Math.min(20,N+1); msg=t('Все верно! Следующий раунд — {n} фигур.',{n:S.levels.memory}); }
@@ -1259,7 +1264,7 @@ function home(){
 }
 
 /* экспорт для тестов */
-window.__vs={SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={memoryQuestions,SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 tgInit();
 applyLang();
 if(!openFromLink()) home();
