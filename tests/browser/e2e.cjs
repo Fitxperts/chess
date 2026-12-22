@@ -83,6 +83,8 @@ async function waitUp(url) {
       await page.click('#back');
     }
 
+    const few = await page.evaluate(() => { let bad = 0; for (let n = 0; n < 2000; n++) { const m = n % 2 ? { a1: { type: 'r', color: 'w' }, h8: { type: 'k', color: 'b' } } : { a1: { type: 'r', color: 'w' }, b1: { type: 'r', color: 'w' }, h8: { type: 'k', color: 'b' } }; if (window.__vs.memoryQuestions(s => m[s] || null).length !== 3) bad++; } return bad; });
+    ok(few === 0, `запомни позицию: всегда 3 вопроса, даже при 2–3 фигурах (сбоев ${few} из 2000)`);
     await page.click('.step:has-text("Запомни позицию")');
     await shot('memory');
     await page.waitForTimeout(5800);
