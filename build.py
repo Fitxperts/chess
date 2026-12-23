@@ -26,7 +26,7 @@ HEAVY = {
        for s in ('basics', 'tactics', 'mate', 'endgame', 'openings', 'strategy')},
     **{f'/stockfish/{f}': f'public/stockfish/{f}' for f in ('stockfish.js', 'stockfish.wasm.js', 'stockfish.wasm')},
 }
-APP_JS = ('mate2solve.js', 'mate2.js', 'catalog.js', 'course.js', 'courses.js', 'school.js', 'tg.js', 'engine.js', 'board.js', 'analysis.js', 'sound.js', 'voice.js', 'pwa.js', 'app.js')
+APP_JS = ('mate2solve.js', 'mate2.js', 'catalog.js', 'course.js', 'courses.js', 'school.js', 'tg.js', 'engine.js', 'board.js', 'analysis.js', 'sound.js', 'voice.js', 'pwa.js', 'transfer.js', 'app.js')
 
 
 def read(*parts: str) -> str:

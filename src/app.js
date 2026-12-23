@@ -1154,6 +1154,7 @@ function settingsScreen(){
     <h3>${t('Прогресс на другом устройстве')}</h3>
     <div class="card"><p class="muted small">${t('Прогресс хранится только в этом браузере. Сохрани файл и открой его на телефоне или компьютере.')}</p>
       <div class="row"><button class="btn sm wide" id="s_exp">⬇ ${t('Сохранить файл')}</button><button class="btn sm wide" id="s_imp">⬆ ${t('Загрузить файл')}</button></div>
+      <div class="row"><button class="btn sm wide" id="s_link">🔗 ${t('Скопировать ссылку')}</button><button class="btn sm wide" id="s_paste">${t('Вставить ссылку')}</button></div>
       <input type="file" id="s_file" accept="application/json,.json" hidden></div>
     ${pwaSettingsHTML()}
     <div class="card"><button class="btn sm ghost wide danger" id="s_reset">${t('Сбросить прогресс')}</button></div>
@@ -1177,6 +1178,7 @@ function settingsScreen(){
     setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast(t('Файл сохранён'));
   });
   on('s_imp','click',()=>$('#s_file').click());
+  on('s_link','click',copyProgressLink); on('s_paste','click',pasteProgressLink);
   on('s_file','change',e=>{
     const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
     if(f.size>2e6){ toast(t('Файл слишком большой для файла прогресса')); return; }
@@ -1278,10 +1280,11 @@ function home(){
 }
 
 /* экспорт для тестов */
-window.__vs={memoryQuestions,COURSES,lessonItems,loadAll,seeCap,genSee,genSave,genMatePlay,genSquare,BLIND_GOALS,blindMedals,explainMove,Analyzer,anMark,anFenError,analysisScreen,SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={progressLink,progressFromLink,memoryQuestions,COURSES,lessonItems,loadAll,seeCap,genSee,genSave,genMatePlay,genSquare,BLIND_GOALS,blindMedals,explainMove,Analyzer,anMark,anFenError,analysisScreen,SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 tgInit();
 applyLang();
 if(!openFromLink()) home();
+transferFromHash(); window.addEventListener('hashchange',transferFromHash);
 hit('open'); if(TG.on) hit('tg');
 applyLook(); dragInit(); pwaInit();
 /* приложение и открытая вкладка делят одно хранилище: берём чужие изменения, чтобы не затереть прогресс */
