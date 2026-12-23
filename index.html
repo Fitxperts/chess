@@ -2101,6 +2101,16 @@ if (typeof define !== 'undefined')
    Тест tests/test_i18n.py проверяет, что у каждой строки есть en и uz. */
 const I18N = {
 en: {
+"Ссылка скопирована, но она длинная: в сообщение Telegram не поместится. Отправь почтой или сохрани файл.": "Link copied, but it is long and will not fit in a Telegram message. Send it by email or save a file.",
+"Скопировать ссылку": "Copy link",
+"Вставить ссылку": "Paste link",
+"В ссылке нет прогресса «Вслепую» или она обрезана": "The link has no Vslepuyu progress or is cut off",
+"Заменить прогресс на этом устройстве прогрессом из ссылки?": "Replace the progress on this device with the progress from the link?",
+"Не получилось собрать ссылку — сохрани файл": "Could not build the link — save a file instead",
+"Ссылка скопирована. Отправь её себе и открой на другом устройстве.": "Link copied. Send it to yourself and open it on the other device.",
+"Скопируй ссылку и открой её на другом устройстве.": "Copy the link and open it on the other device.",
+"Вставь ссылку с прогрессом": "Paste the progress link",
+"Загрузить": "Load",
 "Мат: королю некуда идти, шах не закрыть.": "Checkmate: the king has nowhere to go and the check cannot be blocked.",
 "Пешка дошла до конца и превратилась: {p}.": "The pawn reached the end and promoted: {p}.",
 "Взятие на проходе.": "En passant capture.",
@@ -2959,6 +2969,16 @@ en: {
 "Ничья — мата уже не поставить.": "Draw — mate is no longer possible."
 },
 uz: {
+"Ссылка скопирована, но она длинная: в сообщение Telegram не поместится. Отправь почтой или сохрани файл.": "Havola nusxalandi, lekin u uzun: Telegram xabariga sigʻmaydi. Pochta orqali yuboring yoki faylni saqlang.",
+"Скопировать ссылку": "Havolani nusxalash",
+"Вставить ссылку": "Havolani qoʻyish",
+"В ссылке нет прогресса «Вслепую» или она обрезана": "Havolada «Vslepuyu» natijasi yoʻq yoki u kesilgan",
+"Заменить прогресс на этом устройстве прогрессом из ссылки?": "Bu qurilmadagi natija havoladagi natija bilan almashtirilsinmi?",
+"Не получилось собрать ссылку — сохрани файл": "Havola yaratilmadi — faylni saqlang",
+"Ссылка скопирована. Отправь её себе и открой на другом устройстве.": "Havola nusxalandi. Oʻzingizga yuborib, boshqa qurilmada oching.",
+"Скопируй ссылку и открой её на другом устройстве.": "Havolani nusxalab, boshqa qurilmada oching.",
+"Вставь ссылку с прогрессом": "Natija havolasini qoʻying",
+"Загрузить": "Yuklash",
 "Мат: королю некуда идти, шах не закрыть.": "Mot: shohning boradigan joyi yoʻq, shohni toʻsib boʻlmaydi.",
 "Пешка дошла до конца и превратилась: {p}.": "Piyoda oxirigacha yetib, aylandi: {p}.",
 "Взятие на проходе.": "Yoʻl-yoʻlakay urish.",
@@ -6022,7 +6042,7 @@ function voicePick(g,alts){
    Android/Chrome/Edge: ловим beforeinstallprompt и показываем свою кнопку «Установить» — так ставится настоящее
    приложение со своим значком, а не ярлык сайта. iPhone и встроенные браузеры (Telegram, Instagram) этого события
    не дают — там показываем честную инструкцию. Состояние «всё ли скачано для режима полёта» спрашиваем у сервис-воркера. */
-const PAGE_VERSION='8864d4cea9cd';   // хеш страницы, подставляет build.py
+const PAGE_VERSION='0a07ceb53ed4';   // хеш страницы, подставляет build.py
 const PWA={ asked:false, ev:null, installed:false, reg:null, hadController:false, status:null };
 function pwaStandalone(){ try{ return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true; }catch(e){ return false; } }
 function pwaPlatform(){ const ua=navigator.userAgent||''; if(/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return 'ios'; return /android/i.test(ua)?'android':'desk'; }
@@ -6120,6 +6140,55 @@ function pwaUpdateBar(){
   el.innerHTML=`<span>${t('Вышло обновление тренажёра')}</span><button class="btn primary sm" id="updgo">${t('Обновить')}</button>`;
   document.body.appendChild(el);
   $('#updgo').onclick=()=>location.reload();
+}
+/* Перенос прогресса ссылкой: https://…/#progress=1.<сжатые данные>. Всё лежит в части после «#»: браузер её на сервер
+   не отправляет, регистрации нет. Чужая ссылка ничего не меняет без вопроса, содержимое проходит sanitizeState. */
+const TRANSFER_MAX=2e6;
+const b64u=u8=>{ let s=''; for(let i=0;i<u8.length;i+=8192) s+=String.fromCharCode(...u8.subarray(i,i+8192)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+/* прогнать байты через поток; больше предела — ошибка (маленькая ссылка не должна развернуться в гигабайты) */
+async function pipeBytes(u8,stream){
+  const rd=new Blob([u8]).stream().pipeThrough(stream).getReader(), parts=[]; let n=0;
+  for(;;){ const {done,value}=await rd.read(); if(done) break; n+=value.length; if(n>TRANSFER_MAX){ await rd.cancel(); throw new Error('too big'); } parts.push(value); }
+  const out=new Uint8Array(n); let at=0; for(const p of parts){ out.set(p,at); at+=p.length; } return out;
+}
+async function progressLink(){
+  const raw=new TextEncoder().encode(JSON.stringify({app:'vslepuyu',v:1,state:S}));
+  const body=window.CompressionStream?'1.'+b64u(await pipeBytes(raw,new CompressionStream('gzip'))):'0.'+b64u(raw);
+  return location.origin+'/#progress='+body;
+}
+/* состояние из ссылки или null */
+async function progressFromLink(text){
+  const m=String(text).match(/#progress=([01])\.([\w-]+)/); if(!m||m[2].length>TRANSFER_MAX) return null;
+  try{
+    let u8=unb64u(m[2]); if(m[1]==='1') u8=await pipeBytes(u8,new DecompressionStream('gzip'));
+    const d=JSON.parse(new TextDecoder().decode(u8)); return isObj(d)&&d.app==='vslepuyu'&&isObj(d.state)?d.state:null;
+  }catch(e){ return null; }
+}
+async function takeProgress(text){
+  const st=await progressFromLink(text);
+  if(!st){ toast(t('В ссылке нет прогресса «Вслепую» или она обрезана')); return; }
+  askConfirm(t('Заменить прогресс на этом устройстве прогрессом из ссылки?'),t('Заменить'),()=>{ S=sanitizeState(st); save(); applyLang(); applyLook(); toast(t('Прогресс загружен')); home(); });
+}
+function transferFromHash(){
+  if(!/^#progress=/.test(location.hash)) return;
+  const h=location.hash; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ /* адрес останется — не мешает */ }
+  takeProgress(h);
+}
+async function copyProgressLink(){
+  let link; try{ link=await progressLink(); }catch(e){ toast(t('Не получилось собрать ссылку — сохрани файл')); return; }
+  try{ await navigator.clipboard.writeText(link); toast(link.length>4000?t('Ссылка скопирована, но она длинная: в сообщение Telegram не поместится. Отправь почтой или сохрани файл.'):t('Ссылка скопирована. Отправь её себе и открой на другом устройстве.')); }
+  catch(e){
+    const ov=overlay(`<div class="card dlg"><p class="dlgt">${t('Скопируй ссылку и открой её на другом устройстве.')}</p><textarea id="tlink" rows="4" readonly style="width:100%"></textarea><button class="btn wide" data-n>${t('Понятно')}</button></div>`);
+    const a=ov.querySelector('#tlink'); a.value=link; a.focus(); a.select(); ov.querySelector('[data-n]').onclick=()=>ov.remove();
+  }
+}
+/* в установленном приложении на iPhone своё хранилище: ссылку вставляют внутри него */
+function pasteProgressLink(){
+  const ov=overlay(`<div class="card dlg"><p class="dlgt">${t('Вставь ссылку с прогрессом')}</p><textarea id="tpaste" rows="4" style="width:100%" aria-label="${t('Вставь ссылку с прогрессом')}"></textarea><div class="row"><button class="btn primary wide" data-y>${t('Загрузить')}</button><button class="btn wide" data-n>${t('Отмена')}</button></div></div>`);
+  ov.querySelector('[data-n]').onclick=()=>ov.remove();
+  ov.querySelector('[data-y]').onclick=()=>{ const v=ov.querySelector('#tpaste').value; ov.remove(); takeProgress(v); };
+  ov.querySelector('#tpaste').focus();
 }
 'use strict';
 /* ============================== базовое ============================== */
@@ -7277,6 +7346,7 @@ function settingsScreen(){
     <h3>${t('Прогресс на другом устройстве')}</h3>
     <div class="card"><p class="muted small">${t('Прогресс хранится только в этом браузере. Сохрани файл и открой его на телефоне или компьютере.')}</p>
       <div class="row"><button class="btn sm wide" id="s_exp">⬇ ${t('Сохранить файл')}</button><button class="btn sm wide" id="s_imp">⬆ ${t('Загрузить файл')}</button></div>
+      <div class="row"><button class="btn sm wide" id="s_link">🔗 ${t('Скопировать ссылку')}</button><button class="btn sm wide" id="s_paste">${t('Вставить ссылку')}</button></div>
       <input type="file" id="s_file" accept="application/json,.json" hidden></div>
     ${pwaSettingsHTML()}
     <div class="card"><button class="btn sm ghost wide danger" id="s_reset">${t('Сбросить прогресс')}</button></div>
@@ -7300,6 +7370,7 @@ function settingsScreen(){
     setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast(t('Файл сохранён'));
   });
   on('s_imp','click',()=>$('#s_file').click());
+  on('s_link','click',copyProgressLink); on('s_paste','click',pasteProgressLink);
   on('s_file','change',e=>{
     const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
     if(f.size>2e6){ toast(t('Файл слишком большой для файла прогресса')); return; }
@@ -7401,10 +7472,11 @@ function home(){
 }
 
 /* экспорт для тестов */
-window.__vs={memoryQuestions,COURSES,lessonItems,loadAll,seeCap,genSee,genSave,genMatePlay,genSquare,BLIND_GOALS,blindMedals,explainMove,Analyzer,anMark,anFenError,analysisScreen,SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
+window.__vs={progressLink,progressFromLink,memoryQuestions,COURSES,lessonItems,loadAll,seeCap,genSee,genSave,genMatePlay,genSquare,BLIND_GOALS,blindMedals,explainMove,Analyzer,anMark,anFenError,analysisScreen,SCHOOL,schoolItems,schoolLoad,PWA,pwaAsk,CATALOG,COURSE,courseItems,loadSection,genStars,genCheck,starsMinMoves,pieceSteps,genTopicItems,recordPuzzle,rateResult,state:()=>S,MATE2,mate2Keys,forcedMateAfter,pickMate2,mate2Line,matchMove,normalizeTyped,parseSpoken,voicePick,voiceTokens,Sound,BOOK,builtinMove,Builtin,knightBFS,attacks,Engine,genColor,genDiag,genKnight,genAttack,genMate,sanSpeech,sanSpeechIn,nota,sanitizeState,t,tr,setLang:l=>{S.settings.lang=l;applyLang();}};
 tgInit();
 applyLang();
 if(!openFromLink()) home();
+transferFromHash(); window.addEventListener('hashchange',transferFromHash);
 hit('open'); if(TG.on) hit('tg');
 applyLook(); dragInit(); pwaInit();
 /* приложение и открытая вкладка делят одно хранилище: берём чужие изменения, чтобы не затереть прогресс */

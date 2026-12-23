@@ -2,6 +2,16 @@
    Тест tests/test_i18n.py проверяет, что у каждой строки есть en и uz. */
 const I18N = {
 en: {
+"Ссылка скопирована, но она длинная: в сообщение Telegram не поместится. Отправь почтой или сохрани файл.": "Link copied, but it is long and will not fit in a Telegram message. Send it by email or save a file.",
+"Скопировать ссылку": "Copy link",
+"Вставить ссылку": "Paste link",
+"В ссылке нет прогресса «Вслепую» или она обрезана": "The link has no Vslepuyu progress or is cut off",
+"Заменить прогресс на этом устройстве прогрессом из ссылки?": "Replace the progress on this device with the progress from the link?",
+"Не получилось собрать ссылку — сохрани файл": "Could not build the link — save a file instead",
+"Ссылка скопирована. Отправь её себе и открой на другом устройстве.": "Link copied. Send it to yourself and open it on the other device.",
+"Скопируй ссылку и открой её на другом устройстве.": "Copy the link and open it on the other device.",
+"Вставь ссылку с прогрессом": "Paste the progress link",
+"Загрузить": "Load",
 "Мат: королю некуда идти, шах не закрыть.": "Checkmate: the king has nowhere to go and the check cannot be blocked.",
 "Пешка дошла до конца и превратилась: {p}.": "The pawn reached the end and promoted: {p}.",
 "Взятие на проходе.": "En passant capture.",
@@ -860,6 +870,16 @@ en: {
 "Ничья — мата уже не поставить.": "Draw — mate is no longer possible."
 },
 uz: {
+"Ссылка скопирована, но она длинная: в сообщение Telegram не поместится. Отправь почтой или сохрани файл.": "Havola nusxalandi, lekin u uzun: Telegram xabariga sigʻmaydi. Pochta orqali yuboring yoki faylni saqlang.",
+"Скопировать ссылку": "Havolani nusxalash",
+"Вставить ссылку": "Havolani qoʻyish",
+"В ссылке нет прогресса «Вслепую» или она обрезана": "Havolada «Vslepuyu» natijasi yoʻq yoki u kesilgan",
+"Заменить прогресс на этом устройстве прогрессом из ссылки?": "Bu qurilmadagi natija havoladagi natija bilan almashtirilsinmi?",
+"Не получилось собрать ссылку — сохрани файл": "Havola yaratilmadi — faylni saqlang",
+"Ссылка скопирована. Отправь её себе и открой на другом устройстве.": "Havola nusxalandi. Oʻzingizga yuborib, boshqa qurilmada oching.",
+"Скопируй ссылку и открой её на другом устройстве.": "Havolani nusxalab, boshqa qurilmada oching.",
+"Вставь ссылку с прогрессом": "Natija havolasini qoʻying",
+"Загрузить": "Yuklash",
 "Мат: королю некуда идти, шах не закрыть.": "Mot: shohning boradigan joyi yoʻq, shohni toʻsib boʻlmaydi.",
 "Пешка дошла до конца и превратилась: {p}.": "Piyoda oxirigacha yetib, aylandi: {p}.",
 "Взятие на проходе.": "Yoʻl-yoʻlakay urish.",

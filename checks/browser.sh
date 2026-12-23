@@ -12,3 +12,4 @@ timeout 300 node tests/browser/pwa.cjs
 timeout 300 node tests/browser/analysis.cjs
 timeout 200 node tests/browser/guards.cjs
 timeout 240 node tests/browser/narrow.cjs
+timeout 100 node tests/browser/transfer.cjs
